@@ -1,0 +1,56 @@
+{
+  "timeline": {
+    "start": "Medication started: {name}",
+    "end": "Medication ended: {name}",
+    "schedule": "{name}: schedule {schedule}"
+  },
+  "weekdays": {
+    "1": "Mondays",
+    "2": "Tuesdays",
+    "3": "Wednesdays",
+    "4": "Thursdays",
+    "5": "Fridays",
+    "6": "Saturdays",
+    "7": "Sundays"
+  },
+  "thea": {
+    "schedule": "{name}: schedule {schedule} since {date} [Q1].",
+    "schedule_text": "{name}: “{schedule}” according to the plan since {date} [Q1].",
+    "as_needed": "{name} is recorded as as-needed medication [Q1].",
+    "status_paused": "{name} is recorded as paused [Q1].",
+    "status_stopped": "{name} is recorded as stopped [Q1].",
+    "reach": "{name}: supply according to stock lasts until {until}, get a prescription by {reorder} [{q}].",
+    "reach_formula": "Stock {stock} on {date} ÷ {daily} per day according to the schedule",
+    "unit_mismatch": "{name}: stock and schedule use different units, so no supply estimate.",
+    "count": "{count} active medications recorded.",
+    "plan_changed": "Plan last changed on {date} [Q1].",
+    "unnamed": "{count} entries only have a PZN as name.",
+    "count_one": "1 active medication recorded.",
+    "count_with_as_needed": "{count} active medications recorded, {as_needed} of them as needed.",
+    "count_one_with_as_needed": "1 active medication recorded, as needed.",
+    "unnamed_one": "1 entry only has a PZN as name."
+  },
+  "summary": {
+    "title": "Current medication",
+    "paused": "Paused medication",
+    "empty": "No medication recorded",
+    "as_needed": "as needed"
+  },
+  "checks": {
+    "pzn_ok": "PZN check digit is correct",
+    "pzn_bad": "PZN check digit is wrong",
+    "name_missing": "Name missing – enter it once or read it from a photo of the plan or the package",
+    "name_from_cache": "Name from the local PZN directory",
+    "verbatim_ok": "Name appears in the document",
+    "verbatim_missing": "Name not found verbatim in the document text",
+    "dose_format": "Dose is not a number like “1”, “1/2” or “0.5”",
+    "match_ok": "Will be merged with the existing entry",
+    "match_missing": "Existing entry not found",
+    "no_items": "No line selected",
+    "pages_ok": "All pages of the plan scanned",
+    "pages_missing": "Pages of the plan are missing: {pages}",
+    "patient_ok": "Name or birth date match the person",
+    "patient_other": "The plan seems to belong to another person – please check",
+    "date_future": "Date is in the future"
+  }
+}

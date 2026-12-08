@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Data hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No PDFs/DICOM/large files outside demo/
+        run: git ls-files -z | xargs -0 python scripts/hygiene_check.py
+
+  backend:
+    name: Backend (ruff, pyright, pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: uv audit --locked --no-dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run python ../demo/generate/build.py
+      - run: uv run pytest
+
+  frontend:
+    name: Frontend (gen:api, typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Backend environment (for pnpm gen:api)
+        run: uv sync --locked --project backend
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Audit production dependencies
+        working-directory: frontend
+        run: pnpm audit --prod
+      - name: Generate API types
+        working-directory: frontend
+        run: pnpm gen:api
+      - name: Typecheck
+        working-directory: frontend
+        run: pnpm typecheck
+      - name: Test
+        working-directory: frontend
+        run: pnpm test
+      - name: Build
+        working-directory: frontend
+        run: pnpm build
+
+  docker:
+    name: Docker first start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Check the web app and first-run setup
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -q '<div id="root">'
+          curl --fail --silent --show-error http://127.0.0.1:8000/api/v1/auth/status | jq -e '.needsSetup == true'
+      - if: failure()
+        run: docker compose logs app
+      - if: always()
+        run: docker compose down

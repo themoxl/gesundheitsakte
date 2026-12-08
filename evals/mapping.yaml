@@ -1,0 +1,84 @@
+# Field mapping for `app eval`: which payload key of a capture schema corresponds to which golden field.
+#
+# Golden files (demo/golden/*.json, PRIVATE_EVAL_DIR/golden/*.json) use neutral field names. Built-in aliases
+# live in backend/app/modules/demo/evals/mapping.py (DEFAULT_FIELDS); this file adds to them. Lists here are
+# tried FIRST. Keys are compared normalised (case, "_" and "-" ignored). Entries under `kinds` may be a capture
+# kind ("labs.lab_report") or a module ("labs").
+#
+# Alias syntax:
+#   reference.text        dotted path into objects; a number reaches into a list ("ingredients.0.name")
+#   quantity+unit         several values joined with a space ("20" + "Filmtabletten")
+#   icd10_code|^(\S+)     first regex group of the value ("I10.90 G" -> "I10.90"); no match = not extracted
+#
+# When a module changes its payload model, adjust its entry here - no code change needed. Stand-in check
+# (scores 100 % when the mapping fits the schemas): see evals/README.md "Stand-in".
+
+defaults:
+  items: [items, results, observations, entries]
+  fields: {}
+
+kinds:
+  labs:  # labs.lab_report - extractor schema ExtractedReport; normalize adds collected_on, unit, flag ...
+    items: [items, results, observations, values]
+    fields:
+      name: [raw_name, name]
+      value: [raw_value, value_text, value]
+      unit: [raw_unit, unit]
+      reference: [raw_reference, ref_text, reference]
+      flag: [raw_flag, lab_flag, flag]
+      date: [collected_on, raw_date, effective_at, collected_at, date]
+      reportDate: [reported_on]
+      documentDate: [collected_at, document_date, effective_at]  # the extractor schema has no header date
+      labName: [lab_name, provider_name]
+
+  conditions:  # conditions.arztbrief - the code is printed with its qualifier ("I10.90 G")
+    items: [diagnoses, conditions, items]
+    fields:
+      name: [text, name, raw_name]
+      icd10: ['icd10_code|^([A-Z][0-9]{2}(?:\.[0-9A-Z-]{1,4})?)', icd10gm, icd10, code]
+      certainty: ['icd10_code|\s([GVAZ])\b', status_text, certainty]
+      documentDate: [document_date]
+      provider: [provider_name]
+
+  allergies:  # allergies.allergiepass - month-only dates ("05/2019") have no field -> "since" unsupported
+    items: [entries, allergies, items]
+    fields:
+      substance: [substance, allergen, name]
+      verification: [test_text, verified_by, verification]
+      issueDate: [issued_on]
+      provider: [issuer]
+
+  immunizations:  # immunizations.impfbuch_page
+    items: [entries, immunizations, vaccinations, items]
+    fields:
+      date: [administered_on, date]
+      product: [vaccine_name, product, vaccine]
+      targets: [targets_text, targets, diseases]  # as printed; `targets` holds catalog ids
+      provider: [provider_text]
+
+  medications:  # medications.plan_photo (printed plan); medications.bmp is filled from the barcode
+    items: [items, medications, entries]
+    fields:
+      name: [ingredients.0.name, ingredient, name]
+      tradeName: [trade_name, name]  # plan_photo: `name` is the trade name as printed
+      noon: [midday]
+      hint: [instructions]
+      section: [section_title]
+      formCode: [form_code]
+      dosage: [dosage_text]
+      issuer: [author_name]
+      issuedAt: [printed_at]
+
+  procedures:  # procedures.befund
+    fields:
+      procedureKind: [kind, modality]
+      date: [performed_on]
+      region: [body_region]
+      provider: [provider_name]
+      impression: [findings_summary, summary, impression, conclusion]
+
+  pharmacy:  # pharmacy.package_photo - pack size is split into quantity + unit
+    fields:
+      quantity: [quantity+unit, quantity]
+      expiry: [expiry, expiry_date]
+      batch: [batch, lot]

@@ -1,0 +1,107 @@
+{
+  "nav": { "title": "Conditions" },
+  "noPerson": "Please create a person first.",
+  "managePersons": "Manage persons",
+  "search": "Search condition or code",
+  "actions": {
+    "new": "New condition",
+    "first": "Record the first condition"
+  },
+  "empty": {
+    "title": "No conditions recorded yet.",
+    "text": "Conditions are recorded exactly as stated in the doctor’s letter or report.",
+    "noResults": "No condition matches the filter or search."
+  },
+  "filter": { "label": "Status", "all": "All" },
+  "columns": { "code": "ICD-10" },
+  "status": {
+    "active": "active",
+    "resolved": "resolved",
+    "suspected": "suspected per report",
+    "excluded": "ruled out",
+    "unset": "not stated"
+  },
+  "fields": {
+    "displayText": "Condition",
+    "icd10Code": "ICD-10-GM code",
+    "status": "Status",
+    "onset": "Onset",
+    "resolved": "Resolved",
+    "recordedOn": "Per report dated",
+    "provider": "Doctor / facility",
+    "providerText": "Doctor / facility (free text)",
+    "note": "Note",
+    "origin": "Origin",
+    "source": "Source",
+    "sourceDocument": "Source document"
+  },
+  "hints": {
+    "partialDate": "YYYY, YYYY-MM or YYYY-MM-DD (also MM.YYYY)",
+    "code": "Exactly as printed, e.g. “J45.0 G”",
+    "icdMissing": "Code suggestions are available once ICD-10-GM is imported (Settings › Conditions).",
+    "displayText": "Wording as in the report",
+    "recordedOn": "Date of the letter or report",
+    "providerText": "Only if the facility is not in the list"
+  },
+  "origin": { "manual": "manual", "capture": "from capture" },
+  "icd": {
+    "official": "per ICD-10-GM {{version}}",
+    "officialNoVersion": "per ICD-10-GM",
+    "suggestions": "ICD-10-GM suggestions"
+  },
+  "details": { "empty": "Select a condition from the list or create a new one." },
+  "form": {
+    "createTitle": "New condition",
+    "editTitle": "Edit condition",
+    "invalid": "Invalid value – please check.",
+    "noProvider": "– none –",
+    "noDocument": "– no document –"
+  },
+  "source": {
+    "none": "No source document linked.",
+    "emptyText": "Link the letter or report that states this condition.",
+    "count_one": "{{count}} document",
+    "count_other": "{{count}} documents",
+    "document": "Document",
+    "choose": "Link document",
+    "link": "Link",
+    "unlink": "Remove link",
+    "linked": "Document linked.",
+    "unlinked": "Link removed.",
+    "noDocuments": "This person has no documents yet."
+  },
+  "delete": {
+    "title": "Delete condition?",
+    "text": "“{{name}}” and its links will be deleted. This cannot be undone."
+  },
+  "toast": {
+    "created": "Condition created.",
+    "saved": "Condition saved.",
+    "deleted": "Condition deleted."
+  },
+  "reviewer": {
+    "documentDate": "Date of the letter",
+    "provider": "Facility (as printed)",
+    "diagnosis": "Condition {{n}}",
+    "include": "apply",
+    "printed": "Printed: “{{text}}”",
+    "empty": "No conditions were found in the document."
+  },
+  "settings": {
+    "title": "Conditions",
+    "icdTitle": "ICD-10-GM (BfArM)",
+    "imported": "imported",
+    "notImported": "not imported",
+    "count": "Codes",
+    "version": "Version",
+    "format": "Format",
+    "importedAt": "Imported at",
+    "formats": { "claml": "ClaML (XML)", "text": "Systematik (text)" },
+    "howTitle": "Import ICD-10-GM",
+    "why": "ICD-10-GM is not shipped with the app. It only powers the code search and shows the official title next to a printed code. Recorded conditions stay exactly as stated in the report.",
+    "step1": "Download the Systematik (ClaML or metadata/ASCII) from BfArM:",
+    "step2": "Put the ZIP, XML or *_kodes.txt file on the server.",
+    "step3": "Import it from the backend folder (a new import replaces the table):",
+    "notice": "Source: BfArM on behalf of the German Federal Ministry of Health. Contents are imported unchanged; the data is not covered by this app’s licence."
+  }
+}

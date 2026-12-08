@@ -1,0 +1,38 @@
+{
+  "thea": {
+    "reminder": "Erinnerung",
+    "show": "Zeigen",
+    "overdue": {
+      "one": "1 Erinnerung ist überfällig: „{title}“, fällig seit {date}.",
+      "other": "{count} Erinnerungen sind überfällig, die älteste seit {date}: „{title}“."
+    },
+    "soon": {
+      "one": "1 Erinnerung ist in den nächsten {days} Tagen fällig: „{title}“ am {date}.",
+      "other": "{count} Erinnerungen sind in den nächsten {days} Tagen fällig, als Nächstes „{title}“ am {date}."
+    },
+    "next": "Als Nächstes: „{title}“ am {date}.",
+    "none": "Keine offenen Erinnerungen.",
+    "family_overdue": {
+      "one": "In der Familie ist 1 Erinnerung überfällig.",
+      "other": "In der Familie sind {count} Erinnerungen überfällig."
+    },
+    "family_soon": {
+      "one": "In der Familie ist 1 Erinnerung in den nächsten {days} Tagen fällig.",
+      "other": "In der Familie sind {count} Erinnerungen in den nächsten {days} Tagen fällig."
+    }
+  },
+  "digest": {
+    "title": { "one": "Gesundheitsakte: 1 Erinnerung fällig", "other": "Gesundheitsakte: {count} Erinnerungen fällig" },
+    "overdue": "Überfällig:",
+    "upcoming": "Bald fällig:",
+    "line_overdue": "{person}: {title} (fällig seit {date})",
+    "line_due": "{person}: {title} (fällig am {date})",
+    "more": "… weitere in der App.",
+    "none_title": "Gesundheitsakte: nichts fällig",
+    "none": "Zurzeit ist keine Erinnerung fällig."
+  },
+  "test": {
+    "title": "Gesundheitsakte: Testnachricht",
+    "body": "Diese Testnachricht zeigt, dass Benachrichtigungen ankommen."
+  }
+}

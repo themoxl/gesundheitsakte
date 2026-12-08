@@ -1,0 +1,35 @@
+{
+  "kind": {
+    "mri": "MRT",
+    "ct": "CT",
+    "xray": "Röntgen",
+    "ultrasound": "Ultraschall",
+    "endoscopy": "Endoskopie",
+    "surgery": "OP",
+    "function_test": "Funktionsdiagnostik",
+    "other": "Sonstiges"
+  },
+  "thea": {
+    "counts": "Erfasst sind {count} Untersuchungen, zuletzt „{title}“ am {date} [Q1].",
+    "no_summary": "„{title}“: Befund vom {date} ohne Zusammenfassung [Q1].",
+    "report": "Befundbericht: {label} [Q1].",
+    "document": "Dokument",
+    "no_report": "Für „{title}“ ist noch kein Befundbericht verknüpft.",
+    "notes": "Zu dieser Untersuchung gibt es {count} Notizen [Q1].",
+    "imaging": "Mit dieser Untersuchung sind {count} Bildgebungsstudien verknüpft [Q1].",
+    "summary_fact": "Beurteilung laut Befund: {summary}"
+  },
+  "summary": {
+    "procedures_recent": "Untersuchungen der letzten 24 Monate",
+    "empty": "Keine Untersuchungen in den letzten 24 Monaten"
+  },
+  "capture": {
+    "verbatim_ok": "steht im Text",
+    "verbatim_missing": "nicht wörtlich im Text",
+    "date_future": "Datum liegt in der Zukunft",
+    "date_ok": "Datum plausibel",
+    "title_missing": "Bezeichnung der Untersuchung fehlt",
+    "date_missing": "Untersuchungsdatum fehlt",
+    "kind_missing": "Art der Untersuchung nicht angegeben – bitte wählen"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "thea": {
+    "family": "Family view: {count} entries of {persons} persons.",
+    "empty": "No timeline entries yet.",
+    "range": "In this range: {count} entries.",
+    "total": "The timeline has {count} entries.",
+    "top": "Most of them ({count}) from “{module}”.",
+    "span": "The entries range from {first} to {last}.",
+    "selected": "Selected: “{title}” from {date}."
+  },
+  "modules": {
+    "documents": "Documents",
+    "labs": "Labs",
+    "vitals": "Vital signs",
+    "episodes": "Illness episodes",
+    "conditions": "Conditions",
+    "allergies": "Allergies",
+    "procedures": "Procedures",
+    "immunizations": "Immunizations",
+    "medications": "Medications",
+    "pharmacy": "Home pharmacy",
+    "checkups": "Check-ups",
+    "imaging": "Imaging",
+    "reminders": "Reminders",
+    "notes": "Notes"
+  }
+}

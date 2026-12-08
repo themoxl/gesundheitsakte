@@ -1,0 +1,85 @@
+{
+  "nav": { "title": "Untersuchungen" },
+  "title": "Untersuchungen und Befunde",
+  "noPerson": "Bitte zuerst eine Person anlegen.",
+  "new": "Neu",
+  "search": "Untersuchung, Region oder Befundtext suchen",
+  "all": "Alle",
+  "loading": "Untersuchungen werden geladen …",
+  "loadError": "Untersuchungen konnten nicht geladen werden.",
+  "empty": {
+    "title": "Noch keine Untersuchungen erfasst",
+    "text": "Trage MRT, CT, Röntgen, Ultraschall und andere Untersuchungen mit Datum und Befundtext ein.",
+    "action": "Erste Untersuchung erfassen",
+    "filtered": "Keine Untersuchungen für diesen Filter."
+  },
+  "noSelection": "Wähle links eine Untersuchung, um Details zu sehen.",
+  "fields": {
+    "kind": "Art",
+    "title": "Untersuchung",
+    "bodyRegion": "Körperregion",
+    "performedOn": "Datum",
+    "provider": "Einrichtung",
+    "providerText": "Einrichtung (Freitext)",
+    "indication": "Fragestellung",
+    "findingsSummary": "Beurteilung (wörtlich aus dem Befund)",
+    "note": "Notiz",
+    "origin": "Herkunft"
+  },
+  "hints": {
+    "findingsSummary": "Bitte wörtlich übernehmen – nichts kürzen oder umformulieren.",
+    "noProvider": "– keine Auswahl –"
+  },
+  "kind": {
+    "mri": "MRT",
+    "ct": "CT",
+    "xray": "Röntgen",
+    "ultrasound": "Ultraschall",
+    "endoscopy": "Endoskopie",
+    "surgery": "OP",
+    "function_test": "Funktionsdiagnostik",
+    "other": "Sonstiges"
+  },
+  "kindHint": {
+    "function_test": "labor-unabhängig, z. B. EKG, Lungenfunktion, Langzeit-Blutdruck"
+  },
+  "origin": {
+    "manual": "von Hand erfasst",
+    "capture": "aus Dokument übernommen"
+  },
+  "noSummary": "ohne Zusammenfassung",
+  "form": {
+    "createTitle": "Untersuchung erfassen",
+    "editTitle": "Untersuchung bearbeiten",
+    "invalid": "Bitte prüfen"
+  },
+  "delete": {
+    "title": "Untersuchung löschen?",
+    "text": "„{{name}}“ wird mit seinen Verknüpfungen gelöscht. Dokumente und Notizen bleiben erhalten.",
+    "confirm": "Endgültig löschen"
+  },
+  "source": {
+    "title": "Befundberichte",
+    "empty": "Kein Befundbericht verknüpft.",
+    "link": "Verknüpfen",
+    "choose": "Dokument wählen …",
+    "unlink": "Verknüpfung lösen",
+    "noDocuments": "Für diese Person gibt es noch keine Dokumente.",
+    "selectFirst": "Erst eine Untersuchung wählen."
+  },
+  "imaging": {
+    "title": "Bildgebung",
+    "empty": "Keine Bildserie verknüpft.",
+    "choose": "Studie wählen …",
+    "link": "Verknüpfen",
+    "unlink": "Verknüpfung lösen",
+    "unavailable": "nicht verfügbar",
+    "open": "Im Viewer öffnen",
+    "none": "Für diese Person sind keine Bildgebungsstudien importiert."
+  },
+  "notes": { "selectFirst": "Erst eine Untersuchung wählen." },
+  "quick": { "label": "Untersuchung", "hint": "Untersuchung mit Befund eintragen" },
+  "reviewer": {
+    "kiHint": "KI-Vorschlag – bitte mit dem Befundbrief vergleichen. Die Beurteilung muss wörtlich stimmen."
+  }
+}

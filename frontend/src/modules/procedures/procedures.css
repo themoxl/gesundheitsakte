@@ -1,0 +1,27 @@
+/* Procedures module (prefix proc-): tokens only, no hex values. */
+.proc-form { max-width: 560px; }
+.proc-form-head, .proc-detail-head { justify-content: space-between; align-items: center; gap: var(--space-4); }
+.proc-form-head h3, .proc-detail-head h3 { margin: 0; overflow-wrap: anywhere; }
+.proc-chips { gap: var(--space-3); }
+.proc-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.proc-row-icons { gap: var(--space-2); color: var(--muted); }
+.proc-row-icons svg { width: 15px; height: 15px; }
+.proc-findings-block h4 { margin: 0; }
+.proc-findings {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.proc-link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.proc-link-list li { align-items: center; gap: var(--space-3); }
+.proc-link-list svg { color: var(--muted); flex: none; }
+.proc-link-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.proc-pick { gap: var(--space-3); align-items: center; }
+.proc-pick select { flex: 1; min-width: 0; }
+.proc-checks { gap: var(--space-2); margin-top: calc(var(--space-2) * -1); }

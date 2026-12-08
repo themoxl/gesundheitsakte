@@ -1,0 +1,7 @@
+{
+  "models": [
+    {"name": "synth-chat:8b", "model": "synth-chat:8b", "size": 5200000000, "details": {"family": "qwen3", "parameter_size": "8.2B", "quantization_level": "Q4_K_M"}},
+    {"name": "synth-vision:7b", "model": "synth-vision:7b", "size": 4700000000, "details": {"family": "llava", "parameter_size": "7B", "quantization_level": "Q4_0"}},
+    {"name": "synth-embed:latest", "model": "synth-embed:latest", "size": 270000000, "details": {"family": "nomic-bert", "parameter_size": "137M", "quantization_level": "F16"}}
+  ]
+}

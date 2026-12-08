@@ -1,0 +1,88 @@
+{
+  "nav": { "title": "Allergies" },
+  "title": "Allergies and intolerances",
+  "noPerson": "Please create a person first.",
+  "new": "New",
+  "search": "Search substance or reaction",
+  "all": "All",
+  "loading": "Loading allergies …",
+  "loadError": "Allergies could not be loaded.",
+  "empty": {
+    "title": "No allergies recorded yet",
+    "text": "Enter allergies and intolerances exactly as stated in the allergy passport or doctor's letter.",
+    "action": "Record first allergy",
+    "filtered": "No entries for this filter."
+  },
+  "noSelection": "Select an allergy on the left to see details.",
+  "fields": {
+    "substance": "Substance / trigger",
+    "category": "Category",
+    "reaction": "Reaction",
+    "severity": "Severity (as recorded)",
+    "verification": "Verified by",
+    "status": "Status",
+    "since": "Since",
+    "recordedOn": "Recorded on",
+    "provider": "Doctor / facility",
+    "providerText": "Doctor / facility (free text)",
+    "note": "Note",
+    "origin": "Origin",
+    "testText": "Test (as printed)",
+    "issuedOn": "Issued on",
+    "issuer": "Issued by",
+    "include": "apply"
+  },
+  "hints": {
+    "since": "YYYY, YYYY-MM or YYYY-MM-DD (also MM.YYYY)",
+    "severity": "Copy it as written in the passport or letter.",
+    "noProvider": "– none –"
+  },
+  "category": {
+    "medication": "Medication",
+    "food": "Food",
+    "environment": "Environment",
+    "other": "Other"
+  },
+  "verification": {
+    "self_observed": "self-observed",
+    "physician_confirmed": "confirmed by a physician",
+    "allergy_pass": "allergy passport"
+  },
+  "status": {
+    "active": "active",
+    "inactive": "no longer active"
+  },
+  "origin": {
+    "manual": "entered manually",
+    "capture": "taken from a document"
+  },
+  "severitySuggestions": ["mild", "moderate", "severe", "anaphylaxis grade I", "anaphylaxis grade II", "anaphylaxis grade III", "anaphylaxis grade IV"],
+  "form": {
+    "createTitle": "Record allergy",
+    "editTitle": "Edit allergy",
+    "invalid": "Please check"
+  },
+  "delete": {
+    "title": "Delete allergy?",
+    "text": "“{{name}}” will be deleted with its links. Notes are kept.",
+    "confirm": "Delete permanently"
+  },
+  "source": {
+    "title": "Source documents",
+    "empty": "No source document linked.",
+    "link": "Link",
+    "choose": "Choose document …",
+    "unlink": "Remove link",
+    "noDocuments": "There are no documents for this person yet.",
+    "selectFirst": "Select an allergy first."
+  },
+  "notes": { "selectFirst": "Select an allergy first." },
+  "quick": { "label": "Allergy", "hint": "Record an allergy or intolerance" },
+  "reviewer": {
+    "pass": "Allergy passport",
+    "entries": "Entries",
+    "entry": "Entry {{n}}",
+    "none": "No entries recognised.",
+    "kiHint": "AI suggestion – please compare with the photo."
+  }
+}

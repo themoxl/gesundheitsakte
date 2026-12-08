@@ -1,0 +1,39 @@
+{
+  "category": {
+    "medication": "Medication",
+    "food": "Food",
+    "environment": "Environment",
+    "other": "Other"
+  },
+  "verification": {
+    "self_observed": "self-observed",
+    "physician_confirmed": "confirmed by a physician",
+    "allergy_pass": "allergy passport"
+  },
+  "status": {
+    "active": "active",
+    "inactive": "no longer active"
+  },
+  "thea": {
+    "counts": "{count} active allergies or intolerances are recorded [Q1].",
+    "self_observed": "“{substance}”: “self-observed”, not confirmed by a physician [Q1].",
+    "source": "Source: {label} [Q1].",
+    "document": "Document",
+    "no_source": "No source document is linked for “{substance}” yet.",
+    "reaction": "reaction: {reaction}",
+    "severity": "severity as recorded: {severity}",
+    "since": "since {date}"
+  },
+  "summary": {
+    "allergies": "Allergies and intolerances",
+    "empty": "No allergies recorded"
+  },
+  "capture": {
+    "verbatim_ok": "found in the text",
+    "verbatim_missing": "not found verbatim in the text",
+    "date_future": "date is in the future",
+    "date_ok": "date plausible",
+    "category_missing": "category not stated – please choose",
+    "empty": "No entries found"
+  }
+}

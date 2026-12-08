@@ -1,0 +1,67 @@
+{
+  "models": [
+    {
+      "type": "llm",
+      "publisher": "synthetic",
+      "key": "test/vision-chat-8b",
+      "display_name": "Vision Chat 8B",
+      "architecture": "qwen3vl",
+      "quantization": {"name": "Q4_K_M", "bits_per_weight": 4},
+      "size_bytes": 5000000000,
+      "params_string": "8B",
+      "loaded_instances": [
+        {"id": "test/vision-chat-8b", "config": {"context_length": 32768, "parallel": 4}}
+      ],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {"allowed_options": ["off", "on"], "default": "on"}
+      }
+    },
+    {
+      "type": "llm",
+      "publisher": "synthetic",
+      "key": "test/text-only-4b",
+      "display_name": "Text Only 4B",
+      "quantization": {"name": "Q8_0", "bits_per_weight": 8},
+      "params_string": "4B",
+      "loaded_instances": [],
+      "max_context_length": 40960,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false,
+        "reasoning": {"allowed_options": ["off", "low", "medium", "high"], "default": "medium"}
+      }
+    },
+    {
+      "type": "llm",
+      "key": "test/text-only-4b",
+      "display_name": "Text Only 4B",
+      "loaded_instances": [],
+      "max_context_length": 40960
+    },
+    {
+      "type": "llm",
+      "key": "test/twin",
+      "display_name": "Twin",
+      "loaded_instances": [
+        {"id": "test/twin", "config": {"context_length": 8192}},
+        {"id": "test/twin:2", "config": {"context_length": 16384, "parallel": 2}}
+      ],
+      "max_context_length": 65536,
+      "capabilities": {"vision": false}
+    },
+    {
+      "type": "embedding",
+      "publisher": "synthetic",
+      "key": "text-embedding-synthetic",
+      "display_name": "Synthetic Embed",
+      "loaded_instances": [],
+      "max_context_length": 2048,
+      "format": "gguf"
+    }
+  ]
+}

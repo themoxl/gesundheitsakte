@@ -1,0 +1,74 @@
+/*
+ * Capture ("Erfassen", cap-) and review ("Prüfen", rev-) - design.md §3 "Prüf-Warteschlange", §7.
+ * Tokens only. Unverified AI values use the core `.field.is-ki` (violet dashed) from theme.css.
+ */
+
+/* --- List -------------------------------------------------------------------------------------- */
+.cap-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 16px; align-items: start; }
+@container frame (max-width: 1050px) { .cap-layout { grid-template-columns: minmax(0, 1fr); } }
+.cap-main { min-width: 0; }
+.cap-extract .field { margin-bottom: 12px; }
+.cap-extract .btn.primary { width: 100%; justify-content: center; }
+
+/* --- Review split -------------------------------------------------------------------------------- */
+.rev-split { --split-right-w: 480px; }
+.rev-source { display: flex; flex-direction: column; min-height: 100%; }
+.rev-source-bar {
+  position: sticky; top: 0; z-index: var(--z-sticky); display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px; background: var(--panel2); border-bottom: 1px solid var(--line);
+}
+.rev-source-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
+.rev-source .source-view { flex: 1 1 auto; }
+.rev-paper { max-width: 900px; }
+.rev-mark {
+  left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh);
+  padding: 0; cursor: pointer; min-width: 4px; min-height: 4px;
+}
+.rev-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.rev-fields-pane { display: flex; flex-direction: column; }
+.rev-fields-head {
+  position: sticky; top: 0; z-index: var(--z-sticky); padding: 10px 14px 8px; background: var(--panel);
+  border-bottom: 1px solid var(--line2);
+}
+.rev-legend { margin-top: 6px; line-height: 1.9; }
+.rev-legend kbd { font-size: var(--fs-xs); }
+.rev-banner {
+  display: flex; gap: 10px; align-items: flex-start; margin: 12px 14px 0; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel2); font-size: var(--fs-md);
+}
+.rev-banner.info { color: var(--info); background: var(--info-bg); border-color: transparent; }
+.rev-banner.info .small { color: var(--fg2); }
+.rev-banner.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.rev-banner svg { flex: none; margin-top: 2px; }
+.rev-notice { margin: 10px 14px 0; }
+.rev-general-checks { list-style: none; margin: 10px 14px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.rev-form { padding: 12px 14px 32px; }
+.rev-group { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
+.rev-group > legend { font-size: var(--fs-sm); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.rev-field { position: relative; border-radius: var(--radius-sm); outline: none; }
+.rev-field[aria-current="true"] { box-shadow: 0 0 0 2px var(--accent-soft), -3px 0 0 0 var(--accent); }
+.rev-field:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
+.rev-field input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+.rev-field-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.rev-confirmed { color: var(--muted); }
+.rev-confirmed::before { content: "✓ "; color: var(--ok); }
+.rev-list-row { display: flex; align-items: flex-start; gap: 6px; }
+.rev-list-row .rev-field { flex: 1; min-width: 0; }
+
+.rev-table { margin-bottom: 14px; }
+.rev-table-title { margin-bottom: 6px; }
+.rev-table .table-wrap { margin-bottom: 6px; }
+.rev-table td.rev-cell { padding: 4px 6px; vertical-align: top; min-width: 110px; }
+.rev-table .rev-compact { margin: 0; gap: 3px; }
+.rev-table .rev-compact .input { padding: 5px 7px; font-size: var(--fs-md); }
+.rev-table .rev-compact .rev-field-meta .badge { font-size: var(--fs-xs); }
+.rev-table .rev-col-action { width: 36px; text-align: center; }
+
+/* --- Queue in the left sidebar --------------------------------------------------------------- */
+.rev-queue { padding: 10px 12px; }
+.rev-queue h4 { margin-bottom: 8px; }
+.rev-queue-item { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border-radius: var(--radius-sm); color: var(--fg2); text-decoration: none; }
+.rev-queue-item:hover { background: var(--panel2); }
+.rev-queue-item[aria-current="page"] { background: var(--accent-soft); color: var(--fg); box-shadow: inset 2px 0 0 var(--accent); }

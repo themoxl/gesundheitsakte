@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "title": "Notfallübersicht"
+  },
+  "noPerson": "Bitte zuerst eine Person anlegen.",
+  "loadError": "Die Notfallübersicht konnte nicht geladen werden.",
+  "generatedAt": "Stand: {{date}}",
+  "notesAfterSave": "Notizen sind möglich, sobald die Notfalldaten einmal gespeichert wurden.",
+  "summary": {
+    "profile": "Notfalldaten",
+    "implants": "Implantate",
+    "organ_donation": "Organspende",
+    "directives": "Patientenverfügung / Vorsorgevollmacht",
+    "notes": "Hinweise",
+    "blood_group_source": "Blutgruppe – Nachweis",
+    "emptySection": "Keine Einträge",
+    "emphasis": "beachten"
+  },
+  "organDonation": {
+    "yes": "Ja, Organ- und Gewebespende gestattet",
+    "yes_except": "Ja, mit Ausnahmen",
+    "yes_only": "Ja, nur für bestimmte Organe/Gewebe",
+    "no": "Nein, keine Organ- und Gewebespende",
+    "person_decides": "Eine benannte Person entscheidet",
+    "not_documented": "Keine Entscheidung dokumentiert"
+  },
+  "form": {
+    "title": "Notfalldaten bearbeiten",
+    "readOnly": "Du kannst die Notfalldaten dieser Person nur ansehen.",
+    "bloodGroup": "Blutgruppe",
+    "contacts": "Notfallkontakte",
+    "noContacts": "Noch kein Notfallkontakt.",
+    "addContact": "Kontakt hinzufügen",
+    "removeContact": "Kontakt entfernen",
+    "organDonation": "Organspende",
+    "implants": "Implantate",
+    "noImplants": "Keine Implantate erfasst.",
+    "addImplant": "Implantat hinzufügen",
+    "removeImplant": "Implantat entfernen",
+    "more": "Verfügungen und Hinweise"
+  },
+  "fields": {
+    "bloodGroup": "Blutgruppe (wie eingetragen)",
+    "bloodGroupHint": "So, wie sie im Ausweis steht, z. B. „A Rh+“. Wird auch bei der Person gespeichert.",
+    "bloodGroupSource": "Nachweis",
+    "bloodGroupSourceHint": "Wo steht sie? z. B. Blutspendeausweis, Mutterpass, Laborbefund",
+    "contactName": "Name",
+    "contactRelation": "Beziehung",
+    "contactPhone": "Telefon",
+    "contactNote": "Hinweis",
+    "organDonation": "Erklärung",
+    "organDonationHint": "Wie auf dem Organspendeausweis bzw. im Organspende-Register angegeben",
+    "notStated": "Nicht angegeben",
+    "organDonationDetail": "Ausnahmen / nur / entscheidende Person",
+    "organDonationDetailHint": "Wortlaut vom Ausweis",
+    "organDonationLocation": "Wo hinterlegt",
+    "organDonationLocationHint": "z. B. Ausweis im Portemonnaie, Organspende-Register",
+    "implantName": "Implantat",
+    "implantSite": "Körperstelle",
+    "implantDate": "Eingesetzt",
+    "partialDateHint": "JJJJ, JJJJ-MM oder JJJJ-MM-TT (auch MM.JJJJ)",
+    "implantMri": "MRT-Angabe",
+    "implantMriHint": "Wörtlich aus dem Implantatpass",
+    "implantPassport": "Implantatpass vorhanden",
+    "implantNote": "Hinweis",
+    "directives": "Patientenverfügung / Vorsorgevollmacht",
+    "directivesHint": "Wo liegen die Dokumente, wer hat eine Kopie?",
+    "notes": "Weitere Hinweise für den Notfall",
+    "notesHint": "Wird in der Notfallübersicht und im Ausdruck gezeigt."
+  },
+  "offline": {
+    "title": "Offline auf diesem Gerät",
+    "toggle": "Offline auf diesem Gerät speichern",
+    "explainWhat": "Gespeichert wird nur die letzte Notfallübersicht dieser Person – genau das, was du hier siehst.",
+    "explainWhere": "Die Kopie liegt unverschlüsselt im Speicher dieses Browsers (IndexedDB), nur auf diesem Gerät, nicht auf dem Server.",
+    "explainWhen": "Sie wird jedes Mal aktualisiert, wenn du die Seite mit Verbindung öffnest. Ohne Verbindung zeigt die App diese Kopie mit ihrem Stand.",
+    "explainDelete": "Ausschalten löscht die Kopie sofort. Beim Abmelden werden alle Kopien auf diesem Gerät gelöscht.",
+    "savedAt": "Auf diesem Gerät gespeichert, Stand: {{date}}",
+    "notSavedYet": "Noch keine Kopie gespeichert – sie entsteht beim nächsten Laden mit Verbindung.",
+    "enabledToast": "Notfallübersicht wird auf diesem Gerät gespeichert.",
+    "disabledToast": "Offline-Kopie auf diesem Gerät gelöscht.",
+    "storageError": "Der Browser erlaubt hier keinen Offline-Speicher.",
+    "banner": "Keine Verbindung zum Server – gezeigt wird die Offline-Kopie dieses Geräts, Stand: {{date}}.",
+    "noneTitle": "Keine Offline-Kopie auf diesem Gerät",
+    "noneText": "Der Server ist nicht erreichbar. Eine Offline-Kopie entsteht, wenn du „Offline auf diesem Gerät speichern“ einschaltest und die Notfallübersicht einmal mit Verbindung öffnest.",
+    "choosePerson": "Person wählen"
+  },
+  "print": {
+    "open": "Druckansicht",
+    "title": "Notfallübersicht › Druck",
+    "heading": "Notfallübersicht – {{name}}",
+    "button": "Drucken",
+    "stand": "Stand: {{date}}",
+    "footer": "Erstellt aus der Gesundheitsakte. Angaben wie erfasst; maßgeblich sind die Originaldokumente."
+  },
+  "quick": {
+    "label": "Notfalldaten",
+    "hint": "Notfallübersicht zeigen"
+  }
+}

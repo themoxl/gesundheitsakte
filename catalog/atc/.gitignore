@@ -1,0 +1,5 @@
+# ATC-GM data files are never committed (downloaded by each user from the BfArM, imported with `app import-atc`)
+*
+!.gitignore
+!README.md
+!NOTICE

@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="thea-ghost ghost-vektor" data-state="ready" data-motion="on" data-detail="full" role="img" aria-labelledby="vektor-title vektor-description">
+  <title id="vektor-title">Thea · Vektor</title>
+  <desc id="vektor-description">Ein schwebendes Analyseinstrument. Vier breite, facettierte Keramikplatten fassen einen warmen, senkrechten Lichtkern mit drei Signalstrichen ein.</desc>
+  <style>
+    /* State poses remain visible when animation is switched off. */
+    .ghost-vektor { overflow:visible; }
+    .ghost-vektor .vektor-body,.ghost-vektor .vektor-shell,.ghost-vektor .vektor-core { transform-origin:201px 200px; }
+    .ghost-vektor .vektor-shell { transition:transform .65s ease; }
+    .ghost-vektor .vektor-core { transition:transform .45s ease,filter .45s ease; }
+    .ghost-vektor[data-state="ready"] .vektor-body { animation:vektor-ready 3.6s ease-in-out infinite; }
+    .ghost-vektor[data-state="listening"] .vektor-core { transform:scale(1.08); filter:brightness(1.2); }
+    .ghost-vektor[data-state="thinking"] .vektor-shell { transform:rotate(22deg); animation:vektor-process 5.6s linear infinite; }
+    .ghost-vektor[data-state="speaking"] .vektor-core { transform:scale(1.1); animation:vektor-voice 1.09s ease-in-out infinite; }
+    .ghost-vektor[data-state="speaking"] .vektor-shell { animation:vektor-response 1.43s ease-in-out infinite; }
+    .ghost-vektor[data-state="waiting"] .vektor-body { transform:translateY(6px) rotate(8deg); animation:vektor-ask 3.8s ease-in-out infinite; }
+    .ghost-vektor[data-state="waiting"] .vektor-core { transform:scale(.92); opacity:.78; animation:vektor-double-pulse 3.8s ease-in-out infinite; }
+    .vektor-listening-signal,.vektor-thinking-signal,.vektor-speaking-signal { display:none; }
+    .ghost-vektor[data-state="listening"] .vektor-listening-signal,
+    .ghost-vektor[data-state="thinking"] .vektor-thinking-signal,
+    .ghost-vektor[data-state="speaking"] .vektor-speaking-signal { display:block; }
+    .vektor-ripple,.vektor-outgoing { transform-origin:201px 200px; opacity:.65; }
+    .ghost-vektor[data-state="listening"] .vektor-ripple { animation:vektor-receive 2s ease-in-out infinite; }
+    .ghost-vektor[data-state="listening"] .vektor-ripple-two { animation-delay:-1s; }
+    .ghost-vektor[data-state="speaking"] .vektor-outgoing { animation:vektor-emit 1.3s ease-out infinite; }
+    .vektor-scan { opacity:.7; }
+    .ghost-vektor[data-state="thinking"] .vektor-scan { animation:vektor-scan 1.35s ease-in-out infinite; }
+    .ghost-vektor[data-state="thinking"] .vektor-scan-two { animation-delay:-.45s; }
+    .ghost-vektor[data-state="thinking"] .vektor-scan-three { animation-delay:-.9s; }
+    .vektor-bar { transform-box:fill-box; transform-origin:center; }
+    .ghost-vektor[data-state="speaking"] .vektor-bar-one { animation:vektor-bar-one .63s ease-in-out infinite; }
+    .ghost-vektor[data-state="speaking"] .vektor-bar-two { animation:vektor-bar-two .91s -.17s ease-in-out infinite; }
+    .ghost-vektor[data-state="speaking"] .vektor-bar-three { animation:vektor-bar-three .77s -.38s ease-in-out infinite; }
+
+    .ghost-vektor .vektor-upper-left { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-vektor[data-state="listening"] .vektor-upper-left { transform:translate(-24px,-17px) rotate(-7deg); }
+    .ghost-vektor[data-state="waiting"] .vektor-upper-left { transform:translate(11px,8px) rotate(3deg); }
+
+    .ghost-vektor .vektor-upper-right { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-vektor[data-state="listening"] .vektor-upper-right { transform:translate(24px,-17px) rotate(7deg); }
+    .ghost-vektor[data-state="waiting"] .vektor-upper-right { transform:translate(-11px,8px) rotate(-3deg); }
+
+    .ghost-vektor .vektor-lower-left { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-vektor[data-state="listening"] .vektor-lower-left { transform:translate(-24px,17px) rotate(7deg); }
+    .ghost-vektor[data-state="waiting"] .vektor-lower-left { transform:translate(11px,-8px) rotate(-3deg); }
+
+    .ghost-vektor .vektor-lower-right { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-vektor[data-state="listening"] .vektor-lower-right { transform:translate(24px,17px) rotate(-7deg); }
+    .ghost-vektor[data-state="waiting"] .vektor-lower-right { transform:translate(-11px,-8px) rotate(3deg); }
+
+    .vektor-light { stop-color:var(--ghost-shell-light,#625082); }
+    .vektor-mid { stop-color:var(--ghost-shell-mid,#34263f); }
+    .vektor-dark { stop-color:var(--ghost-shell-dark,#17121e); }
+    .vektor-edge-stop { stop-color:var(--ghost-edge,#ff9565); }
+    .vektor-core-stop { stop-color:var(--ghost-core,#ff9565); }
+    .vektor-core-light-stop { stop-color:var(--ghost-core-light,#fff1dc); }
+    .vektor-trace-stop { stop-color:var(--ghost-trace,#b89cff); }
+    .vektor-shadow-stop { stop-color:var(--ghost-shadow,#090611); }
+    .vektor-edge { stroke:var(--ghost-edge,#ff9565); }
+    .vektor-shell-stroke { stroke:var(--ghost-shell-light,#625082); }
+    .vektor-trace { stroke:var(--ghost-trace,#b89cff); }
+    .vektor-mark { stroke:var(--ghost-core-light,#fff1dc); }
+    .vektor-pin { fill:var(--ghost-trace,#b89cff); }
+    .vektor-core-aura { opacity:.43; }
+    .vektor-core-signals,.vektor-signal-bloom { display:none; }
+    .ghost-vektor[data-state="speaking"] .vektor-core-signals,
+    .ghost-vektor[data-state="speaking"] .vektor-signal-bloom { display:block; }
+    .vektor-core-signals path { transform-box:fill-box; transform-origin:center; }
+    .ghost-vektor[data-state="speaking"] .vektor-signal-one { animation:vektor-bar-one .63s ease-in-out infinite; }
+    .ghost-vektor[data-state="speaking"] .vektor-signal-two { animation:vektor-bar-two .91s -.17s ease-in-out infinite; }
+    .ghost-vektor[data-state="speaking"] .vektor-signal-three { animation:vektor-bar-three .77s -.38s ease-in-out infinite; }
+
+    @keyframes vektor-ready { 0%,100% { transform:translateY(8px) rotate(-2deg); } 50% { transform:translateY(-8px) rotate(2deg); } }
+    @keyframes vektor-process { from { transform:rotate(22deg); } to { transform:rotate(382deg); } }
+    @keyframes vektor-receive { 0% { transform:scale(1.3); opacity:0; } 25% { opacity:.85; } 85%,100% { transform:scale(.62); opacity:0; } }
+    @keyframes vektor-voice { 0%,100% { transform:scale(.88); filter:brightness(.95); } 18% { transform:scale(1.16); filter:brightness(1.35); } 38% { transform:scale(.98); filter:brightness(1.05); } 54% { transform:scale(1.18); filter:brightness(1.3); } 72% { transform:scale(.93); filter:brightness(1); } 86% { transform:scale(1.08); filter:brightness(1.2); } }
+    @keyframes vektor-response { 0%,100% { transform:scale(1); } 35% { transform:scale(1.045); } 68% { transform:scale(1.01); } }
+    @keyframes vektor-emit { 0% { transform:scale(.72); opacity:0; } 22% { opacity:.7; } 100% { transform:scale(1.25); opacity:0; } }
+    @keyframes vektor-scan { 0%,100% { opacity:.15; } 40% { opacity:1; } }
+    @keyframes vektor-bar-one { 0%,100% { transform:scaleY(.3); } 35% { transform:scaleY(1.4); } 65% { transform:scaleY(.65); } }
+    @keyframes vektor-bar-two { 0%,100% { transform:scaleY(.45); } 25% { transform:scaleY(1.35); } 54% { transform:scaleY(.65); } 78% { transform:scaleY(1.05); } }
+    @keyframes vektor-bar-three { 0%,100% { transform:scaleY(.25); } 47% { transform:scaleY(1.5); } 72% { transform:scaleY(.55); } }
+    @keyframes vektor-ask { 0%,65%,100% { transform:translateY(6px) rotate(8deg); } 74% { transform:translateY(3px) rotate(13deg); } 86% { transform:translateY(6px) rotate(7deg); } 94% { transform:translateY(5px) rotate(10deg); } }
+    @keyframes vektor-double-pulse { 0%,56%,100% { transform:scale(.92); opacity:.72; } 14% { transform:scale(1.09); opacity:1; } 25% { transform:scale(.94); opacity:.78; } 39% { transform:scale(1.13); opacity:1; } }
+    .ghost-vektor[data-detail="compact"] .vektor-detail { display:none; }
+    .ghost-vektor[data-motion="off"],.ghost-vektor[data-motion="off"] * { animation:none!important; transition:none!important; }
+  </style>
+  <defs>
+    <linearGradient id="vektor-face-ul" x1="52" y1="122" x2="165" y2="204" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-light" stop-opacity=".97" />
+      <stop offset=".43" class="vektor-mid" />
+      <stop offset="1" class="vektor-dark" />
+    </linearGradient>
+    <linearGradient id="vektor-face-ur" x1="226" y1="105" x2="321" y2="192" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-light" />
+      <stop offset=".55" class="vektor-mid" />
+      <stop offset="1" class="vektor-dark" />
+    </linearGradient>
+    <linearGradient id="vektor-face-ll" x1="62" y1="210" x2="168" y2="287" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-light" stop-opacity=".92" />
+      <stop offset=".34" class="vektor-mid" />
+      <stop offset="1" class="vektor-dark" />
+    </linearGradient>
+    <linearGradient id="vektor-face-lr" x1="327" y1="202" x2="223" y2="284" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-light" stop-opacity=".94" />
+      <stop offset=".45" class="vektor-mid" />
+      <stop offset="1" class="vektor-dark" />
+    </linearGradient>
+    <linearGradient id="vektor-thickness" x1="0" y1="0" x2=".3" y2="1">
+      <stop class="vektor-mid" />
+      <stop offset="1" class="vektor-dark" />
+    </linearGradient>
+    <linearGradient id="vektor-bevel" x1="0" y1="0" x2="1" y2=".75">
+      <stop class="vektor-light" stop-opacity=".9" />
+      <stop offset=".5" class="vektor-mid" />
+      <stop offset="1" class="vektor-edge-stop" stop-opacity=".42" />
+    </linearGradient>
+    <linearGradient id="vektor-core-glass" x1="175" y1="154" x2="227" y2="245" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-core-light-stop" stop-opacity=".93" />
+      <stop offset=".3" class="vektor-core-stop" stop-opacity=".5" />
+      <stop offset=".72" class="vektor-core-stop" stop-opacity=".28" />
+      <stop offset="1" class="vektor-core-light-stop" stop-opacity=".72" />
+    </linearGradient>
+    <linearGradient id="vektor-core-side" x1="198" y1="162" x2="230" y2="206" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-core-stop" stop-opacity=".18" />
+      <stop offset="1" class="vektor-core-stop" stop-opacity=".66" />
+    </linearGradient>
+    <linearGradient id="vektor-core-top" x1="181" y1="150" x2="221" y2="163" gradientUnits="userSpaceOnUse">
+      <stop class="vektor-core-light-stop" />
+      <stop offset="1" class="vektor-core-stop" stop-opacity=".68" />
+    </linearGradient>
+    <radialGradient id="vektor-aura">
+      <stop class="vektor-core-stop" stop-opacity=".55" />
+      <stop offset=".47" class="vektor-core-stop" stop-opacity=".11" />
+      <stop offset="1" class="vektor-core-stop" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="vektor-shadow">
+      <stop class="vektor-shadow-stop" stop-opacity=".6" />
+      <stop offset="1" class="vektor-shadow-stop" stop-opacity="0" />
+    </radialGradient>
+    <filter id="vektor-glow" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+    <filter id="vektor-core-glow" x="-80%" y="-50%" width="260%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+  </defs>
+  <ellipse cx="203" cy="326" rx="99" ry="11" fill="url(#vektor-shadow)" opacity=".7" />
+  <g class="vektor-body">
+    <ellipse class="vektor-core-aura" cx="201" cy="200" rx="87" ry="108" fill="url(#vektor-aura)" />
+    <!-- Four deliberately unequal plates. The thickness planes keep the shell sculptural at rest. -->
+    <g class="vektor-shell">
+      <g class="vektor-panel vektor-upper-left">
+        <path d="M51 169 158 98 174 109 165 173 148 188 80 196 52 181Z" fill="url(#vektor-thickness)" />
+        <path d="M51 169 158 98 166 106 155 169 80 190Z" fill="url(#vektor-bevel)" />
+        <path d="M58 168 158 101 146 158 81 179Z" fill="url(#vektor-face-ul)" class="vektor-shell-stroke" stroke-opacity=".55" stroke-width=".8" />
+        <path d="M81 179 146 158 155 169 80 190 51 169Z" fill="url(#vektor-thickness)" />
+        <path d="M158 101 166 106 155 169 146 158Z" fill="url(#vektor-bevel)" />
+        <path d="M55 168 157 100" fill="none" class="vektor-shell-stroke" stroke-width="1.7" stroke-opacity=".8" />
+        <path d="M83 179 146 158 158 106" fill="none" class="vektor-edge" stroke-width="1.1" stroke-opacity=".68" />
+        <path d="M95 162 135 150 144 126" fill="none" class="vektor-trace vektor-detail" stroke-width="1.6" stroke-opacity=".67" stroke-linecap="round" />
+        <path d="M95 162 135 150 144 126" fill="none" class="vektor-trace vektor-detail" stroke-width="2.8" stroke-opacity=".3" filter="url(#vektor-glow)" />
+        <path d="M86 168 122 156" fill="none" class="vektor-shell-stroke vektor-detail" stroke-width=".6" stroke-opacity=".48" />
+        <circle class="vektor-pin vektor-detail" cx="143" cy="120" r="1.2" opacity=".8" />
+      </g>
+      <g class="vektor-panel vektor-upper-right">
+        <path d="M232 107 335 157 347 180 321 192 246 190 222 174 220 153Z" fill="url(#vektor-thickness)" />
+        <path d="M232 107 335 157 340 171 246 179 222 159Z" fill="url(#vektor-bevel)" />
+        <path d="M232 111 330 158 320 176 247 173 226 157Z" fill="url(#vektor-face-ur)" class="vektor-shell-stroke" stroke-opacity=".45" stroke-width=".8" />
+        <path d="M247 173 320 176 340 171 331 183 245 184 222 159 226 157Z" fill="url(#vektor-thickness)" />
+        <path d="M232 111 226 157 247 173 245 184 222 159 232 107Z" fill="url(#vektor-bevel)" />
+        <path d="M234 108 332 157" fill="none" class="vektor-shell-stroke" stroke-width="1.4" stroke-opacity=".7" />
+        <path d="M234 121 241 156 258 165 314 168" fill="none" class="vektor-trace vektor-detail" stroke-width="1.5" stroke-opacity=".67" stroke-linecap="round" />
+        <path d="M226 157 247 173 320 176" fill="none" class="vektor-edge" stroke-width="1.2" stroke-opacity=".72" />
+        <path d="M260 156 302 165" fill="none" class="vektor-shell-stroke vektor-detail" stroke-width=".6" stroke-opacity=".55" />
+        <circle class="vektor-pin vektor-detail" cx="320" cy="168" r="1.2" opacity=".65" />
+      </g>
+      <g class="vektor-panel vektor-lower-left">
+        <path d="M62 212 153 198 168 207 174 274 156 288 65 242 57 229Z" fill="url(#vektor-thickness)" />
+        <path d="M62 212 153 198 163 208 168 279 92 245 57 229Z" fill="url(#vektor-bevel)" />
+        <path d="M66 216 153 204 161 271 93 238Z" fill="url(#vektor-face-ll)" class="vektor-shell-stroke" stroke-opacity=".47" stroke-width=".8" />
+        <path d="M93 238 161 271 168 279 156 283 61 233 66 216Z" fill="url(#vektor-thickness)" />
+        <path d="M153 204 163 208 168 279 161 271Z" fill="url(#vektor-bevel)" />
+        <path d="M63 213 153 199" fill="none" class="vektor-shell-stroke" stroke-width="1.6" stroke-opacity=".7" />
+        <path d="M93 238 161 271 153 211" fill="none" class="vektor-edge" stroke-width="1.1" stroke-opacity=".62" />
+        <path d="M87 222 134 217 144 246" fill="none" class="vektor-trace vektor-detail" stroke-width="1.45" stroke-opacity=".63" stroke-linecap="round" />
+        <path d="M100 228 126 225" fill="none" class="vektor-shell-stroke vektor-detail" stroke-width=".7" stroke-opacity=".4" />
+        <circle class="vektor-pin vektor-detail" cx="145" cy="252" r="1.2" opacity=".65" />
+      </g>
+      <g class="vektor-panel vektor-lower-right">
+        <path d="M241 204 340 198 342 216 325 232 237 294 218 283 224 229Z" fill="url(#vektor-thickness)" />
+        <path d="M241 204 340 198 333 215 235 286 220 274 226 227Z" fill="url(#vektor-bevel)" />
+        <path d="M247 211 335 202 318 220 236 277 228 263 232 230Z" fill="url(#vektor-face-lr)" class="vektor-shell-stroke" stroke-opacity=".42" stroke-width=".8" />
+        <path d="M236 277 318 220 333 215 327 228 237 286 220 274 228 263Z" fill="url(#vektor-thickness)" />
+        <path d="M247 211 232 230 228 263 236 277 220 274 226 227 241 204Z" fill="url(#vektor-bevel)" />
+        <path d="M245 205 338 199" fill="none" class="vektor-shell-stroke" stroke-width="1.6" stroke-opacity=".78" />
+        <path d="M248 217 245 237 279 220 311 215" fill="none" class="vektor-trace vektor-detail" stroke-width="1.5" stroke-opacity=".64" stroke-linecap="round" />
+        <path d="M232 231 228 263 236 277 318 220" fill="none" class="vektor-edge" stroke-width="1.15" stroke-opacity=".67" />
+        <path d="M260 237 284 222" fill="none" class="vektor-shell-stroke vektor-detail" stroke-width=".6" stroke-opacity=".55" />
+        <circle class="vektor-pin vektor-detail" cx="317" cy="214" r="1.2" opacity=".7" />
+      </g>
+    </g>
+    <!-- The translucent bevelled bar remains exposed: an instrument, without eyes or a face. -->
+    <g class="vektor-core">
+      <path class="vektor-core-aura" d="M191 144 213 137 231 158 231 238 212 265 188 260 171 239 171 165Z" fill="var(--ghost-core,#ff9565)" filter="url(#vektor-core-glow)" />
+      <path d="M192 146 212 140 228 158 228 236 213 259 191 253 175 235 175 169Z" fill="url(#vektor-core-glass)" class="vektor-edge" stroke-width="1" stroke-opacity=".68" />
+      <path d="M192 146 212 140 228 158 208 165 184 161Z" fill="url(#vektor-core-top)" opacity=".87" />
+      <path d="M208 165 228 158 228 236 213 259 208 244Z" fill="url(#vektor-core-side)" />
+      <path d="M175 169 184 161 184 231 191 253 175 235Z" fill="url(#vektor-core-side)" opacity=".6" />
+      <path d="M184 161 208 165 208 244 191 253 184 231Z" fill="url(#vektor-core-glass)" opacity=".3" />
+      <path d="M176 170 192 147 211 141 227 158 227 236 213 258" fill="none" class="vektor-mark" stroke-opacity=".83" stroke-width="1.3" stroke-linejoin="round" />
+      <path d="M184 162 208 166 227 159M208 166 208 242M175 235 191 252 212 258" fill="none" class="vektor-mark" stroke-opacity=".32" stroke-width=".85" />
+      <g class="vektor-core-signals" fill="none" stroke-linecap="round">
+        <path class="vektor-mark vektor-signal-one" d="M191 185V219" stroke-width="3.2" />
+        <path class="vektor-mark vektor-signal-two" d="M201 177V227" stroke-width="3.4" />
+        <path class="vektor-mark vektor-signal-three" d="M211 189V215" stroke-width="3.2" />
+      </g>
+      <path d="M191 185V219M201 177V227M211 189V215" fill="none" class="vektor-mark vektor-signal-bloom" stroke-width="5" stroke-opacity=".47" filter="url(#vektor-glow)" />
+      <path d="M185 174 204 177M186 235 201 239" class="vektor-mark vektor-detail" fill="none" stroke-width=".5" stroke-opacity=".35" />
+      <g class="vektor-speaking-signal" stroke="var(--ghost-core-light,#fff1dc)" fill="none" stroke-width="3.1" stroke-linecap="round" />
+    </g>
+    <!-- Quiet analytical readout: no orbit, no decorative star field. -->
+    <g class="vektor-detail vektor-detail-signal" fill="none" opacity=".56">
+      <path d="M159 192 163 192M240 193 244 193" class="vektor-trace" stroke-width="1.2" />
+      <path d="M194 272 210 273" class="vektor-trace" stroke-width="1" />
+      <path d="M201 276V280" class="vektor-trace" stroke-width="1" />
+    </g>
+    <g class="vektor-listening-signal" fill="none" stroke="var(--ghost-trace,#b89cff)" stroke-width="2.8" stroke-linecap="round">
+      <g class="vektor-ripple vektor-ripple-one">
+        <path d="M143 171Q124 200 143 229 M259 171Q278 200 259 229" />
+      </g>
+      <g class="vektor-ripple vektor-ripple-two">
+        <path d="M143 171Q124 200 143 229 M259 171Q278 200 259 229" />
+      </g>
+    </g>
+    <g class="vektor-thinking-signal" stroke="var(--ghost-trace,#b89cff)" stroke-width="3" stroke-linecap="round">
+      <path class="vektor-scan vektor-scan-one" d="M183 257h6" />
+      <path class="vektor-scan vektor-scan-two" d="M198 257h6" />
+      <path class="vektor-scan vektor-scan-three" d="M213 257h6" />
+    </g>
+    <g class="vektor-speaking-signal vektor-outgoing" fill="none" stroke="var(--ghost-edge,#ff9565)" stroke-width="2.4" stroke-linecap="round">
+      <path d="M139 177Q125 200 139 223 M263 177Q277 200 263 223" />
+    </g>
+  </g>
+</svg>

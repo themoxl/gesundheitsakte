@@ -1,0 +1,156 @@
+{
+  "nav": { "title": "Impfungen" },
+  "noPerson": "Bitte zuerst eine Person anlegen.",
+  "managePersons": "Personen verwalten",
+  "search": "Impfstoff, Charge oder Krankheit suchen",
+  "actions": {
+    "new": "Impfung eintragen",
+    "first": "Erste Impfung eintragen"
+  },
+  "view": {
+    "label": "Ansicht",
+    "diseases": "Nach Krankheit",
+    "entries": "Impfpass"
+  },
+  "record": {
+    "count_one": "{{count}} Impfung",
+    "count_other": "{{count}} Impfungen",
+    "filteredCount": "{{shown}} von {{total}} Impfungen",
+    "batch": "Charge",
+    "evidence_one": "1 Beleg verknüpft",
+    "evidence_other": "{{count}} Belege verknüpft",
+    "unassigned": "Krankheit nicht zugeordnet"
+  },
+  "empty": {
+    "title": "Noch keine Impfungen eingetragen.",
+    "text": "Trage die Impfungen so ein, wie sie im Impfbuch stehen – mit Datum, Impfstoff und Charge.",
+    "noResults": "Kein Eintrag passt zur Suche."
+  },
+  "banner": {
+    "catalog": "Der Impfkatalog ist nicht geladen. Die Auswertung ist derzeit nicht verfügbar.",
+    "birthDate": "Geburtsdatum in den Personendaten ergänzen, damit Katalogregeln ausgewertet werden.",
+    "explain": "Die Auswertung berücksichtigt ausgewählte STIKO-Regeln und die dokumentierten Impfungen."
+  },
+  "disease": {
+    "doses_one": "{{count}} Impfung",
+    "doses_other": "{{count}} Impfungen",
+    "last": "zuletzt {{date}}",
+    "showDoses_one": "{{count}} Impfung anzeigen",
+    "showDoses_other": "{{count}} Impfungen anzeigen",
+    "hideDoses": "Impfungen ausblenden",
+    "dosesTitle": "Impfungen",
+    "noDoses": "Keine Impfung gegen diese Krankheit eingetragen.",
+    "noEntry": "Kein Eintrag",
+    "noRule": "Keine Regel ausgewertet.",
+    "none": "Keine Einträge oder ausgewerteten Regeln vorhanden.",
+    "showCatalog": "Alle Katalogziele",
+    "unassignedHint": "Diese Impfungen sind keiner Krankheit zugeordnet. Du kannst die Zuordnung im jeweiligen Eintrag ergänzen."
+  },
+  "status": {
+    "current": "aktuell bis {{date}}",
+    "due_soon": "bald fällig ab {{date}}",
+    "due": "fällig seit {{date}}",
+    "no_entry": "kein passender Eintrag",
+    "complete": "eingetragen ({{counted}}/{{required}})",
+    "open": "offen ({{counted}}/{{required}}, {{age}})",
+    "not_recorded": "nicht eingetragen ({{age}})"
+  },
+  "age": {
+    "range": "Alter {{min}}–{{max}} J.",
+    "from": "ab {{min}} J."
+  },
+  "interval": {
+    "years_one": "alle {{count}} Jahr",
+    "years_other": "alle {{count}} Jahre",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate"
+  },
+  "rule": {
+    "perCatalog": "{{rule}} laut Katalog",
+    "needsReview": "Regel ungeprüft",
+    "needsReviewHint": "Diese Katalogregel ist noch nicht am Originaltext der Quelle gegengeprüft.",
+    "source": "Quelle",
+    "kind": "Art",
+    "kinds": { "booster": "Auffrischung nach Intervall", "window": "Impfung im Altersfenster" },
+    "interval": "Intervall",
+    "doses": "Eingetragene Dosen",
+    "age": "Alter laut Katalog",
+    "dueOn": "Fällig ab"
+  },
+  "fields": {
+    "administeredOn": "Datum",
+    "vaccineName": "Impfstoff",
+    "product": "Erkannt als",
+    "targets": "Zielkrankheiten",
+    "batch": "Ch.-B.",
+    "doseNumber": "Dosis",
+    "doseShort": "{{n}}. Dosis",
+    "provider": "Arzt / Praxis",
+    "providerText": "Arzt / Praxis (Freitext)",
+    "note": "Notiz",
+    "origin": "Herkunft",
+    "source": "Quelle",
+    "sourceDocument": "Quelldokument"
+  },
+  "hints": {
+    "vaccineName": "Handelsname wie im Impfbuch, z. B. „Boostrix“",
+    "targets": "Vorbelegt aus dem Impfstoff-Katalog, änderbar.",
+    "noCatalog": "Ohne Impfkatalog können keine Zielkrankheiten gewählt werden.",
+    "batch": "Chargennummer vom Aufkleber",
+    "providerText": "Nur ausfüllen, wenn die Praxis nicht in der Liste steht"
+  },
+  "origin": { "manual": "manuell", "capture": "aus Erfassung" },
+  "details": {
+    "empty": "Wähle eine Krankheit oder eine Impfung aus oder trage eine neue ein.",
+    "noProduct": "nicht im Katalog",
+    "noTargets": "keine Zielkrankheit"
+  },
+  "form": {
+    "createTitle": "Impfung eintragen",
+    "editTitle": "Impfung bearbeiten",
+    "matched": "Im Katalog: {{name}}",
+    "invalid": "Ungültige Angabe – bitte prüfen.",
+    "noProvider": "– keine Auswahl –",
+    "noDocument": "– kein Dokument –"
+  },
+  "source": {
+    "none": "Kein Quelldokument verknüpft.",
+    "emptyText": "Verknüpfe das Foto der Impfbuch-Seite oder die Impfbescheinigung.",
+    "count_one": "{{count}} Dokument",
+    "count_other": "{{count}} Dokumente",
+    "document": "Dokument",
+    "choose": "Dokument verknüpfen",
+    "link": "Verknüpfen",
+    "unlink": "Verknüpfung lösen",
+    "linked": "Dokument verknüpft.",
+    "unlinked": "Verknüpfung gelöst.",
+    "noDocuments": "Für diese Person gibt es noch keine Dokumente."
+  },
+  "delete": {
+    "title": "Impfung löschen?",
+    "text": "„{{name}}“ vom {{date}} und ihre Verknüpfungen werden gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "toast": {
+    "created": "Impfung eingetragen.",
+    "saved": "Impfung gespeichert.",
+    "deleted": "Impfung gelöscht."
+  },
+  "reviewer": {
+    "entry": "Impfung {{n}}",
+    "include": "übernehmen",
+    "empty": "Auf dieser Seite wurden keine Impfungen gefunden.",
+    "printed": "Gedruckt: „{{text}}“"
+  },
+  "quick": {
+    "label": "Impfung",
+    "hint": "Aus dem Impfbuch eintragen"
+  },
+  "widget": {
+    "title": "Impfungen",
+    "noPerson": "Wähle eine Person, um den Impfstatus zu sehen.",
+    "due_one": "{{count}} Katalogregel fällig oder offen",
+    "due_other": "{{count}} Katalogregeln fällig oder offen",
+    "none": "Nichts fällig laut Katalog.",
+    "open": "Zum Impfbuch"
+  }
+}

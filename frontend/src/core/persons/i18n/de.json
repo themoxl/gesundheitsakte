@@ -1,0 +1,46 @@
+{
+  "nav": { "title": "Personen" },
+  "empty": "Noch keine Personen",
+  "emptyText": "Lege die Familienmitglieder an, deren Gesundheitsdaten du verwalten willst.",
+  "emptyMember": "Dir wurde noch keine Person freigegeben. Bitte wende dich an den Verwalter.",
+  "readOnly": "Du kannst diese Person nur ansehen.",
+  "create": { "button": "Person anlegen", "title": "Neue Person" },
+  "badges": { "localOnly": "Nur lokal", "readOnly": "Nur lesen" },
+  "fields": {
+    "displayName": "Name",
+    "birthDate": "Geburtsdatum",
+    "bloodGroup": "Blutgruppe",
+    "bloodGroupHint": "z. B. A Rh+ oder 0 Rh−",
+    "sexForReference": "Geschlecht für Referenzbereiche",
+    "sexHint": "Nur für passende Labor-Referenzbereiche.",
+    "notSet": "Nicht angegeben",
+    "color": "Farbe",
+    "emergencyContacts": "Notfallkontakte",
+    "notes": "Notizen",
+    "localOnly": "Nur lokal",
+    "localOnlyHint": "KI-Anfragen zu dieser Person gehen nie an Cloud-Anbieter (serverseitig erzwungen)."
+  },
+  "sex": { "female": "weiblich", "male": "männlich", "unspecified": "keine Angabe" },
+  "contacts": {
+    "none": "Noch kein Notfallkontakt.",
+    "name": "Name",
+    "relation": "Beziehung",
+    "phone": "Telefon",
+    "add": "Kontakt hinzufügen",
+    "remove": "Kontakt entfernen"
+  },
+  "access": {
+    "title": "Zugriff für Mitglieder",
+    "hint": "Verwalter sehen alle Personen. Mitglieder sehen nur freigegebene.",
+    "noMembers": "Es gibt noch keine Mitglieder. Lege sie unter Einstellungen › Benutzer an.",
+    "levelFor": "Zugriff für {{name}}",
+    "levels": { "none": "Kein Zugriff", "read": "Lesen", "write": "Lesen und schreiben" }
+  },
+  "delete": {
+    "button": "Person löschen",
+    "title": "{{name}} löschen?",
+    "warning": "Alle Daten dieser Person werden gelöscht, auch die Originaldokumente im Datenordner. Das lässt sich nicht rückgängig machen.",
+    "typeSlug": "Zur Bestätigung „{{slug}}“ eingeben",
+    "confirmButton": "Endgültig löschen"
+  }
+}

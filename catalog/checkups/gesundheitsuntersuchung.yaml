@@ -1,0 +1,30 @@
+schema: checkups/v1
+source: "G-BA Gesundheitsuntersuchungs-Richtlinie; Pressemitteilung vom 15.10.2026"
+authority: G-BA
+valid_from: 2026-01-01
+rules:
+  - id: checkup_18_34
+    names: {de: "Gesundheits-Check-up (18–34, einmalig)", en: "Health check-up (18–34, once)"}
+    group: adult
+    sex: any
+    age: {min: 18, max: 34}
+    interval: {type: once}
+    source_url: "https://www.g-ba.de/presse/pressemitteilungen-meldungen/1357/"
+    review_by: 2027-12-31
+    needs_review: false
+    notes:
+      de: "Einmal zwischen 18 und 34 Jahren. Der G-BA muss den Check-up bis Ende 2027 überprüfen (GKV-BStabG); die Regel gilt bis dahin weiter."
+      en: "Once between 18 and 34. The G-BA has to review the check-up by the end of 2027 (GKV-BStabG); the rule stays valid until then."
+
+  - id: checkup_35
+    names: {de: "Gesundheits-Check-up ab 35", en: "Health check-up 35+"}
+    group: adult
+    sex: any
+    age: {min: 35, max: null}
+    interval: {type: every_n_years, years: 3}
+    source_url: "https://www.g-ba.de/presse/pressemitteilungen-meldungen/1357/"
+    review_by: 2027-12-31
+    needs_review: false
+    notes:
+      de: "Ab 35 alle 3 Jahre. Der G-BA muss den Check-up bis Ende 2027 überprüfen (GKV-BStabG); die Regel gilt bis dahin weiter."
+      en: "From 35 every 3 years. The G-BA has to review the check-up by the end of 2027 (GKV-BStabG); the rule stays valid until then."

@@ -1,0 +1,2 @@
+/* Module CSS: prefix every class with the module prefix (here tpl-), tokens only, no hex values. */
+.tpl-form { max-width: 420px; }

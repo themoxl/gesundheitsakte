@@ -1,0 +1,1 @@
+{"object": "list", "data": [{"id": "model.gguf", "object": "model", "owned_by": "llamacpp", "meta": {"n_ctx_train": 131072, "n_ctx": 16384}}]}

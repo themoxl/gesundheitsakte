@@ -1,0 +1,97 @@
+/* Vitals module (prefix vit-), tokens only, no hex values. */
+
+/* Bottom sheet for quick capture: docked to the bottom on phones, centred card elsewhere */
+dialog.vit-sheet {
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
+}
+dialog.vit-sheet::backdrop { background: var(--overlay); }
+.vit-sheet-form { display: flex; flex-direction: column; max-height: inherit; }
+.vit-sheet-form .dialog-body { overflow: auto; }
+.vit-save { width: 100%; justify-content: center; }
+.vit-last { margin: 0; }
+.vit-bp-inputs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--space-3); }
+.vit-bp-inputs .field { margin: 0; }
+.vit-bp-slash { font-size: var(--fs-2xl); color: var(--muted); padding-bottom: var(--space-5); }
+.vit-time .seg button { min-height: 32px; }
+.vit-sheet .badge.person, .vit-time .seg { align-self: flex-start; }
+
+@media (max-width: 720px) {
+  dialog.vit-sheet {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+  }
+  .vit-time .seg button { min-height: 44px; }
+}
+
+/* Overview */
+.vit-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-5); }
+.vit-card { display: flex; flex-direction: column; gap: var(--space-2); color: var(--fg); text-decoration: none; }
+.vit-card:hover { border-color: var(--muted); }
+.vit-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.vit-card-head { display: flex; align-items: center; gap: var(--space-3); color: var(--fg2); font-weight: 600; }
+.vit-card-head svg { width: 17px; height: 17px; color: var(--accent); }
+.vit-card-value { font-size: var(--fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vit-card-value small { font-size: var(--fs-md); font-weight: 400; color: var(--muted); }
+.vit-without { margin-top: var(--space-6); }
+.vit-quick-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+/* Type page */
+.vit-compare { margin-bottom: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.vit-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); }
+.vit-chart-panel { margin-bottom: var(--space-6); }
+.vit-chart { min-height: 260px; }
+.vit-chart-empty { margin: var(--space-8) 0; text-align: center; }
+.vit-section-title { font-size: var(--fs-lg); margin: 0 0 var(--space-4); }
+.vit-table { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+.vit-table .table-wrap { width: 100%; }
+.vit-note-cell { display: inline-block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.vit-edit .field-row3 { gap: var(--space-3); }
+
+/* Import */
+.vit-tab-body { padding-top: var(--space-6); }
+.vit-wizard-head { align-items: center; }
+.vit-mapping select { min-width: 160px; }
+.vit-format-list { margin: var(--space-2) 0 0; padding-left: var(--space-7); }
+.vit-format-list .mono { font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.vit-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-2); }
+.vit-progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.vit-progress-box { padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel2); }
+.vit-history li { align-items: flex-start; gap: var(--space-1); padding-block: var(--space-4); border-bottom: 1px solid var(--line2); }
+
+/* Integrations */
+.vit-integrations { max-width: 900px; }
+.vit-section { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); }
+.vit-section summary { cursor: pointer; padding: var(--space-4) var(--space-5); font-weight: 600; }
+.vit-section summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.vit-section-body { padding: 0 var(--space-5) var(--space-5); }
+.vit-code { position: relative; }
+.vit-code pre {
+  margin: 0;
+  padding: var(--space-5);
+  padding-right: 48px;
+  overflow: auto;
+  background: var(--stage);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre;
+}
+.vit-code-copy { position: absolute; top: var(--space-2); right: var(--space-2); }
+.vit-steps { margin: 0; padding-left: var(--space-7); display: flex; flex-direction: column; gap: var(--space-2); }
+.vit-steps .mono { overflow-wrap: anywhere; }
+.vit-inline-check span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.vit-ha-form { max-width: 720px; }
+
+/* Widget */
+.vit-widget .list-plain li { gap: var(--space-4); }

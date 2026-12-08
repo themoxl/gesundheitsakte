@@ -1,0 +1,26 @@
+{
+  "nav": { "title": "Ärzte und Einrichtungen" },
+  "new": "Neue Einrichtung",
+  "search": "Name suchen …",
+  "allKinds": "Alle Arten",
+  "empty": "Noch keine Einrichtungen",
+  "noResults": "Keine Einrichtung passt zum Filter",
+  "fields": {
+    "name": "Name",
+    "kind": "Art",
+    "specialty": "Fachrichtung",
+    "address": "Adresse",
+    "phone": "Telefon",
+    "email": "E-Mail",
+    "website": "Webseite",
+    "notes": "Notizen"
+  },
+  "kinds": {
+    "praxis": "Praxis",
+    "klinik": "Klinik",
+    "labor": "Labor",
+    "radiologie": "Radiologie",
+    "apotheke": "Apotheke",
+    "sonstige": "Sonstige"
+  }
+}

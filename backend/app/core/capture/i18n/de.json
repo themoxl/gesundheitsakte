@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "required": "Pflichtfeld „{field}“ ist leer.",
+    "in_text": "Steht wörtlich im Text (S. {page}).",
+    "not_in_text": "„{value}“ steht nicht wörtlich im Text."
+  },
+  "thea": {
+    "review": {
+      "one": "1 Eintrag wartet auf Prüfung.",
+      "other": "{count} Einträge warten auf Prüfung."
+    },
+    "extracting": {
+      "one": "1 Dokument wird gerade gelesen.",
+      "other": "{count} Dokumente werden gerade gelesen."
+    },
+    "errors": {
+      "one": "1 Extraktion ist fehlgeschlagen – dort kannst du die Werte von Hand eintragen.",
+      "other": "{count} Extraktionen sind fehlgeschlagen – dort kannst du die Werte von Hand eintragen."
+    },
+    "open_checks": {
+      "one": "1 Feld braucht deinen Blick, bevor du übernimmst.",
+      "other": "{count} Felder brauchen deinen Blick, bevor du übernimmst."
+    },
+    "all_ok": "Alle automatischen Prüfungen sind grün. Bestätigen musst du die Werte trotzdem selbst.",
+    "not_in_text": "„{value}“ steht nicht wörtlich im Text [{source}].",
+    "required": "Pflichtfeld „{field}“ ist leer [{source}].",
+    "check": "{message} [{source}]",
+    "unverified": "Die Werte stammen von einem Sprachmodell und gelten erst, wenn du sie bestätigst.",
+    "point_hint": "Hier prüfen",
+    "source_page": "Seite {page}"
+  },
+  "errors": {
+    "ai_off": "Kein KI-Anbieter eingerichtet.",
+    "no_usable_text": "Das Dokument hat keinen lesbaren Text und kein Bildmodell ist verfügbar."
+  }
+}

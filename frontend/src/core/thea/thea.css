@@ -1,0 +1,164 @@
+/*
+ * Thea dock / float / pill / bottom sheet (docs/thea.md §8 "Optik"). Always dark (Dämmerung palette --thea-*,
+ * defined in theme.css for .thea-panel and .thea-pill). Thea never takes the person colour except the dot in the
+ * "Hier" line; no red, no alarm symbols. Ghost colours come in as --ghost-* (palettes.ts, inline variables).
+ */
+.thea-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--thea-dock-breite); z-index: var(--z-thea);
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--thea-bg); color: var(--thea-ink); border-left: 1px solid var(--thea-line);
+  font-size: var(--fs-base); box-shadow: -12px 0 40px rgba(4, 2, 10, .35);
+}
+.thea-panel[data-layout="float"] {
+  top: var(--thea-float-y); left: var(--thea-float-x); right: auto; bottom: auto;
+  width: var(--thea-float-w); height: var(--thea-float-h);
+  border: 1px solid var(--thea-line); border-radius: var(--radius-xl); overflow: hidden;
+  box-shadow: 0 24px 70px rgba(4, 2, 10, .55), 0 2px 8px rgba(4, 2, 10, .35);
+}
+.thea-panel[data-layout="float"] .thea-head { cursor: grab; touch-action: none; }
+.thea-panel[data-layout="sheet"] {
+  top: auto; left: 0; width: auto; height: min(72vh, 640px);
+  border-left: 0; border-top: 1px solid var(--thea-line); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow);
+}
+.thea-panel :focus-visible { outline: 2px solid var(--thea-lilac); outline-offset: 2px; }
+
+/* resize handle on the left edge of the docked column */
+.thea-resizer {
+  position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 7px;
+  cursor: col-resize; touch-action: none; background: transparent; transition: background .15s;
+}
+.thea-resizer:hover, .thea-resizer:focus-visible {
+  background: linear-gradient(to right, var(--thea-lilac) 0 2px, transparent 2px); outline: none;
+}
+:root[data-thea-breite-ziehen], :root[data-thea-breite-ziehen] * { cursor: col-resize !important; user-select: none; }
+
+.thea-head {
+  flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px;
+  background: var(--thea-head); border-bottom: 1px solid var(--thea-line);
+}
+.thea-head .icon-btn { color: var(--thea-muted); }
+.thea-head .icon-btn:hover { color: var(--thea-ink); background: var(--thea-panel); }
+.thea-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; margin-left: 4px; }
+.thea-state { font-size: var(--fs-sm); color: var(--thea-muted); display: inline-flex; align-items: center; gap: 6px; }
+.thea-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--thea-ok); }
+.thea-state[data-state="thinking"]::before { background: var(--thea-lilac); }
+.thea-state[data-state="speaking"]::before, .thea-state[data-state="waiting"]::before { background: var(--thea-apricot); }
+.thea-here {
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 7px 12px; min-width: 0;
+  font-size: var(--fs-sm); color: var(--thea-soft); border-bottom: 1px solid var(--thea-line);
+}
+.thea-here > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thea-body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 16px; }
+.thea-section { color: var(--thea-muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 1.4px; margin-bottom: 8px; }
+.thea-muted { color: var(--thea-muted); font-size: var(--fs-md); }
+.thea-panel .tiny { font-size: var(--fs-xs); }
+
+/* statements */
+.thea-statements { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.thea-statement { padding: 9px 11px; border: 1px solid var(--thea-line); border-radius: var(--radius-md); background: var(--thea-panel); }
+.thea-statement[data-tone="beachten"] { border-left: 2px solid var(--thea-apricot); }
+.thea-statement[data-origin="ki"] { border-style: dashed; }
+.thea-statement p, .thea-statement-text { font-size: var(--fs-md); line-height: 1.55; color: var(--thea-ink); }
+.thea-statement-text { display: block; width: 100%; padding: 0; text-align: left; background: none; border: 0; cursor: pointer; }
+.thea-statement-text:hover { text-decoration: underline; text-decoration-color: var(--thea-lilac); text-underline-offset: 3px; }
+.thea-statement-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+.thea-statement-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.thea-kind { font-size: var(--fs-xs); color: var(--thea-muted); text-transform: uppercase; letter-spacing: 1px; display: inline-flex; gap: 6px; align-items: center; }
+.thea-ki-badge {
+  font-size: 9px; letter-spacing: .6px; padding: 0 5px; border: 1px dashed var(--thea-lilac); border-radius: var(--radius-xs);
+  color: var(--thea-lilac);
+}
+.thea-x { color: var(--thea-muted); font-size: 15px; line-height: 1; padding: 0 3px; background: none; border: 0; cursor: pointer; }
+.thea-x:hover { color: var(--thea-ink); }
+.thea-sources { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.thea-source {
+  font-size: var(--fs-xs); color: var(--thea-tech); background: var(--thea-tech-bg); border: 1px solid var(--thea-tech-line);
+  border-radius: 10px; padding: 1px 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+button.thea-source { cursor: pointer; }
+button.thea-source:hover { color: var(--thea-ink); }
+.thea-ask-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+
+/* buttons inside Thea */
+.thea-btn {
+  padding: 5px 11px; border: 1px solid var(--thea-line); border-radius: var(--radius); background: var(--thea-panel);
+  color: var(--thea-ink); font-size: var(--fs-md); cursor: pointer;
+}
+.thea-btn:hover:not(:disabled) { border-color: var(--thea-lilac); }
+.thea-btn.primary { background: var(--thea-lilac); border-color: var(--thea-lilac); color: var(--thea-bg); font-weight: 600; }
+.thea-btn:disabled { opacity: .45; cursor: default; }
+.thea-link { padding: 0; border: 0; background: none; color: var(--thea-lilac); font-size: var(--fs-sm); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.thea-note, .thea-warning {
+  margin-top: 6px; padding: 5px 8px; font-size: var(--fs-sm); line-height: 1.5;
+  color: var(--thea-tech); background: var(--thea-tech-bg); border: 1px solid var(--thea-tech-line); border-radius: var(--radius-sm);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+
+/* conversation */
+.thea-chat { display: flex; flex-direction: column; gap: 8px; }
+.thea-greeting { color: var(--thea-soft); font-size: var(--fs-md); }
+.thea-messages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.thea-msg { max-width: 100%; }
+.thea-msg[data-role="user"] {
+  align-self: flex-end; max-width: 88%; padding: 7px 10px; border-radius: var(--radius-md) var(--radius-md) 2px var(--radius-md);
+  background: var(--thea-panel2); border: 1px solid var(--thea-line); color: var(--thea-ink); font-size: var(--fs-md);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.thea-msg[data-role="assistant"] { padding: 2px 0; }
+.thea-msg-state { display: block; margin-top: 4px; font-size: var(--fs-xs); color: var(--thea-muted); }
+
+/* cards */
+.thea-card {
+  margin-top: 8px; padding: 9px 11px; border: 1px solid var(--thea-lilac); border-radius: var(--radius-md);
+  background: var(--thea-panel);
+}
+.thea-card[data-status="uebernommen"] { border-color: var(--thea-ok); }
+.thea-card[data-status="verworfen"], .thea-card[data-status="veraltet"] { border-color: var(--thea-line); opacity: .85; }
+.thea-card-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.thea-card-state { font-size: var(--fs-xs); color: var(--thea-muted); }
+.thea-card-title { font-size: var(--fs-md); color: var(--thea-ink); }
+.thea-card-details { font-size: var(--fs-sm); color: var(--thea-soft); margin-top: 2px; }
+.thea-card-note { font-size: var(--fs-sm); color: var(--thea-tech); margin-top: 4px; }
+.thea-card-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+/* composer */
+.thea-foot { flex: none; padding: 10px 12px; border-top: 1px solid var(--thea-line); background: var(--thea-panel2); }
+.thea-composer { display: flex; gap: 8px; align-items: flex-end; }
+.thea-input {
+  flex: 1; min-width: 0; resize: none; border: 1px solid var(--thea-line); border-radius: var(--radius-sm);
+  background: var(--thea-bg); color: var(--thea-ink); padding: 8px 9px; font: inherit;
+}
+.thea-input::placeholder { color: var(--thea-muted); }
+.thea-input:disabled { opacity: .75; }
+.thea-disclaimer { margin-top: 6px; font-size: var(--fs-xs); color: var(--thea-muted); }
+
+/* pill */
+.thea-pill {
+  position: fixed; right: 16px; bottom: 16px; z-index: var(--z-thea); touch-action: none;
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: var(--radius-pill);
+  background: var(--thea-head); color: var(--thea-ink); border: 1px solid var(--thea-line); box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.thea-pill[data-positioned] { left: var(--thea-pill-x); top: var(--thea-pill-y); right: auto; bottom: auto; }
+.thea-pill[data-off] { padding: 6px 12px 6px 8px; color: var(--thea-soft); }
+.thea-pill-text { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.thea-pill-name { font-weight: 600; }
+.thea-pill-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center;
+  background: var(--thea-lilac); color: var(--thea-bg); font-size: var(--fs-xs); font-weight: 700;
+}
+
+/* settings panel (app colours, outside the dark panel) */
+.thea-settings .settings-section h4 { margin: 12px 0 6px; }
+.thea-choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.thea-choice {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--panel); text-align: left; color: var(--fg);
+}
+.thea-choice[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.thea-choice small { display: block; color: var(--muted); font-size: var(--fs-sm); }
+.thea-module-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 16px; }
+
+@media (max-width: 900px) { .thea-resizer { display: none; } }
+@media print { .thea-panel, .thea-pill { display: none !important; } }

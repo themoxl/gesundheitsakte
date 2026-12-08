@@ -1,0 +1,63 @@
+/*
+ * Thea points: a ring around the control and a speech bubble with the hint (TheaPointer.tsx, port of
+ * Provider-Oberflaeche thea-zeigen.css). On the page Thea uses the app's AI colour (--ki / --ki-bg, design.md),
+ * never the person colour and never red. Clicks pass through the ring; only the bubble is interactive.
+ */
+.thea-pointer {
+  position: fixed; inset: 0; z-index: calc(var(--z-thea) + 5); pointer-events: none;
+}
+
+.thea-pointer-ring {
+  position: absolute; box-sizing: border-box;
+  border: 2px solid var(--ki); border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ki) 26%, transparent);
+  animation: thea-pointer-pulse 1.6s ease-in-out infinite;
+}
+
+.thea-pointer-bubble {
+  position: absolute; pointer-events: auto;
+  display: flex; align-items: flex-start; gap: 8px;
+  max-width: 280px; padding: 7px 8px 7px 11px;
+  border: 1px solid var(--ki); border-radius: var(--radius-lg);
+  background: var(--ki-bg); color: var(--fg); box-shadow: var(--shadow);
+  font: var(--fs-base) / 1.4 var(--font);
+}
+
+.thea-pointer-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/*
+ * Where the bubble goes is decided by pointerPlace.ts - never over readable content: bubble (wrapping),
+ * label (one slim line beside the ring or on its edge; too long ends with "…", the text is the tooltip)
+ * or only the × at the ring's corner. The measuring copies (`is-measure`) stay invisible.
+ */
+.thea-pointer-bubble:is(.is-label, .is-edge) {
+  align-items: center; gap: 4px; max-width: none; padding: 1px 3px 1px 7px;
+  border-radius: var(--radius); font-size: var(--fs-sm); line-height: 14px; white-space: nowrap;
+}
+.thea-pointer-bubble:is(.is-label, .is-edge) .thea-pointer-text { overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.thea-pointer-bubble:is(.is-label, .is-edge) .thea-pointer-close { font-size: var(--fs-base); line-height: 1; }
+.thea-pointer-bubble.is-mark {
+  width: 20px; height: 20px; padding: 0; gap: 0; align-items: center; justify-content: center; border-radius: 50%;
+}
+.thea-pointer-bubble.is-mark .thea-pointer-text { display: none; }
+.thea-pointer-bubble.is-mark .thea-pointer-close { padding: 0; color: var(--ki); font-size: var(--fs-lg); line-height: 1; }
+.thea-pointer-bubble.is-waiting, .thea-pointer-bubble.is-measure { visibility: hidden; }
+.thea-pointer-bubble.is-measure { left: 0; top: 0; pointer-events: none; }
+
+.thea-pointer-close {
+  flex: none; padding: 0 3px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  font-size: 16px; line-height: 1.1; cursor: pointer;
+}
+.thea-pointer-close:hover { color: var(--fg); }
+.thea-pointer-close:focus-visible { outline: 2px solid var(--ki); outline-offset: 1px; }
+
+@keyframes thea-pointer-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ki) 30%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--ki) 8%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thea-pointer-ring { animation: none; }
+}
+@media print { .thea-pointer { display: none !important; } }

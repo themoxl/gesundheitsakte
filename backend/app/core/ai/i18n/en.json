@@ -1,0 +1,15 @@
+{
+  "thea": {
+    "off": "AI is off: no provider is configured yet. Rule statements still work.",
+    "default_local": "Default AI: {name} (local), model {model}.",
+    "default_cloud": "Default AI: {name} (cloud), model {model}. You see the outgoing preview before every call.",
+    "local_only_global": "“Local only” is active for everyone: cloud providers are blocked on the server.",
+    "local_only_persons": {
+      "one": "“Local only” applies to 1 person.",
+      "other": "“Local only” applies to {count} persons."
+    },
+    "blocked": "The default provider is a cloud service but “local only” is active – AI features stay blocked.",
+    "no_key": "No API key is stored for {name}.",
+    "test_failed": "The last connection test to {name} failed."
+  }
+}

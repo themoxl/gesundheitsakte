@@ -1,0 +1,18 @@
+ICD-10-GM – Internationale statistische Klassifikation der Krankheiten und verwandter Gesundheitsprobleme,
+10. Revision, German Modification
+
+Herausgegeben vom Bundesinstitut für Arzneimittel und Medizinprodukte (BfArM) im Auftrag des
+Bundesministeriums für Gesundheit (BMG) unter Beteiligung der Arbeitsgruppe ICD des Kuratoriums für Fragen
+der Klassifikation im Gesundheitswesen (KKG).
+
+Quelle: https://www.bfarm.de/DE/Kodiersysteme/Klassifikationen/ICD/ICD-10-GM/_node.html
+
+Die Erstellung erfolgt unter Verwendung der maschinenlesbaren Fassung des Bundesinstituts für Arzneimittel
+und Medizinprodukte (BfArM).
+
+Hinweise:
+- Dieses Repository enthält KEINE ICD-10-GM-Daten. Die Datei wird von jeder Installation selbst beim BfArM
+  heruntergeladen und lokal importiert (siehe README.md in diesem Ordner).
+- Importierte Inhalte werden unverändert übernommen (Codes und Titel). Es gelten die Downloadbedingungen
+  des BfArM für die jeweilige Jahresversion; die Quellenangabe oben ist bei jeder Weitergabe beizufügen.
+- Die ICD-10-GM-Daten stehen nicht unter der AGPL-3.0 dieses Projekts.

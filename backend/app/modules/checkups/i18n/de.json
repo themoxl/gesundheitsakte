@@ -1,0 +1,63 @@
+{
+  "thea": {
+    "due_last": "{name} zuletzt {last} [Q2], laut Katalog fällig seit {due} ({authority}) [Q1].",
+    "soon_last": "{name} zuletzt {last} [Q2], laut Katalog fällig ab {due} ({authority}) [Q1].",
+    "due_never": "{name}: kein Eintrag erfasst, laut Katalog fällig seit {due} ({authority}) [Q1].",
+    "soon_never": "{name}: laut Katalog fällig ab {due} ({authority}) [Q1].",
+    "child_due": "{name}: laut Katalog Zeitraum bis {until} ({authority}), noch kein Eintrag [Q1].",
+    "child_soon": "{name}: laut Katalog Zeitraum ab {due} ({authority}) [Q1].",
+    "entry": "{name} erfasst für {date} [Q1].",
+    "birth_date_missing": "Geburtsdatum fehlt – Vorsorge-Fälligkeiten lassen sich ohne es nicht berechnen.",
+    "bonus": "Zahn-Bonusheft: {years} Jahre lückenlos [Q1].",
+    "bonus_tolerated": "Zahn-Bonusheft: {years} Jahre lückenlos, Lücke {gap} toleriert [Q1].",
+    "bonus_label": "Zahn-Bonusheft",
+    "bonus_unit": "Jahre lückenlos"
+  },
+  "state_text": {
+    "due": "laut Katalog fällig",
+    "due_since": "laut Katalog fällig seit {date}",
+    "due_until": "laut Katalog fällig, Zeitraum bis {date}",
+    "due_from": "laut Katalog fällig ab {date}",
+    "due_soon": "bald fällig",
+    "ok": "erledigt",
+    "ok_next": "erledigt, wieder ab {date}",
+    "not_yet": "ab {date}",
+    "not_yet_plain": "noch nicht",
+    "done_once": "erledigt"
+  },
+  "reason": {
+    "birth_date_missing": "Geburtsdatum fehlt",
+    "sex_missing": "Geschlecht für Referenzwerte fehlt",
+    "sex_mismatch": "trifft nicht zu",
+    "not_valid_yet": "Regel noch nicht gültig",
+    "expired": "Regel nicht mehr gültig",
+    "start_unknown": "beschlossen, Beginn noch offen",
+    "age_not_reached": "Alter noch nicht erreicht",
+    "window_passed": "Zeitraum vorbei",
+    "never_done": "kein Eintrag",
+    "interval_elapsed": "Intervall abgelaufen",
+    "interval_running": "Intervall läuft",
+    "window_ends": "Altersbereich endet vorher",
+    "max_count_reached": "Höchstzahl erreicht",
+    "done_in_window": "erledigt",
+    "done_this_period": "im aktuellen Zeitraum erledigt",
+    "due_this_period": "im aktuellen Zeitraum noch offen",
+    "window_open": "Zeitraum läuft",
+    "tolerance_open": "Toleranzzeitraum läuft",
+    "tolerance_early": "Toleranzzeitraum hat begonnen"
+  },
+  "reminder": {
+    "source": "Quelle: {authority}",
+    "needs_review": "Katalogregel ungeprüft"
+  },
+  "summary": {
+    "title": "Vorsorge",
+    "empty": "Keine zutreffenden Vorsorge-Regeln",
+    "last": "zuletzt {date}",
+    "needs_review": "Katalogregel ungeprüft",
+    "birth_date_missing": "Geburtsdatum fehlt",
+    "birth_date_missing_value": "Fälligkeiten nicht berechenbar",
+    "bonus_value": "{years} Jahre lückenlos",
+    "bonus_detail": "Festzuschuss laut §55 SGB V: {percent} %"
+  }
+}

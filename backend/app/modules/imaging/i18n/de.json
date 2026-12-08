@@ -1,0 +1,124 @@
+{
+  "study": {
+    "fallback": "Untersuchung"
+  },
+  "series": {
+    "fallback": "Serie {number}"
+  },
+  "orientation": {
+    "axial": "axial",
+    "sagittal": "sagittal",
+    "coronal": "koronal",
+    "mixed": "mehrere Ebenen",
+    "none": ""
+  },
+  "ai": {
+    "refusal": "Das kann ich nicht beurteilen – das beurteilt die Radiologin oder dein Arzt. Ich kann beschreiben, welche Ebene und welche Helligkeiten zu sehen sind. Soll ich die Frage für den nächsten Termin notieren?",
+    "series_label": "Serie {number} · {name}",
+    "slice": "Schicht {slice}/{total}",
+    "window": "Fenstermitte {center}, Breite {width}",
+    "color": "Farbbild ({photometric}), ohne Fensterung",
+    "edges": "Bildränder links/rechts {left}/{right}, oben/unten {top}/{bottom}",
+    "context_head": "Vom Nutzer ausgewählte Quellen: Untersuchung „{label}“ vom {date}. Mitgeschickte Schichtbilder: {count}. Die Bilder sind verkleinert und gefenstert.",
+    "notes_head": "Persönliche Kommentare zu den Serien (Aussagen der Person, keine ärztlichen Befunde):",
+    "marks": "Eingezeichnete persönliche Markierungen {marks}",
+    "note_ai": "gespeicherte KI-Antwort, keine Aussage der Person",
+    "points_unreadable": "Die KI hat keine lesbaren Bildpunkte geliefert. Hier ist ihre Antwort als Text.",
+    "points_dropped": "{count} Bildpunkt(e) weggelassen: Sie passten zu keinem Bild oder klangen nach einer Bewertung."
+  },
+  "thea": {
+    "library": "{count} Untersuchung(en) in der Bildgebung, zuletzt {modality} am {date} [Q1].",
+    "no_date": "unbekanntem Datum",
+    "study": "{modality} vom {date}: {series} Serien, {frames} Bilder [Q1].",
+    "report": "Verknüpfter Befund: „{label}“ [Q2].",
+    "no_report": "Zu dieser Untersuchung ist noch kein Befund verknüpft.",
+    "comments": "{count} Kommentar(e) an Serie „{series}“.",
+    "study_comments": "{count} Kommentar(e) zur ganzen Untersuchung.",
+    "questions": "{count} Frage(n) an den Arzt in deinen Kommentaren notiert.",
+    "progress": "Durchsicht: {viewed} von {total} Serien angesehen, {complete} davon vollständig durchgeblättert [Q1].",
+    "checklist": "Checkliste: {open} von {total} Fragen noch offen."
+  },
+  "facts": {
+    "modality": "Modalität",
+    "date": "Untersuchungsdatum",
+    "series_count": "Anzahl Serien",
+    "report": "Verknüpfter Befund",
+    "summary": "Eigene Zusammenfassung",
+    "comment": "Eigener Kommentar ({where}, Stufe „{level}“)",
+    "checklist": "Checkliste: {question}",
+    "comment_ai": "KI-Kommentar ({where}, Stufe „{level}“) – gespeicherte KI-Beschreibung, nicht die eigene Beobachtung"
+  },
+  "summary": {
+    "title": "Bildgebung (letzte Untersuchungen)",
+    "empty": "Keine Bildgebung importiert",
+    "detail": "{modality} · {series} Serien"
+  },
+  "cli": {
+    "person_missing": "Person „{slug}“ nicht gefunden.",
+    "done": "Import fertig: {new} neu, {duplicates} doppelt, {skipped} übersprungen, {errors} Fehler, {studies} Untersuchung(en).",
+    "synthetic_done": "Synthetische Studie geschrieben: {path} ({files} Dateien)."
+  },
+  "comment": {
+    "where_study": "ganze Untersuchung",
+    "where_series": "Serie „{series}“, alle Schichten",
+    "where_range": "Serie „{series}“ · Schichten {low}–{high}",
+    "where_slice": "Serie „{series}“ · Schicht {slice}",
+    "label_study": "{kind} · ganze Untersuchung",
+    "label_series": "{kind} · Serie „{series}“",
+    "label_range": "{kind} · {series} · Schichten {low}–{high}",
+    "label_slice": "{kind} · {series} · Schicht {slice}",
+    "level": {
+      "info": "Notiz",
+      "interesting": "Interessant",
+      "flagged": "Auffällig",
+      "question": "Frage an Arzt"
+    },
+    "kind": {
+      "user": "Kommentar",
+      "ai": "KI-Kommentar"
+    }
+  },
+  "checklist": {
+    "answer": {
+      "open": "offen",
+      "yes": "ja",
+      "no": "nein",
+      "unclear": "unklar"
+    },
+    "default": {
+      "name": "Durchsicht vorbereiten",
+      "q1": {
+        "question": "Welche Frage soll die Untersuchung klären?",
+        "hint": "Den Anlass laut Überweisung oder Arztgespräch in eigenen Worten festhalten."
+      },
+      "q2": {
+        "question": "Gibt es frühere Aufnahmen zum Vergleich?",
+        "hint": "Datum und Ort früherer Untersuchungen notieren – die Praxis kann sie anfordern."
+      },
+      "q3": {
+        "question": "Habe ich jede Serie einmal ganz durchgeblättert?",
+        "hint": "Der Reiter „Durchsicht“ zeigt, welche Serien schon angesehen sind."
+      },
+      "q4": {
+        "question": "Weiß ich, welche Ebene und Aufnahmeart jede Serie zeigt?",
+        "hint": "Serienname und Reiter „Info“ helfen; unklare Kürzel als Frage notieren."
+      },
+      "q5": {
+        "question": "Welche Bilder möchte ich beim Termin zeigen?",
+        "hint": "Bilder markieren und kommentieren, damit du sie schnell wiederfindest."
+      },
+      "q6": {
+        "question": "Welche Begriffe im schriftlichen Befund verstehe ich nicht?",
+        "hint": "Begriffe sammeln und beim Termin erklären lassen."
+      },
+      "q7": {
+        "question": "Was möchte ich die Ärztin oder den Arzt fragen?",
+        "hint": "Kommentare mit der Stufe „Frage an Arzt“ stehen gesammelt unter „Alle Kommentare“."
+      },
+      "q8": {
+        "question": "Welche nächsten Schritte wurden besprochen?",
+        "hint": "Nach dem Termin: Kontrollen, weitere Untersuchungen oder Termine festhalten."
+      }
+    }
+  }
+}

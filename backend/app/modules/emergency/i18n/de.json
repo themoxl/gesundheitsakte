@@ -1,0 +1,29 @@
+{
+  "entity": { "label": "Notfalldaten" },
+  "organ_donation": {
+    "yes": "Ja, Organ- und Gewebespende gestattet",
+    "yes_except": "Ja, mit Ausnahmen",
+    "yes_only": "Ja, nur für bestimmte Organe/Gewebe",
+    "no": "Nein, keine Organ- und Gewebespende",
+    "person_decides": "Eine benannte Person entscheidet",
+    "not_documented": "Keine Entscheidung dokumentiert"
+  },
+  "thea": {
+    "missing_blood_group": "Blutgruppe fehlt.",
+    "missing_contacts": "Kein Notfallkontakt.",
+    "missing_organ_donation": "Keine Angabe zur Organspende."
+  },
+  "summary": {
+    "profile": "Notfalldaten",
+    "implants": "Implantate",
+    "organ_donation": "Organspende",
+    "directives": "Patientenverfügung / Vorsorgevollmacht",
+    "notes": "Hinweise",
+    "blood_group": "Blutgruppe",
+    "blood_group_source": "Blutgruppe – Nachweis",
+    "contact": "Notfallkontakt",
+    "implant": "Implantat",
+    "implanted_on": "seit {date}",
+    "passport": "Implantatpass vorhanden"
+  }
+}

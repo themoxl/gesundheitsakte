@@ -1,0 +1,43 @@
+{
+  "status": {
+    "active": "active",
+    "resolved": "resolved",
+    "suspected": "suspected per report",
+    "excluded": "ruled out"
+  },
+  "thea": {
+    "counts": "{active} active conditions and {suspected} marked “suspected per report” are recorded [Q1].",
+    "suspected_since": "“{text}” has been “suspected per report” unchanged since {date} [Q1].",
+    "ask_label": "Suggest question for the doctor",
+    "ask_text": "Suspected “{text}”: what is the current status?",
+    "source": "Source: {label} [Q1].",
+    "document": "Document",
+    "no_source": "No source document is linked for “{text}” yet.",
+    "code_format": "The code “{code}” is not in ICD-10 format – please compare with the report [Q1].",
+    "code_unknown": "The code {code} is not in the imported ICD-10-GM {version} [Q1].",
+    "onset": "onset {date}"
+  },
+  "summary": {
+    "conditions_active": "Active conditions",
+    "conditions": "Conditions",
+    "since": "since {date}",
+    "empty": "No conditions recorded"
+  },
+  "capture": {
+    "label": "Doctor's letter: diagnoses",
+    "verbatim_ok": "found in the text",
+    "verbatim_missing": "not found verbatim in the text",
+    "code_ok": "code found in the text",
+    "code_missing": "code not found verbatim in the text",
+    "code_format": "not an ICD-10 format",
+    "date_future": "date is in the future",
+    "date_ok": "date plausible",
+    "status_missing": "status not stated – please choose",
+    "status_from_print": "status taken from the report",
+    "empty": "No diagnoses found"
+  },
+  "cli": {
+    "imported": "ICD-10-GM imported: {count} codes (version {version}, format {format}).",
+    "failed": "Import failed: {error}"
+  }
+}

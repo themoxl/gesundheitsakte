@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "title": "Settings"
+  },
+  "tabs": {
+    "appearance": "Appearance",
+    "tokens": "API tokens",
+    "users": "Users"
+  },
+  "appearance": {
+    "design": "Design",
+    "designHint": "Saved on this device and in your account.",
+    "language": "Language"
+  },
+  "tokens": {
+    "title": "API tokens for integrations",
+    "hint": "Home Assistant, Health Auto Export or your own scripts use them to send measurements to /api/v1/ingest. Each access can be revoked individually.",
+    "name": "Name",
+    "nameHint": "e.g. “Home Assistant”",
+    "person": "Person",
+    "allPersons": "All persons",
+    "scopes": "Permissions",
+    "scope": {
+      "ingest": "Send measurements (ingest)",
+      "export": "Read export (export)",
+      "calendar": "Calendar feed (read-only)"
+    },
+    "create": "Create token",
+    "createdTitle": "Token “{{name}}” created",
+    "createdHint": "Copy the token now. It is shown only this once.",
+    "copy": "Copy",
+    "copied": "Copied to the clipboard.",
+    "hide": "Hide",
+    "empty": "No tokens yet.",
+    "prefix": "Prefix",
+    "lastUsed": "Last used",
+    "revoke": "Revoke",
+    "revoked": "Token revoked.",
+    "revokedBadge": "Revoked"
+  },
+  "users": {
+    "title": "Users",
+    "hint": "Administrators see all persons, members only shared ones.",
+    "accessHint": "Grant access for members on the person itself (Persons › Access).",
+    "create": "Add user",
+    "createTitle": "New user",
+    "editTitle": "Edit {{name}}",
+    "username": "Username",
+    "displayName": "Display name",
+    "role": "Role",
+    "roleHint": "Administrators may manage persons and users.",
+    "roles": {
+      "admin": "Administrator",
+      "member": "Member"
+    },
+    "password": "Password",
+    "newPassword": "New password (empty = unchanged)",
+    "passwordHint": "At least 8 characters.",
+    "active": "Account active",
+    "inactive": "Inactive",
+    "access": "Access",
+    "allPersons": "all",
+    "lastLogin": "Last sign-in",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteText": "The account and its sessions are deleted. Health data is kept."
+  }
+}

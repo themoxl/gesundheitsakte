@@ -1,0 +1,17 @@
+/* Allergies module (prefix alg-): tokens only, no hex values. */
+.alg-form { max-width: 560px; }
+.alg-form-head, .alg-detail-head { justify-content: space-between; align-items: center; gap: var(--space-4); }
+.alg-form-head h3, .alg-detail-head h3 { margin: 0; overflow-wrap: anywhere; }
+.alg-chips { gap: var(--space-3); align-items: center; }
+.alg-chips .sep { width: 1px; align-self: stretch; background: var(--line); }
+.alg-source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.alg-source-list li { align-items: center; gap: var(--space-3); }
+.alg-source-list svg { color: var(--muted); flex: none; }
+.alg-source-link { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.alg-source-pick { gap: var(--space-3); align-items: center; }
+.alg-source-pick select { flex: 1; min-width: 0; }
+.alg-review-entry { display: grid; gap: var(--space-4); border: 1px solid var(--line); }
+.alg-review-entry legend { gap: var(--space-4); align-items: center; padding: 0 var(--space-2); font-weight: 600; }
+.alg-review-entry:disabled { opacity: 0.6; }
+.alg-review-entry:disabled legend { opacity: 1; }
+.alg-checks { gap: var(--space-2); margin-top: calc(var(--space-2) * -1); }

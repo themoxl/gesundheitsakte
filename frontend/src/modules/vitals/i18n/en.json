@@ -1,0 +1,377 @@
+{
+  "nav": {
+    "title": "Vital signs",
+    "types": "Measurements",
+    "chooseType": "Choose measurement type",
+    "overview": "Overview",
+    "import": "Import",
+    "integrations": "Integrations"
+  },
+  "noPerson": "Please create or choose a person first.",
+  "types": {
+    "bp": "Blood pressure",
+    "pulse": "Heart rate",
+    "resting_pulse": "Resting heart rate",
+    "temperature": "Temperature",
+    "weight": "Weight",
+    "spo2": "SpO₂",
+    "respiratory_rate": "Respiratory rate",
+    "height": "Height",
+    "bmi": "BMI"
+  },
+  "components": {
+    "systolic": "Systolic",
+    "diastolic": "Diastolic",
+    "pulse": "Pulse",
+    "pulseOptional": "Pulse (1/min, optional)",
+    "sysShort": "SYS",
+    "diaShort": "DIA",
+    "value": "Value"
+  },
+  "fields": {
+    "at": "Time",
+    "note": "Note",
+    "noteOptional": "Note (optional)",
+    "source": "Source",
+    "site": "Site",
+    "siteOptional": "Site (optional)",
+    "siteNone": "not specified"
+  },
+  "sites": {
+    "ear": "Ear",
+    "forehead": "Forehead",
+    "oral": "Mouth",
+    "mouth": "Mouth",
+    "axillary": "Armpit",
+    "armpit": "Armpit",
+    "rectal": "Rectal",
+    "rectum": "Rectal",
+    "temporal_artery": "Temple",
+    "finger": "Finger",
+    "toe": "Toe",
+    "wrist": "Wrist",
+    "vagina": "Vaginal"
+  },
+  "quick": {
+    "bp": "Blood pressure",
+    "bpHint": "SYS / DIA / pulse",
+    "weight": "Weight",
+    "weightHint": "kg",
+    "temperature": "Temperature",
+    "temperatureHint": "°C, without episode",
+    "spo2": "SpO₂",
+    "spo2Hint": "Oxygen saturation",
+    "pulse": "Heart rate",
+    "pulseHint": "Beats per minute",
+    "last": "Last: {{value}}, {{ago}}",
+    "now": "Now",
+    "otherTime": "Other time",
+    "saved": "Saved: {{value}}",
+    "bpRequired": "Please enter the systolic and the diastolic value.",
+    "valueRequired": "Please enter a value.",
+    "invalidNumber": "Please enter numbers only (comma or point).",
+    "unit": "Unit: {{unit}}",
+    "timeChoice": "Choose measurement time"
+  },
+  "ago": {
+    "now": "just now",
+    "minutes_one": "{{count}} minute ago",
+    "minutes_other": "{{count}} minutes ago",
+    "hours_one": "{{count}} hour ago",
+    "hours_other": "{{count}} hours ago",
+    "days_one": "{{count}} day ago",
+    "days_other": "{{count}} days ago"
+  },
+  "source": {
+    "manual": "Entered by hand",
+    "csv": "Table import",
+    "document": "From document",
+    "appleHealth": "Apple Health (export)",
+    "integration": "Integration “{{name}}”",
+    "kind": "Origin",
+    "adapter": "Interface",
+    "file": "File",
+    "row": "row {{row}}",
+    "device": "Device / app",
+    "raw": "Value as delivered",
+    "recordedAt": "Recorded on",
+    "hint": "Values are shown in the standard unit; the delivered raw value is kept."
+  },
+  "details": {
+    "unverified": "Not confirmed yet",
+    "deleteTitle": "Delete measurement?",
+    "deleteText": "{{value}} from {{at}} will be deleted.",
+    "selectHint": "Choose a measurement in the table or the chart.",
+    "summary": "{{count}} measurements ({{type}}).",
+    "latest": "Latest",
+    "noThresholds": "The app does not judge values – your doctor does."
+  },
+  "actions": {
+    "capture": "Record",
+    "captureFirst": "Record the first measurement"
+  },
+  "chart": {
+    "compare": "Compare with person",
+    "range": "Range",
+    "bucket": "Aggregation",
+    "ranges": {
+      "30": "30 d",
+      "90": "90 d",
+      "365": "1 y",
+      "all": "All"
+    },
+    "buckets": {
+      "raw": "Single values",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "bucketLabel": {
+      "raw": "",
+      "day": "Day",
+      "week": "Week from",
+      "month": "Month from"
+    },
+    "truncated": "Showing the latest 10,000 single values – choose an aggregation for longer ranges.",
+    "empty": "No confirmed values in the selected range.",
+    "aria": "{{type}} over time",
+    "count_one": "{{count}} measurement",
+    "count_other": "{{count}} measurements"
+  },
+  "table": {
+    "title": "Measurements",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "empty": "No measurement yet ({{type}}).",
+    "more": "Load {{count}} more"
+  },
+  "overview": {
+    "count_one": "{{count}} measurement",
+    "count_other": "{{count}} measurements",
+    "none": "No measurement yet",
+    "emptyTitle": "No vital signs yet",
+    "emptyText": "Record a measurement, import a table or connect an app.",
+    "emptyAction": "Record blood pressure",
+    "without": "Without measurements:",
+    "captureTab": "Record",
+    "readOnly": "You can only read this person's values.",
+    "hint": "Measurements from devices and apps arrive automatically through the integrations."
+  },
+  "widget": {
+    "title": "Vital signs",
+    "family": "Choose a person to see their latest measurements.",
+    "empty": "No vital signs recorded yet.",
+    "all": "All vital signs"
+  },
+  "import": {
+    "title": "Import vital signs",
+    "tabTable": "Table (XLSX/CSV)",
+    "tabApple": "Apple Health",
+    "dropLabel": "Drop a table here",
+    "dropHint": "or click (XLSX, XLS, CSV)",
+    "reading": "Reading the file …",
+    "formatsHint": "Any table with a date and measurements can be mapped. These two blood pressure layouts are detected automatically:",
+    "layouts": {
+      "device": "Device export",
+      "diary": "Diary (morning/evening)",
+      "generic": "General table"
+    },
+    "layoutHint": {
+      "device": "One row per measurement with date, time, SYS, DIA, pulse and note detected.",
+      "diary": "One row per day with columns per time of day detected. Set the times of day below.",
+      "generic": "Check the column mapping. Unmapped columns are ignored."
+    },
+    "otherFile": "Other file",
+    "sheet": "Sheet",
+    "headerRow": "Header row",
+    "headerRowHint": "Row number with the column names",
+    "dateOrder": "Date format",
+    "dateOrders": {
+      "dmy": "DD.MM.YYYY",
+      "mdy": "MM/DD/YYYY",
+      "ymd": "YYYY-MM-DD"
+    },
+    "mapping": "Column mapping",
+    "column": "Column",
+    "sample": "Sample values",
+    "field": "Meaning",
+    "slot": "Time of day",
+    "unnamed": "Column {{n}}",
+    "fieldFor": "Meaning of {{column}}",
+    "slotFor": "Time of day of {{column}}",
+    "ignore": "ignore",
+    "noSlot": "–",
+    "fields": {
+      "date": "Date",
+      "time": "Time",
+      "datetime": "Date and time",
+      "systolic": "Systolic blood pressure",
+      "diastolic": "Diastolic blood pressure",
+      "pulse": "Pulse",
+      "resting_pulse": "Resting heart rate",
+      "weight": "Weight",
+      "temperature": "Temperature",
+      "spo2": "SpO₂",
+      "respiratory_rate": "Respiratory rate",
+      "height": "Height",
+      "bmi": "BMI",
+      "note": "Note",
+      "device": "Device"
+    },
+    "slots": {
+      "morning": "morning",
+      "noon": "noon",
+      "evening": "evening",
+      "night": "night"
+    },
+    "slotTime": "Time {{slot}}",
+    "defaultTime": "Time if missing",
+    "defaultTimeHint": "for rows without a time column",
+    "refresh": "Update preview",
+    "dirty": "Mapping changed – please update the preview.",
+    "counts": "{{new}} new · {{duplicate}} already present · {{error}} with errors",
+    "previewTitle": "Preview",
+    "noRows": "No measurements found. Check the header row and the mapping.",
+    "previewLimited": "The preview shows {{shown}} of {{total}} rows.",
+    "commit_one": "Import {{count}} measurement",
+    "commit_other": "Import {{count}} measurements",
+    "doneTitle_one": "{{count}} measurement imported",
+    "doneTitle_other": "{{count}} measurements imported",
+    "doneText": "{{created}} new, {{duplicates}} already present, {{rejected}} skipped.",
+    "toOverview": "To the vital signs",
+    "another": "Another file",
+    "row": "Row",
+    "type": "Type",
+    "value": "Value",
+    "statusLabel": "Status",
+    "info": "Note",
+    "status": {
+      "new": "new",
+      "duplicate": "present",
+      "error": "error"
+    },
+    "errors": {
+      "implausible_value": "implausible value (typo?)",
+      "missing": "missing",
+      "invalid_number": "not a number",
+      "invalid_value": "invalid value",
+      "invalid_date": "date not readable",
+      "invalid_time": "time not readable",
+      "missing_date": "no date",
+      "unknown_code": "type missing in the catalog",
+      "unit_not_convertible": "unit does not fit"
+    },
+    "jobStatus": {
+      "queued": "waiting",
+      "running": "running",
+      "done": "done",
+      "failed": "failed"
+    }
+  },
+  "apple": {
+    "intro": "On the iPhone, choose “Export All Health Data” in the Health app and upload the ZIP file (or export.xml) here. Large exports are read in the background; duplicate values are skipped.",
+    "types": "What to import?",
+    "heartRateHint": "Watches deliver very many single heart rate values – deselect heart rate if you only need blood pressure and weight.",
+    "dropLabel": "Drop export.zip here",
+    "dropHint": "or click (ZIP or XML)",
+    "uploading": "Uploading …",
+    "progress": "Progress",
+    "percent": "{{percent}} % read ({{read}} of {{total}})",
+    "waiting": "Waiting to start …",
+    "counts": "{{created}} new · {{duplicates}} already present · {{rejected}} skipped",
+    "failed": "The file could not be read ({{error}}).",
+    "another": "Another file"
+  },
+  "history": {
+    "title": "Imports",
+    "empty": "No imports yet.",
+    "undo": "Undo",
+    "undone": "Import undone.",
+    "undoTitle": "Undo import?",
+    "undoText": "The {{count}} measurements from “{{file}}” will be deleted.",
+    "undoConfirm": "Delete measurements",
+    "kind": {
+      "table": "Table",
+      "apple_health": "Apple Health"
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "intro": "Devices and apps send measurements to the ingest interface. Sending twice is harmless: duplicates are recognised.",
+    "tokenHint": "Create an API token with the scope “ingest” and bind it to the person whose values are sent.",
+    "tokenLink": "Settings › API tokens",
+    "endpoint": "Address",
+    "copy": "Copy {{what}}",
+    "copied": "Copied to the clipboard.",
+    "adapters": {
+      "home-assistant": "Home Assistant",
+      "health-auto-export": "Health Auto Export (iPhone)",
+      "health-connect": "Health Connect (Android)",
+      "generic": "Own scripts (JSON)",
+      "apple-health": "Apple Health"
+    },
+    "ha": {
+      "nativeTitle": "Home Assistant – native integration",
+      "nativeHint": "Connect both applications with approved sensors, actions and optional local AI. The setup assistant issues a person-bound key and downloads the integration.",
+      "nativeOpen": "Set up Home Assistant",
+      "legacyTitle": "Alternative: legacy YAML push",
+      "intro": "Home Assistant pushes every new measurement with a rest_command. Bluetooth devices such as blood pressure monitors and scales join through Home Assistant.",
+      "dedupe": "Duplicates are recognised by the measurement time (attribute measured_at or timestamp, otherwise last_changed).",
+      "adminOnly": "Only administrators can change the sensor mapping.",
+      "mappingHint": "Map every sensor to a measurement type. Sensors with the same group (e.g. “bp”) and time become one blood pressure measurement.",
+      "mappingTitle": "Sensor mapping",
+      "mappingEmpty": "No sensors mapped yet.",
+      "entity": "Entity",
+      "entityHint": "e.g. sensor.bp_systolic",
+      "code": "Measurement",
+      "person": "Person",
+      "group": "Group",
+      "groupHint": "for blood pressure sensors",
+      "enabled": "active",
+      "tokenPerson": "Person of the token",
+      "choose": "choose …",
+      "add": "Map sensor"
+    },
+    "hae": {
+      "intro": "The iOS app “Health Auto Export” sends values from Apple Health to the record regularly.",
+      "step1": "In the app, create a new automation of type “REST API” under “Automations”.",
+      "step2": "URL:",
+      "step3": "Add header:",
+      "step4": "Data type “Health Metrics”, format JSON; metrics e.g. Blood Pressure, Heart Rate, Resting Heart Rate, Weight & Body Mass, Body Temperature, Blood Oxygen Saturation, Respiratory Rate, Height, Body Mass Index.",
+      "step5": "Choose an interval (e.g. hourly) and save.",
+      "note": "The app only sends while the iPhone is unlocked. Unsupported metrics (e.g. steps) are ignored."
+    },
+    "hc": {
+      "intro": "Health Connect has no server interface. A companion app on the Android phone sends the data as a webhook. Expected JSON shape (names as in Health Connect, units as Health Connect objects or numbers):",
+      "note": "A simplified form is accepted as well: lists under blood_pressure (time, systolic, diastolic), heart_rate (time, bpm), weight (time, kilograms) and so on."
+    },
+    "generic": {
+      "intro": "For own scripts: a list of measurements. With a token not bound to a person, send an object with person_id and measurements."
+    },
+    "appleExport": {
+      "title": "Apple Health (one-time export)",
+      "text": "For the complete history, upload the export from the Health app:"
+    },
+    "cloud": {
+      "title": "Withings, Garmin, Omron, Beurer",
+      "text": "Direct cloud connections are not built in yet. The CSV exports of these vendors can be read with the table import; Bluetooth devices can also reach the record through Home Assistant."
+    }
+  },
+  "errors": {
+    "implausible_value": "The value is outside the plausible range – please check for typos.",
+    "missing_component": "Please enter all required values.",
+    "unknown_type": "Unknown measurement type.",
+    "unknown_code": "This measurement type is missing in the catalog.",
+    "unit_not_convertible": "The unit does not fit this measurement type.",
+    "invalid_value": "Invalid value.",
+    "unknown_component": "Unknown component.",
+    "empty_file": "The file is empty.",
+    "unreadable_file": "The file cannot be read as a table.",
+    "file_too_large": "The table is too large (at most 20 MB).",
+    "invalid_options": "The mapping is invalid.",
+    "not_apple_health_export": "This is not an Apple Health export (export.zip or export.xml expected).",
+    "import_running": "The import is still running.",
+    "mapping_exists": "This sensor is already mapped.",
+    "too_many_items": "Too many entries in one request."
+  }
+}

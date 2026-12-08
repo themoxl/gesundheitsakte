@@ -1,0 +1,41 @@
+LOINC NOTICE
+============
+
+This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief
+Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available
+at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark
+of Regenstrief Institute, Inc.
+
+Scope in this repository
+------------------------
+
+- The observation catalogs (catalog/observations/*.yaml) reference individual LOINC codes in the field
+  `loinc` (for example "718-7"). Only the codes are used; the LOINC table, the LOINC long names and other
+  LOINC fields are not redistributed here.
+- LOINC codes are used unchanged. They are only set where code and property (mass, moles, units, presence)
+  match the catalog entry; otherwise the field is left empty.
+- The German names, abbreviations and aliases in the catalogs are our own and are not a LOINC
+  translation. They are not LOINC content and do not replace the official LOINC names.
+- Own (non-LOINC) codes would carry the prefix "X" (for example "XGA0001") so they can never be mistaken
+  for LOINC codes.
+- Should the full LOINC table or the German translation (deDE, BfArM / loinc.org) be added later, it goes
+  into this folder unchanged, together with the license text from loinc.org.
+
+Hinweis (deutsch)
+-----------------
+
+Dieses Material enthält Inhalte aus LOINC (http://loinc.org). LOINC ist urheberrechtlich geschützt durch
+das Regenstrief Institute, Inc. und das LOINC Committee und ist kostenlos unter der Lizenz
+http://loinc.org/license verfügbar. LOINC® ist eine eingetragene Marke des Regenstrief Institute, Inc.
+in den Vereinigten Staaten.
+
+- Die Beobachtungs-Kataloge (catalog/observations/*.yaml) verweisen im Feld `loinc` nur auf einzelne
+  LOINC-Codes. Die LOINC-Tabelle selbst, die offiziellen Langnamen und weitere Felder werden hier nicht
+  weitergegeben.
+- LOINC-Codes werden unverändert übernommen und nur gesetzt, wenn Code und Eigenschaft (Masse,
+  Stoffmenge, Einheiten, Nachweis) sicher zum Katalogeintrag passen.
+- Deutsche Namen, Abkürzungen und Aliase sind eigene Schreibweisen aus Laborbefunden, keine
+  LOINC-Übersetzung.
+- Eigene Codes ohne LOINC-Entsprechung tragen das Präfix „X“.
+- Wird später die vollständige LOINC-Tabelle oder die deutsche Übersetzung ergänzt, liegt sie unverändert
+  in diesem Ordner, zusammen mit dem Lizenztext von loinc.org.

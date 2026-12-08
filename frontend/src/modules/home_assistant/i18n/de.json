@@ -1,0 +1,109 @@
+{
+  "nav": { "title": "Home Assistant" },
+  "headline": "Deine Gesundheitsakte im Smart Home",
+  "native": "Native Integration",
+  "intro": "Verbinde Home Assistant lokal mit deiner Gesundheitsakte. Du entscheidest pro Person, welche Daten gelesen werden dürfen und welche Aktionen verfügbar sind.",
+  "openSetup": "Einrichtung öffnen",
+  "noPerson": "Keine Person ausgewählt",
+  "noPersonHint": "Wähle zuerst eine Person in der Kopfleiste oder lege eine Person in der Gesundheitsakte an.",
+  "copySuccess": "In die Zwischenablage kopiert.",
+  "copyFailed": "Kopieren nicht möglich. Markiere den Wert und kopiere ihn manuell.",
+  "directions": {
+    "read": "Gesundheitsakte → Home Assistant",
+    "readHint": "Aktuelle freigegebene Messwerte, Zähler und Termine als Entitäten für dein Dashboard.",
+    "write": "Home Assistant → Gesundheitsakte",
+    "writeHint": "Übertrage ausgewählte Messungen und protokolliere Ereignisse über explizite Aktionen.",
+    "ai": "Thea & Laborberichte",
+    "aiHint": "Stelle Fragen oder fordere einen Bericht an. KI-Aktionen werden nicht automatisch durch Messwerte ausgelöst."
+  },
+  "privacy": {
+    "title": "Gesundheitsdaten bewusst freigeben",
+    "text": "Home Assistant kann empfangene Daten in der Recorder-Datenbank, Dashboards, Automationen und Sicherungen speichern. Gib nur Entitäten frei, die dort sichtbar sein dürfen. Keine Zugangsdaten in YAML, Screenshots oder öffentliche Freigaben kopieren; nutze ein geschütztes Heimnetz, HTTPS und ein eigenes Token je Person."
+  },
+  "permissions": {
+    "title": "Berechtigungen & Zugang",
+    "hint": "Für die aktuell ausgewählte Person wird ein eigenes Token ausgestellt. Die Schnittstelle prüft die freigegebenen Bereiche und den aktuellen Zugriff bei jedem Aufruf.",
+    "name": "Name der Verbindung",
+    "read": "Lesen & KI (einzeln freigeben)",
+    "write": "Optionale Schreibaktionen",
+    "writeHint": "Nur auswählen, wenn Home Assistant diese Aktionen tatsächlich ausführen soll. Zugehörige Leseberechtigung zuerst aktivieren, falls erforderlich.",
+    "readOnly": "Keine Schreibberechtigung",
+    "readOnlyHint": "Für diese Person kannst du kein neues Integrationstoken erstellen. Wende dich an jemanden mit Schreibberechtigung.",
+    "create": "Zugangstoken erstellen",
+    "bound": "Nur für {{name}} · nicht für andere Personen"
+  },
+  "scopes": {
+    "read": { "title": "Verbindung", "hint": "Grundberechtigung für Status und die freigegebenen Entitäten." },
+    "vitals": { "title": "Vitalwerte", "hint": "Bestätigte letzte Messwerte, z. B. Gewicht, Blutdruck oder Puls." },
+    "labs": { "title": "Laborwerte", "hint": "Bestätigte letzte Laborwerte. Diese Daten sind besonders sensibel." },
+    "reminders": { "title": "Erinnerungen", "hint": "Zähler, Fälligkeiten und optional Titel bei eigener HA-Freigabe." },
+    "records": { "title": "Gesundheitsakte", "hint": "Übersichtszähler zu gespeicherten Gesundheitsdatensätzen." },
+    "journal": { "title": "Gesundheitsjournal", "hint": "Übersicht zu dokumentierten Ereignissen." },
+    "ai": { "title": "Lokale KI (Thea)", "hint": "Explizite Fragen und Laborberichte zu freigegebenen Bereichen; kein Cloud-Aufruf." },
+    "ingest": { "title": "Messungen übertragen", "hint": "Home Assistant darf ausgewählte Vitalmessungen für diese Person erfassen." },
+    "complete": { "title": "Erinnerungen abschließen", "hint": "Explizite HA-Aktion zum Abhaken; dokumentiert keine Medikamenteneinnahme." },
+    "event": { "title": "Journal-Ereignisse erstellen", "hint": "Home Assistant darf bewusst ausgelöste Ereignisse im Journal protokollieren." },
+    "login": { "title": "Ganze Akte in der Seitenleiste", "hint": "Home Assistant zeigt die komplette Akte und meldet dich dabei automatisch an – mit allen Rechten deines Kontos. Nur für ein Home Assistant, das ausschließlich du verwaltest." }
+  },
+  "secret": {
+    "title": "Zugangstoken erstellt",
+    "once": "Nur einmal sichtbar",
+    "hint": "Kopiere das Token jetzt in das Einrichtungsformular von Home Assistant. Sobald du es ausblendest oder diese Seite verlässt, kann es nicht mehr angezeigt werden.",
+    "token": "Neues Zugangstoken",
+    "copy": "Token kopieren",
+    "test": "Token lokal prüfen",
+    "hide": "Token ausblenden",
+    "testOk": "Token ist gültig und auf diese Person beschränkt.",
+    "testError": "Tokenprüfung fehlgeschlagen. Prüfe, ob die neue Schnittstelle auf diesem Gesundheitsakte-Server verfügbar ist.",
+    "testHint": "Die Prüfung findet ausschließlich auf diesem Gesundheitsakte-Server statt, nicht auf der unten eingetragenen Adresse. Die Netzwerkverbindung von Home Assistant wird bei dessen Einrichtung separat geprüft."
+  },
+  "setup": {
+    "title": "Home Assistant einrichten",
+    "hint": "Die benutzerdefinierte Integration erzeugt Entitäten und Aktionen direkt in Home Assistant. Kein YAML für die Grundverbindung erforderlich.",
+    "package": "Installationspaket Gesundheitsakte",
+    "packageHint": "ZIP mit der nativen Integration für das Home-Assistant-Konfigurationsverzeichnis.",
+    "download": "ZIP herunterladen",
+    "extract": "ZIP im Home-Assistant-Konfigurationsverzeichnis entpacken, sodass folgender Ordner entsteht:",
+    "restart": "Home Assistant neu starten.",
+    "add": "Einstellungen → Geräte & Dienste → Integration hinzufügen → Gesundheitsakte auswählen.",
+    "enter": "Adresse des Gesundheitsakte-Servers und das neu erstellte Token eingeben.",
+    "choose": "Gewünschte Sensor-Kategorien auswählen und Verbindung abschließen. Für andere Personen weitere personengebundene Verbindungen einrichten.",
+    "url": "Adresse für Home Assistant",
+    "urlHint": "Die Serveradresse, die Home Assistant tatsächlich erreichen kann; ohne API-Pfad, Benutzername oder Token.",
+    "invalidUrl": "Nur eine vollständige HTTP- oder HTTPS-Adresse ohne Pfad, Zugangsdaten, Query oder Fragment ist erlaubt.",
+    "copyUrl": "Adresse kopieren",
+    "loopback": "Localhost funktioniert nur, wenn beide Anwendungen auf demselben erreichbaren Netzwerk-Host laufen. Bei separaten Rechnern oder Containern die erreichbare Heimnetzadresse oder HTTPS-Domain verwenden.",
+    "http": "HTTP verschlüsselt das Token nicht. Verwende möglichst HTTPS mit einem vertrauenswürdigen Zertifikat. HTTP ist in der Home-Assistant-Integration nur nach ausdrücklicher Bestätigung für ein vertrauenswürdiges lokales Netz verfügbar.",
+    "urlLocalOnly": "Diese Eingabe dient nur der Einrichtungshilfe und wird weder gespeichert noch automatisch kontaktiert."
+  },
+  "connections": {
+    "title": "Zugänge verwalten",
+    "hint": "Die Liste zeigt Home-Assistant-Token der aktiven Person, einschließlich widerrufener Zugänge. Die letzte Verwendung ist kein Live-Verbindungsstatus.",
+    "empty": "Noch kein Home-Assistant-Zugang für diese Person",
+    "refresh": "Aktualisieren",
+    "valid": "Nicht widerrufen",
+    "revokedBadge": "Widerrufen",
+    "lastUsed": "Zuletzt verwendet",
+    "neverUsed": "Noch nicht verwendet",
+    "revoke": "Widerrufen",
+    "confirmTitle": "Home-Assistant-Zugang widerrufen?",
+    "confirmText": "Der Zugang „{{name}}“ funktioniert danach nicht mehr. Die Gesundheitsdaten bleiben erhalten. Für eine neue Verbindung muss ein neues Token erstellt werden.",
+    "revoked": "Zugang widerrufen."
+  },
+  "automation": {
+    "title": "Dashboards, Automationen und KI",
+    "hint": "In Home Assistant sind nur die bei der Einrichtung ausgewählten Sensor-Kategorien aktiv. Aktionen müssen bewusst einer konkreten Integration zugeordnet werden und die passenden Token-Berechtigungen besitzen.",
+    "services": {
+      "measurement": "Eine bekannte Sensor-Messung mit Zeitpunkt an die Gesundheitsakte übertragen.",
+      "listReminders": "Offene Erinnerungen bei Bedarf abrufen, ohne ihre Titel dauerhaft als Sensoren anzuzeigen.",
+      "reminder": "Eine konkrete Erinnerung als erledigt markieren.",
+      "event": "Ein explizites Ereignis im Gesundheitsjournal anlegen.",
+      "ask": "Thea eine Frage zu einem freigegebenen Gesundheitsbereich stellen (zusätzlich sind die Datenfreigaben dieses Bereichs erforderlich).",
+      "report": "Einen Laborbericht für den ausgewählten Zeitraum anfordern."
+    },
+    "ai": "KI-Aktionen laufen nur mit einem in der Gesundheitsakte konfigurierten lokalen Modell. Cloud-KI bleibt der Gesundheitsakte mit ihrer ausdrücklichen Vorschau vorbehalten. Antworten sind keine Diagnose und keine Therapieanweisung.",
+    "endpoints": "API der Integration (nur mit personengebundenem Token):",
+    "legacy": "Vorhandene REST-Sensorzuordnung öffnen",
+    "legacyHint": "Die bisherige YAML-Integration bleibt separat verfügbar und verwendet ihr eigenes Ingest-Token."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "status": {
+    "active": "aktiv",
+    "resolved": "abgeklungen",
+    "suspected": "Verdacht laut Befund",
+    "excluded": "Ausschluss"
+  },
+  "thea": {
+    "counts": "Erfasst sind {active} aktive Diagnosen und {suspected} mit Status „Verdacht laut Befund“ [Q1].",
+    "suspected_since": "„{text}“ steht seit {date} unverändert auf „Verdacht laut Befund“ [Q1].",
+    "ask_label": "Arztfrage vorschlagen",
+    "ask_text": "Verdacht „{text}“: Wie ist der aktuelle Stand?",
+    "source": "Quelle: {label} [Q1].",
+    "document": "Dokument",
+    "no_source": "Für „{text}“ ist noch kein Quelldokument verknüpft.",
+    "code_format": "Der Code „{code}“ hat kein ICD-10-Format – bitte mit dem Befund vergleichen [Q1].",
+    "code_unknown": "Der Code {code} steht nicht in der importierten ICD-10-GM {version} [Q1].",
+    "onset": "Beginn {date}"
+  },
+  "summary": {
+    "conditions_active": "Aktive Diagnosen",
+    "conditions": "Diagnosen",
+    "since": "seit {date}",
+    "empty": "Keine Diagnosen erfasst"
+  },
+  "capture": {
+    "label": "Arztbrief: Diagnosen",
+    "verbatim_ok": "steht im Text",
+    "verbatim_missing": "nicht wörtlich im Text",
+    "code_ok": "Code steht im Text",
+    "code_missing": "Code nicht wörtlich im Text",
+    "code_format": "kein ICD-10-Format",
+    "date_future": "Datum liegt in der Zukunft",
+    "date_ok": "Datum plausibel",
+    "status_missing": "Status nicht angegeben – bitte wählen",
+    "status_from_print": "Status aus dem Befund übernommen",
+    "empty": "Keine Diagnosen gefunden"
+  },
+  "cli": {
+    "imported": "ICD-10-GM importiert: {count} Codes (Version {version}, Format {format}).",
+    "failed": "Import fehlgeschlagen: {error}"
+  }
+}

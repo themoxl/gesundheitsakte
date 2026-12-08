@@ -1,0 +1,15 @@
+{
+  "search": { "untitled": "Notiz" },
+  "thea": {
+    "note": "Notiz",
+    "flagged": {
+      "one": "1 Notiz ist als „Auffällig“ markiert.",
+      "other": "{count} Notizen sind als „Auffällig“ markiert."
+    },
+    "questions": {
+      "one": "1 Frage für den Arzt ist notiert.",
+      "other": "{count} Fragen für den Arzt sind notiert."
+    },
+    "empty": "Noch keine Notizen. Notizen schreibst du rechts im Tab „Notizen“ jeder Seite."
+  }
+}

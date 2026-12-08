@@ -1,0 +1,6 @@
+{
+  "kind": {"sport": "Sport", "sleep": "Schlaf", "stress": "Stress", "coffee": "Kaffee", "meal": "Mahlzeit", "medication": "Medikament", "illness": "Erkrankung", "observation": "Beobachtung", "other": "Sonstiges"},
+  "source": {"manual": "manuell dokumentiert", "import:apple-health": "aus Apple Health importiert", "import:health-connect": "aus Health Connect importiert", "integration:home-assistant": "über Home Assistant dokumentiert"},
+  "thea": {"recorded": "Im Gesundheitsjournal ist „{title}“ am {when} dokumentiert [Q1]."},
+  "fact": {"event": "Dokumentiertes Ereignis · {kind} · {source}", "description": "eigene Beschreibung", "tags": "Schlagwörter", "note": "Eigene Notiz zu „{event}“"}
+}

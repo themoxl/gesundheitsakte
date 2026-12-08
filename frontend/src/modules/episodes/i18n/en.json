@@ -1,0 +1,141 @@
+{
+  "nav": { "title": "Illness episodes" },
+  "noPerson": "Please create or select a person first.",
+  "list": {
+    "title": "Illness episodes",
+    "empty": "No illness episode recorded yet.",
+    "emptyAction": "Start the first episode",
+    "new": "New episode",
+    "open": "running",
+    "closed": "ended"
+  },
+  "fields": {
+    "title": "Title",
+    "startedAt": "Start",
+    "endedAt": "End",
+    "notes": "Notes",
+    "status": "Status",
+    "readings": "Readings",
+    "max": "Highest reading",
+    "lastAdministration": "Last administration",
+    "time": "Time",
+    "temperature": "Temperature",
+    "site": "Site",
+    "symptom": "Symptom",
+    "symptomLabel": "Description",
+    "intensity": "Intensity",
+    "medication": "Medication",
+    "dose": "Amount (as written)",
+    "note": "Note",
+    "source": "Source"
+  },
+  "sites": {
+    "none": "not specified",
+    "ear": "Ear",
+    "forehead": "Forehead",
+    "oral": "Mouth",
+    "axillary": "Armpit",
+    "rectal": "Rectal"
+  },
+  "intensity": {
+    "0": "0 – none",
+    "1": "1 – mild",
+    "2": "2 – marked",
+    "3": "3 – strong",
+    "short": "{{value}}/3"
+  },
+  "detail": {
+    "running": "running for {{duration}}",
+    "range": "{{start}} to {{end}}",
+    "close": "End episode",
+    "reopen": "Reopen",
+    "closed": "Episode ended.",
+    "edit": "Edit episode",
+    "delete": "Delete episode",
+    "deleteConfirm": "Really delete this episode? Symptoms are deleted, readings and administrations are kept.",
+    "deleted": "Episode deleted.",
+    "chart": "Fever curve",
+    "chartAria": "Fever curve with administrations and symptoms",
+    "chartEmpty": "No temperature reading in this episode yet.",
+    "readings": "Temperature readings",
+    "symptoms": "Symptoms",
+    "administrations": "Administration log",
+    "noReadings": "No reading yet.",
+    "noSymptoms": "No symptom recorded yet.",
+    "noAdministrations": "No administration recorded yet.",
+    "fromVitals": "from vitals",
+    "recordOnly": "Record only – the app gives no dosing or timing recommendations.",
+    "facts": "Overview",
+    "selected": "Selected entry",
+    "deleteReading": "Delete reading",
+    "deleteEntry": "Delete entry",
+    "notLinked": "This reading comes from the vitals module and is edited there."
+  },
+  "last": {
+    "none": "No administration recorded yet.",
+    "line": "Last administration: {{what}} {{ago}} ago",
+    "lineAt": "Last administration: {{what}} on {{at}}"
+  },
+  "ago": {
+    "lessThanMinute": "< 1 min",
+    "hm": "{{h}} h {{m}} min",
+    "h": "{{h}} h",
+    "m": "{{m}} min",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes"
+  },
+  "chart": {
+    "temperature": "Temperature",
+    "symptoms": "Symptoms",
+    "administration": "Administration"
+  },
+  "quick": {
+    "fever": "Measure fever",
+    "feverHint": "Temperature for the running episode",
+    "administration": "Log administration",
+    "administrationHint": "What was given when",
+    "symptom": "Symptom",
+    "symptomHint": "Complaint with intensity 0–3",
+    "episode": "Episode",
+    "episodeRunning": "Episode “{{title}}” running for {{duration}}",
+    "noEpisode": "No running episode.",
+    "startEpisode": "Start a new episode",
+    "newEpisodeTitle": "Title of the new episode",
+    "saved": "Saved.",
+    "chooseSymptom": "Choose a symptom",
+    "medicationPlaceholder": "e.g. fever syrup",
+    "dosePlaceholder": "e.g. 1 spoon",
+    "temperaturePlaceholder": "38.5"
+  },
+  "defaults": {
+    "feverTitle": "Fever",
+    "episodeTitle": "Infection"
+  },
+  "widget": {
+    "title": "Illness episode",
+    "none": "No running episode.",
+    "open": "Open",
+    "readings": "{{count}} readings",
+    "max": "highest reading {{value}} °C"
+  },
+  "summary": {
+    "title": "Illness episode",
+    "episode": "Episode",
+    "readings": "Temperature readings",
+    "symptoms": "Symptoms",
+    "administrations": "Administrations"
+  },
+  "errors": {
+    "implausible_value": "The value is outside the plausible range (typo?).",
+    "unknown_code": "The body temperature catalog entry is missing.",
+    "episode_mismatch": "The episode does not belong to this person.",
+    "not_episode_reading": "Only readings recorded here can be deleted here.",
+    "invalid_range": "The end is before the start.",
+    "invalid_number": "Please enter a number, e.g. 38.5.",
+    "label_required": "Please enter a description."
+  }
+}

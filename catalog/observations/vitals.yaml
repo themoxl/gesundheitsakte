@@ -1,0 +1,153 @@
+# Vital signs (module "vitals", agent E). Codes and UCUM units follow the HL7 FHIR R4 Vital Signs profile.
+# "plausible" is a technical sanity range to catch typos during capture/import (e.g. 1200 instead of 120).
+# It is NOT a reference range and carries no clinical meaning; there are no clinical categories here.
+schema: observations/v1
+category: vital-signs
+panel: vitals
+source: "LOINC 2.78 and HL7 FHIR R4 Vital Signs profile (https://hl7.org/fhir/R4/observation-vitalsigns.html); plausibility limits are technical typo guards, not reference ranges"
+codes:
+  - id: blood_pressure
+    loinc: "85354-9"
+    names: {de: Blutdruck, en: Blood pressure}
+    value_type: text
+    panel: blood_pressure
+    sort_order: 10
+    description:
+      de: "Blutdruck-Panel. Systolischer und diastolischer Wert (und optional der Puls) einer Messung sind über dieselbe Gruppe verbunden."
+      en: "Blood pressure panel. Systolic and diastolic value (and optionally the pulse) of one measurement share one group."
+    aliases:
+      de: [RR, Blutdruckmessung, Blutdruck-Panel]
+      en: [BP, Blood pressure panel]
+  - id: bp_systolic
+    loinc: "8480-6"
+    names: {de: Blutdruck systolisch, en: Systolic blood pressure}
+    canonical_unit: mm[Hg]
+    plausible: {min: 40, max: 300}
+    decimals: 0
+    panel: blood_pressure
+    sort_order: 11
+    aliases:
+      de: [Systolisch, Systole, SYS, Sys., RR systolisch, oberer Wert, "Systolisch (mmHg)"]
+      en: [Systolic, SBP, Systolic BP]
+  - id: bp_diastolic
+    loinc: "8462-4"
+    names: {de: Blutdruck diastolisch, en: Diastolic blood pressure}
+    canonical_unit: mm[Hg]
+    plausible: {min: 20, max: 200}
+    decimals: 0
+    panel: blood_pressure
+    sort_order: 12
+    aliases:
+      de: [Diastolisch, Diastole, DIA, Dia., RR diastolisch, unterer Wert, "Diastolisch (mmHg)"]
+      en: [Diastolic, DBP, Diastolic BP]
+  - id: heart_rate
+    loinc: "8867-4"
+    names: {de: Puls, en: Heart rate}
+    canonical_unit: /min
+    plausible: {min: 20, max: 300}
+    decimals: 0
+    sort_order: 20
+    description:
+      de: "Herzfrequenz in Schlägen pro Minute."
+      en: "Heart rate in beats per minute."
+    aliases:
+      de: [Herzfrequenz, Pulsfrequenz, HF, "Puls (1/min)", Pulsschlag]
+      en: [Pulse, HR, Pulse rate, Heart beat]
+  - id: heart_rate_resting
+    loinc: "40443-4"
+    names: {de: Ruhepuls, en: Resting heart rate}
+    canonical_unit: /min
+    plausible: {min: 20, max: 250}
+    decimals: 0
+    sort_order: 21
+    aliases:
+      de: [Ruheherzfrequenz, Ruhe-Herzfrequenz]
+      en: [Resting pulse, Resting HR]
+  - id: body_temperature
+    loinc: "8310-5"
+    names: {de: Körpertemperatur, en: Body temperature}
+    canonical_unit: Cel
+    plausible: {min: 30, max: 45}
+    decimals: 1
+    sort_order: 30
+    aliases:
+      de: [Temperatur, Temp., Fieber, Körpertemp., "Temperatur (°C)"]
+      en: [Temperature, Temp, Body temp]
+  - id: body_weight
+    loinc: "29463-7"
+    names: {de: Körpergewicht, en: Body weight}
+    canonical_unit: kg
+    plausible: {min: 0.3, max: 400}
+    decimals: 1
+    sort_order: 40
+    aliases:
+      de: [Gewicht, Körpermasse, "Gewicht (kg)"]
+      en: [Weight, Body mass, Body weight]
+  - id: oxygen_saturation
+    loinc: "2708-6"
+    names: {de: Sauerstoffsättigung, en: Oxygen saturation}
+    canonical_unit: "%"
+    plausible: {min: 50, max: 100}
+    decimals: 0
+    sort_order: 50
+    description:
+      de: "Sauerstoffsättigung (SpO2). Pulsoxymetrie-Messungen tragen zusätzlich LOINC 59408-5."
+      en: "Oxygen saturation (SpO2). Pulse oximetry readings additionally carry LOINC 59408-5."
+    aliases:
+      de: [SpO2, SpO₂, Sättigung, O2-Sättigung, Sauerstoff, "59408-5"]
+      en: [SpO2, Oxygen saturation by pulse oximetry, O2 saturation, "59408-5"]
+  - id: respiratory_rate
+    loinc: "9279-1"
+    names: {de: Atemfrequenz, en: Respiratory rate}
+    canonical_unit: /min
+    plausible: {min: 3, max: 80}
+    decimals: 0
+    sort_order: 60
+    aliases:
+      de: [AF, Atemzüge, Atmung]
+      en: [RR, Breathing rate, Respiration rate]
+  - id: body_height
+    loinc: "8302-2"
+    names: {de: Körpergröße, en: Body height}
+    canonical_unit: cm
+    plausible: {min: 20, max: 250}
+    decimals: 1
+    sort_order: 70
+    aliases:
+      de: [Größe, Körperlänge, "Größe (cm)"]
+      en: [Height, Body length, Stature]
+  - id: bmi
+    loinc: "39156-5"
+    names: {de: Body-Mass-Index, en: Body mass index}
+    canonical_unit: kg/m2
+    plausible: {min: 5, max: 100}
+    decimals: 1
+    sort_order: 80
+    aliases:
+      de: [BMI, Körpermasseindex]
+      en: [BMI]
+units:
+  - {raw: mmHg, ucum: "mm[Hg]"}
+  - {raw: "mm Hg", ucum: "mm[Hg]"}
+  - {raw: "mm/Hg", ucum: "mm[Hg]"}
+  - {raw: "°C", ucum: Cel}
+  - {raw: "° C", ucum: Cel}
+  - {raw: "Grad C", ucum: Cel}
+  - {raw: degC, ucum: Cel}
+  - {raw: "°F", ucum: "[degF]"}
+  - {raw: degF, ucum: "[degF]"}
+  - {raw: "1/min", ucum: /min}
+  - {raw: "min-1", ucum: /min}
+  - {raw: "min⁻¹", ucum: /min}
+  - {raw: bpm, ucum: /min}
+  - {raw: "count/min", ucum: /min}
+  - {raw: "Schläge/min", ucum: /min}
+  - {raw: "Schläge pro Minute", ucum: /min}
+  - {raw: "beats/min", ucum: /min}
+  - {raw: "breaths/min", ucum: /min}
+  - {raw: "Atemzüge/min", ucum: /min}
+  - {raw: lb, ucum: "[lb_av]"}
+  - {raw: lbs, ucum: "[lb_av]"}
+  - {raw: "kg/m²", ucum: kg/m2}
+  - {raw: "kg/m^2", ucum: kg/m2}
+  - {raw: "in", ucum: "[in_i]"}

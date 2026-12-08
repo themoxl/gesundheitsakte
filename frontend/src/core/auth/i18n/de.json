@@ -1,0 +1,20 @@
+{
+  "setup": {
+    "title": "Einrichtung",
+    "subtitle": "Lege das erste Konto an. Es wird Verwalter und sieht alle Personen.",
+    "submit": "Konto anlegen"
+  },
+  "login": {
+    "title": "Anmelden",
+    "subtitle": "Deine Gesundheitsdaten bleiben auf diesem Server.",
+    "submit": "Anmelden"
+  },
+  "fields": {
+    "username": "Benutzername",
+    "displayName": "Anzeigename",
+    "password": "Passwort",
+    "passwordHint": "Mindestens 8 Zeichen.",
+    "repeat": "Passwort wiederholen",
+    "mismatch": "Die Passwörter stimmen nicht überein."
+  }
+}

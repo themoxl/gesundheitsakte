@@ -1,0 +1,295 @@
+/* Shell motion uses the same beat as the light arriving at its centre. */
+.thea-ghost-host .ghost-flare {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.thea-ghost-host [data-state='thinking'] .ghost-flare {
+  opacity: 0.68;
+  transform: scaleX(0.68);
+}
+.thea-ghost-host [data-state='listening'] .ghost-flare {
+  opacity: 0.65;
+  animation: thea-flare 3.6s ease-in-out infinite;
+}
+.thea-ghost-host [data-state='speaking'] .ghost-flare {
+  opacity: 0.7;
+  animation: thea-flare 1.8s ease-in-out infinite;
+}
+@keyframes thea-flare {
+  0%,
+  100% {
+    opacity: 0.27;
+    transform: scale(0.45, 0.8);
+  }
+  68% {
+    opacity: 0.95;
+    transform: scale(1.3, 1.1);
+  }
+}
+.thea-ghost-host :is(.ghost-prisma .prisma-upper, .ghost-orbit .orbit-top) {
+  --x: -9px;
+  --y: -43px;
+  --angle: -12deg;
+}
+.thea-ghost-host :is(.ghost-prisma .prisma-right, .ghost-orbit .orbit-right) {
+  --x: 42px;
+  --y: 12px;
+  --angle: 13deg;
+}
+.thea-ghost-host :is(.ghost-prisma .prisma-lower, .ghost-orbit .orbit-left) {
+  --x: -30px;
+  --y: 34px;
+  --angle: -9deg;
+}
+.thea-ghost-host .vektor-upper-left {
+  --x: -38px;
+  --y: -22px;
+  --angle: -13deg;
+}
+.thea-ghost-host .vektor-upper-right {
+  --x: 38px;
+  --y: -22px;
+  --angle: 13deg;
+}
+.thea-ghost-host .vektor-lower-left {
+  --x: -38px;
+  --y: 22px;
+  --angle: 10deg;
+}
+.thea-ghost-host .vektor-lower-right {
+  --x: 38px;
+  --y: 22px;
+  --angle: -10deg;
+}
+.thea-ghost-host
+  .thea-ghost[data-state='listening']
+  :is(
+    .prisma-upper,
+    .prisma-right,
+    .prisma-lower,
+    .orbit-top,
+    .orbit-left,
+    .orbit-right,
+    .vektor-panel
+  ) {
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  transform: translate(var(--x), var(--y)) rotate(var(--angle));
+  animation: thea-receive-shell 3.6s ease-in-out infinite;
+}
+@keyframes thea-receive-shell {
+  0%,
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--angle));
+  }
+  68% {
+    transform: translate(calc(var(--x) * 0.51), calc(var(--y) * 0.51))
+      rotate(calc(var(--angle) * 0.4));
+  }
+}
+.thea-ghost-host
+  .thea-ghost[data-state='listening']
+  :is(.prisma-core, .orbit-lens, .vektor-core) {
+  animation: thea-collect 3.6s ease-in-out infinite;
+}
+@keyframes thea-collect {
+  0%,
+  100% {
+    transform: scale(0.98);
+    filter: brightness(1);
+  }
+  70% {
+    transform: scale(1.23);
+    filter: brightness(1.55) drop-shadow(0 0 5px var(--ghost-core));
+  }
+}
+.thea-ghost-host
+  .thea-ghost[data-state='thinking']
+  :is(.prisma-shell, .vektor-shell) {
+  animation: none;
+  transform: none;
+}
+.thea-ghost-host
+  .ghost-prisma[data-state='thinking']
+  :is(.prisma-upper, .prisma-right, .prisma-lower) {
+  transform-origin: 212px 207px;
+  animation: thea-align 6s cubic-bezier(0.48, 0.02, 0.23, 1) infinite;
+}
+.thea-ghost-host .ghost-prisma[data-state='thinking'] .prisma-right {
+  animation-delay: -0.28s;
+}
+.thea-ghost-host .ghost-prisma[data-state='thinking'] .prisma-lower {
+  animation-delay: -0.56s;
+}
+@keyframes thea-align {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  32%,
+  46% {
+    transform: translate(calc(var(--x) * 0.54), calc(var(--y) * 0.54))
+      rotate(19deg);
+  }
+  67%,
+  83% {
+    transform: rotate(52deg);
+  }
+}
+.thea-ghost-host .ghost-vektor[data-state='thinking'] .vektor-panel {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: thea-index-wings 3s ease-in-out infinite alternate;
+}
+.thea-ghost-host
+  .ghost-vektor[data-state='thinking']
+  :is(.vektor-upper-right, .vektor-lower-left) {
+  animation-delay: -1.5s;
+}
+@keyframes thea-index-wings {
+  0%,
+  20% {
+    transform: translateX(calc(var(--x) * 0.1));
+  }
+  65%,
+  100% {
+    transform: translate(calc(var(--x) * 0.7), calc(var(--y) * 0.55))
+      rotate(var(--angle));
+  }
+}
+.thea-ghost-host .ghost-orbit[data-state='thinking'] .orbit-shell {
+  animation-duration: 8s;
+}
+.thea-ghost-host
+  .thea-ghost[data-state='waiting']
+  :is(.prisma-body, .orbit-float, .vektor-body) {
+  animation: none;
+  transform: translateY(4px) rotate(5deg);
+}
+.thea-ghost-host
+  .thea-ghost[data-state='waiting']
+  :is(.prisma-core, .orbit-lens, .vektor-core) {
+  animation: none;
+  filter: brightness(1.16);
+  opacity: 1;
+}
+.thea-ghost-host
+  .thea-ghost[data-state='speaking']
+  :is(
+    .prisma-upper,
+    .prisma-right,
+    .prisma-lower,
+    .orbit-top,
+    .orbit-left,
+    .orbit-right,
+    .vektor-panel
+  ) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: thea-emit-shell 1.8s ease-in-out infinite;
+}
+@keyframes thea-emit-shell {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  34%,
+  58% {
+    transform: translate(calc(var(--x) * 0.35), calc(var(--y) * 0.35));
+  }
+}
+.thea-ghost-host :is(.pulsar-body, .pulsar-lens) {
+  transform-origin: 201px 200px;
+}
+.thea-ghost-host .pulsar-arm {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s ease;
+}
+.thea-ghost-host .pulsar-port {
+  --x: -29px;
+  --y: -10px;
+  --angle: -9deg;
+}
+.thea-ghost-host .pulsar-starboard {
+  --x: 31px;
+  --y: -13px;
+  --angle: 10deg;
+}
+.thea-ghost-host .pulsar-keel {
+  --x: 0px;
+  --y: 21px;
+  --angle: 1deg;
+}
+.thea-ghost-host .ghost-pulsar[data-state='ready'] .pulsar-body {
+  animation: thea-pulsar-hover 4.8s ease-in-out infinite;
+}
+.thea-ghost-host .ghost-pulsar[data-state='listening'] .pulsar-arm {
+  transform: translate(var(--x), var(--y)) rotate(var(--angle));
+  animation: thea-receive-shell 3.6s ease-in-out infinite;
+}
+.thea-ghost-host .ghost-pulsar[data-state='listening'] .pulsar-lens {
+  animation: thea-collect 3.6s ease-in-out infinite;
+}
+.thea-ghost-host .ghost-pulsar[data-state='thinking'] .pulsar-lens {
+  transform: rotate(-18deg);
+}
+.thea-ghost-host .ghost-pulsar[data-state='thinking'] .pulsar-gimbal {
+  transform-origin: 201px 200px;
+  animation: thea-focus-gimbal 8.4s ease-in-out infinite;
+}
+@keyframes thea-focus-gimbal {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  35% {
+    transform: rotate(-26deg);
+  }
+  68%,
+  85% {
+    transform: rotate(10deg);
+  }
+}
+.thea-ghost-host .ghost-pulsar[data-state='speaking'] .pulsar-arm {
+  animation: thea-emit-shell 1.8s ease-in-out infinite;
+}
+.thea-ghost-host .ghost-pulsar[data-state='speaking'] .pulsar-lens {
+  animation: thea-receive-flare-lens 1.8s ease-in-out infinite;
+}
+@keyframes thea-receive-flare-lens {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.09);
+    filter: brightness(1.25);
+  }
+}
+.thea-ghost-host .ghost-pulsar[data-state='waiting'] .pulsar-arm {
+  transform: translate(calc(var(--x) * -0.28), calc(var(--y) * -0.28));
+}
+.thea-ghost-host .ghost-pulsar[data-motion='off'] * {
+  animation: none !important;
+  transition: none !important;
+}
+@keyframes thea-pulsar-hover {
+  0%,
+  100% {
+    transform: translateY(6px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+/* Gesundheitsakte: host box + motion switch for every figure (Thea preference "Bewegung"). */
+.thea-ghost-host { display: inline-grid; place-items: center; flex: none; line-height: 0; }
+.thea-ghost-host > svg { display: block; overflow: visible; }
+.thea-ghost-host [data-motion='off'],
+.thea-ghost-host [data-motion='off'] * {
+  animation: none !important;
+  transition: none !important;
+}

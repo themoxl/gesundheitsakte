@@ -1,0 +1,26 @@
+/* Links (core/links): <LinkedItems> and the link dialog. Tokens only (docs/design.md). */
+.lnk-panel { display: flex; flex-direction: column; gap: var(--space-3); }
+.lnk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.lnk-head h4 { margin: 0; }
+.lnk-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.lnk-list, .lnk-hits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.lnk-item { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-1) 0; border-bottom: 1px solid var(--line2); }
+.lnk-item:last-child { border-bottom: 0; }
+.lnk-item.is-missing .lnk-label { color: var(--muted); }
+.lnk-dir { color: var(--muted); font-size: var(--fs-md); width: 1.2em; text-align: center; }
+.lnk-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.lnk-dialog { display: flex; flex-direction: column; gap: var(--space-5); }
+.lnk-search { width: 100%; }
+.lnk-results { max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: var(--space-5); }
+.lnk-hit {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left;
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--panel); color: var(--fg);
+}
+.lnk-hit:hover { background: var(--panel2); }
+.lnk-hit[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.lnk-hit-title { font-weight: 600; }
+.lnk-hit-snippet { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lnk-choice { border-top: 1px solid var(--line2); padding-top: var(--space-4); }
+.lnk-choice .seg { flex-wrap: wrap; }

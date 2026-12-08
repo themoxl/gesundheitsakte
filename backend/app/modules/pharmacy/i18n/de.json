@@ -1,0 +1,43 @@
+{
+  "timeline": {
+    "opened": "Packung angebrochen: {name}",
+    "expired": "Packung abgelaufen: {name}"
+  },
+  "thea": {
+    "expired": "{count} Packungen sind laut Datum abgelaufen {q}.",
+    "this_month": "{count} Packungen laufen diesen Monat ab {q}.",
+    "soon": "{count} Packungen laufen in den nächsten {months} Monaten ab {q}.",
+    "opened": "{name}: {count} offene Packungen.",
+    "item_expiry": "{name}: verwendbar bis {date} laut Packung [Q1].",
+    "item_expired": "{name}: Verfallsdatum {date} ist überschritten [Q1].",
+    "item_opened": "{name}: nach Anbruch laut Angabe bis {date} [Q1].",
+    "item_opened_expired": "{name}: Frist nach Anbruch endete am {date} [Q1].",
+    "reach": "{name}: Reichweite laut Bestand bis {until}, Rezept holen bis {reorder} [{q}].",
+    "reach_locator": "Bestand der verknüpften Packungen ÷ Tagesmenge laut Schema",
+    "expired_one": "1 Packung ist laut Datum abgelaufen {q}.",
+    "this_month_one": "1 Packung läuft diesen Monat ab {q}.",
+    "soon_one": "1 Packung läuft in den nächsten {months} Monaten ab {q}."
+  },
+  "states": {
+    "ok": "Verfall später",
+    "soon": "läuft bald ab",
+    "expired": "abgelaufen",
+    "unknown": "ohne Datum"
+  },
+  "reminders": {
+    "expiry": "{name}: läuft am {date} ab",
+    "expired": "{name}: abgelaufen seit {date}",
+    "reach": "Rezept holen: {name} (Reichweite laut Bestand bis {until})"
+  },
+  "checks": {
+    "name_missing": "Name fehlt – bitte eingeben",
+    "verbatim_ok": "Steht so im erkannten Text",
+    "verbatim_missing": "Nicht wörtlich im erkannten Text gefunden",
+    "pzn_ok": "PZN-Prüfziffer stimmt",
+    "pzn_bad": "PZN-Prüfziffer stimmt nicht",
+    "expiry_missing": "Verfallsdatum nicht erkannt – bitte von der Packung abschreiben",
+    "expiry_past": "Verfallsdatum liegt in der Vergangenheit",
+    "expiry_far": "Verfallsdatum liegt unplausibel weit in der Zukunft",
+    "expiry_ok": "Verfallsdatum plausibel"
+  }
+}

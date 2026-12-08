@@ -1,0 +1,12 @@
+{
+  "home": {
+    "reminders_due": {
+      "one": "1 Erinnerung ist diese Woche fällig.",
+      "other": "{count} Erinnerungen sind diese Woche fällig."
+    },
+    "captures_review": {
+      "one": "1 Eintrag wartet in der Prüfung.",
+      "other": "{count} Einträge warten in der Prüfung."
+    }
+  }
+}

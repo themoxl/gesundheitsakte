@@ -1,0 +1,53 @@
+/* Emergency overview (Notfallübersicht). Prefix emg-, tokens only. Print: theme.css hides the shell and
+   switches to the light palette; the rules below only tune typography and page breaks. */
+
+.emg-layout { display: grid; gap: var(--space-6); max-width: 920px; }
+.emg-generated { margin: 0; }
+
+.emg-sections { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.emg-section { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); padding: var(--space-5) var(--space-6); }
+.emg-section-title { font-size: var(--fs-lg); font-weight: 600; margin: 0 0 var(--space-4); }
+.emg-empty { margin: 0; color: var(--muted); font-size: var(--fs-md); }
+
+.emg-items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.emg-item {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: var(--space-1) var(--space-5);
+  padding-left: var(--space-4);
+  border-left: 2px solid transparent;
+  font-size: var(--fs-md);
+}
+.emg-item-label { color: var(--fg2); overflow-wrap: anywhere; }
+.emg-item-value { color: var(--fg); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.emg-item-detail { grid-column: 2; color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+/* "beachten": sober emphasis with text weight and a neutral rule, never an alarm colour */
+.emg-item.is-beachten { border-left-color: var(--line-strong); }
+.emg-item.is-beachten .emg-item-label,
+.emg-item.is-beachten .emg-item-value { font-weight: 600; }
+
+.emg-offline .inline-check { font-weight: 600; }
+.emg-offline-facts { margin: var(--space-4) 0; padding-left: var(--space-7); display: grid; gap: var(--space-2); }
+.emg-offline-banner { margin: 0; }
+
+.emg-form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.emg-form-head h3 { margin: 0; }
+.emg-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-4); min-width: 0; }
+.emg-fieldset legend { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: var(--space-3); padding: 0; }
+.emg-row { position: relative; display: grid; gap: var(--space-3); padding-right: var(--space-10); }
+.emg-remove { position: absolute; top: var(--space-3); right: var(--space-3); }
+
+.emg-print { max-width: 820px; display: grid; gap: var(--space-5); }
+.emg-print .emg-sections { grid-template-columns: 1fr; }
+.emg-print .emg-item { font-size: var(--fs-lg); }
+.emg-print-meta { margin: 0; color: var(--fg2); font-size: var(--fs-lg); }
+.emg-print-foot { margin: 0; }
+
+@media print {
+  .emg-print { max-width: none; gap: 10pt; }
+  .emg-print .emg-section { break-inside: avoid; border-color: var(--line); background: var(--panel); padding: 8pt 10pt; }
+  .emg-print .emg-section-title { font-size: 14pt; }
+  .emg-print .emg-item { font-size: 12pt; }
+  .emg-print .emg-item-detail { font-size: 10pt; }
+  .emg-print-meta { font-size: 11pt; }
+}

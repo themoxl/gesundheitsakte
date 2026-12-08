@@ -1,0 +1,53 @@
+{
+  "types": {
+    "bp": "Blood pressure",
+    "pulse": "Heart rate",
+    "resting_pulse": "Resting heart rate",
+    "temperature": "Body temperature",
+    "weight": "Body weight",
+    "spo2": "Oxygen saturation",
+    "respiratory_rate": "Respiratory rate",
+    "height": "Body height",
+    "bmi": "Body mass index"
+  },
+  "format": {
+    "pulse": ", pulse {value}"
+  },
+  "ago": {
+    "now": "just now",
+    "minutes": "{n} minutes ago",
+    "minutes_one": "1 minute ago",
+    "hours": "{n} hours ago",
+    "hours_one": "1 hour ago",
+    "days": "{n} days ago",
+    "days_one": "1 day ago"
+  },
+  "thea": {
+    "latest": "{name}: last measurement {value} on {date} [{q}], {ago}.",
+    "latest_period": "{name}: last measurement within the selected period {value} on {date} [{q}].",
+    "mean": "Mean of the last {days} days: {value} from {n} measurements [{q}].",
+    "mean_period": "Mean in the selected period: {value} from {n} measurements [{q}].",
+    "mean_locator": "Mean {days} days, {n} measurements",
+    "period_locator": "Period: {start} to {end}, {n} verified measurements"
+  },
+  "fact": {
+    "latest": "{name}, last measurement",
+    "latest_period": "{name}, last measurement in the selected period",
+    "mean": "{name}, mean {days} days",
+    "mean_period": "{name}, mean in the selected period",
+    "from_start": "start of records",
+    "open_end": "no end date",
+    "selected": "{name}, selected verified measurement",
+    "selected_note": "User note on the selected measurement ({name})"
+  },
+  "timeline": {
+    "title": "Vital signs: {n} measurements",
+    "title_one": "Vital signs: 1 measurement"
+  },
+  "summary": {
+    "title": "Vital signs",
+    "empty": "No vital signs recorded in the last year",
+    "latest_detail": "on {date} · {n} measurements in {days} days",
+    "mean_detail": " · mean {days} days {value}"
+  }
+}

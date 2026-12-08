@@ -1,0 +1,92 @@
+{
+  "kind": {
+    "resting": "Ruhe-EKG",
+    "stress": "Belastungs-EKG",
+    "holter": "Langzeit-EKG",
+    "wearable": "Smartwatch-EKG",
+    "other": "Sonstiges EKG"
+  },
+  "field": {
+    "type": "EKG-Art",
+    "heart_rate_bpm": "Herzfrequenz",
+    "pr_ms": "PQ-Zeit",
+    "qrs_ms": "QRS-Dauer",
+    "qt_ms": "QT-Zeit",
+    "qtc_ms": "QTc-Zeit",
+    "axis_deg": "QRS-Achse",
+    "duration_minutes": "Aufzeichnungsdauer",
+    "qtc_method": "QTc-Methode laut Befund",
+    "rhythm_text": "Rhythmus laut Befund",
+    "findings": "Dokumentierter Befundtext",
+    "trace": "Kurve",
+    "analysis": "Signalanalyse (automatisch berechnet, keine Diagnose)",
+    "comment": "Eigener Kommentar",
+    "device_classification": "Geräteklassifizierung laut Export"
+  },
+  "source": {
+    "csv": "CSV-Import",
+    "digitized": "rekonstruiert aus Scan",
+    "pdf_vector": "Vektorkurve aus PDF",
+    "smartwatch": "Smartwatch-Export"
+  },
+  "thea": {
+    "recorded": "Ein {kind} vom {date} ist in der Akte erfasst [Q1].",
+    "traces": "Zu diesem EKG sind {count} Kurven gespeichert [Q1].",
+    "analysis": "Die automatische Signalanalyse der Kurve „{trace}“ zählt {beats} Schläge in Ableitung {lead}; das ist eine Berechnung, keine Diagnose [Q1].",
+    "comments": "Du hast {count} Kommentare zu diesem EKG notiert [Q1].",
+    "traces_reconstructed": "Zu diesem EKG sind {count} Kurven gespeichert, davon {reconstructed} aus einem Scan rekonstruiert (keine Originaldaten) [Q1].",
+    "traces_one": "Zu diesem EKG ist 1 Kurve gespeichert [Q1].",
+    "traces_one_reconstructed": "Zu diesem EKG ist 1 Kurve gespeichert, aus einem Scan rekonstruiert (keine Originaldaten) [Q1].",
+    "comments_questions": "Du hast {count} Kommentare zu diesem EKG notiert, davon {questions} als Frage an Arzt [Q1].",
+    "comments_one": "Du hast 1 Kommentar zu diesem EKG notiert [Q1].",
+    "comments_one_question": "Du hast 1 Kommentar zu diesem EKG notiert, als Frage an Arzt [Q1]."
+  },
+  "summary": {
+    "title": "Herz & EKG"
+  },
+  "timeline": {
+    "traces": "{kind} · {count} Kurven",
+    "traces_one": "{kind} · 1 Kurve"
+  },
+  "search": {
+    "comment": "Kommentar zum EKG"
+  },
+  "plot": {
+    "reconstructed": "rekonstruiert aus Scan – keine Originaldaten, nicht diagnostisch"
+  },
+  "trace": {
+    "digitized_label": "Rekonstruiert aus Seite {page}",
+    "vector_label": "Vektorkurve Seite {page}"
+  },
+  "comment": {
+    "level": {
+      "info": "Notiz",
+      "interesting": "Interessant",
+      "flagged": "Auffällig",
+      "question": "Frage an Arzt"
+    }
+  },
+  "ai": {
+    "refusal": "Das kann ich nicht beurteilen – das beurteilt deine Ärztin oder dein Arzt. Ich kann beschreiben, was auf dem Ausschnitt zu sehen ist und welche Werte mitgeschickt wurden. Soll ich die Frage für den nächsten Termin notieren?",
+    "context_head": "Vom Nutzer ausgewählte Quellen zu einem {kind} vom {date}. Mitgeschickte Bilder: {count}. Die Bilder sind verkleinert; sie ersetzen kein ärztliches EKG.",
+    "page_item": "Ausschnitt der Originalseite {page} (Scan, Foto oder PDF-Seite)",
+    "trace_item": "Kurve „{trace}“ · Ableitung {leads} · {start}–{end} s",
+    "source": {
+      "csv": "importierte Messdaten (CSV)",
+      "digitized": "rekonstruiert aus Scan – keine Originaldaten, nicht diagnostisch",
+      "pdf_vector": "Vektorkurve aus einem Geräte-PDF",
+      "smartwatch": "Smartwatch-Export"
+    },
+    "paper": "gezeichnet mit 25 mm/s und 10 mm/mV auf 1-mm-Raster",
+    "beats_marked": "blaue Dreiecke = automatisch erkannte Schläge (Signalanalyse)",
+    "marks": "Eingezeichnete persönliche Markierungen {marks}",
+    "measurements_head": "Messwerte laut Befund (gedruckt, nicht von der App berechnet):",
+    "analysis_head": "Automatisch berechnet (Signalanalyse, keine Diagnose):",
+    "analysis_line": "Kurve „{trace}“, Ableitung {lead}: {beats} Schläge, mittlere Herzfrequenz {hr} /min (kleinste {hr_min}, größte {hr_max}), SDNN {sdnn} ms, RMSSD {rmssd} ms, nutzbares Signal {coverage} %.",
+    "notes_head": "Persönliche Kommentare (Aussagen der Person, keine ärztlichen Befunde):",
+    "where_exam": "ganzes EKG",
+    "where_page": "Originalseite {page}",
+    "where_trace": "Kurve „{trace}“",
+    "where_trace_time": "Kurve „{trace}“ · {start}–{end} s"
+  }
+}

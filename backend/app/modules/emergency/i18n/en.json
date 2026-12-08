@@ -1,0 +1,29 @@
+{
+  "entity": { "label": "Emergency data" },
+  "organ_donation": {
+    "yes": "Yes, organ and tissue donation permitted",
+    "yes_except": "Yes, with exceptions",
+    "yes_only": "Yes, only for certain organs/tissues",
+    "no": "No organ or tissue donation",
+    "person_decides": "A named person decides",
+    "not_documented": "No decision documented"
+  },
+  "thea": {
+    "missing_blood_group": "Blood group is missing.",
+    "missing_contacts": "No emergency contact.",
+    "missing_organ_donation": "No information on organ donation."
+  },
+  "summary": {
+    "profile": "Emergency data",
+    "implants": "Implants",
+    "organ_donation": "Organ donation",
+    "directives": "Advance directive / power of attorney",
+    "notes": "Notes",
+    "blood_group": "Blood group",
+    "blood_group_source": "Blood group – evidence",
+    "contact": "Emergency contact",
+    "implant": "Implant",
+    "implanted_on": "since {date}",
+    "passport": "Implant card available"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "checks": {
+    "no_items": "No values found",
+    "mapped": "Code mapped",
+    "unmapped": "No code mapped",
+    "no_result": "No result (e.g. “to follow”)",
+    "value_missing": "Value missing or unreadable",
+    "value_text": "Text value for a numeric code",
+    "value_ok": "Value read",
+    "number_ambiguous": "Thousands or decimal separator unclear",
+    "unit_ok": "Unit matches the code",
+    "unit_missing": "Unit missing",
+    "unit_mismatch": "Unit does not match the code",
+    "plausible": "Value plausible",
+    "implausible": "Value outside the plausible range – reading error?",
+    "reference_ok": "Reference range read",
+    "reference_unparsed": "Reference range not readable",
+    "date_missing": "Collection date missing",
+    "date_future": "Date is in the future",
+    "date_ok": "Date plausible",
+    "verbatim": "Found in the text",
+    "not_verbatim": "Not found verbatim in the text",
+    "duplicate": "Value already recorded"
+  },
+  "capture": {
+    "prompt": "Extract all lab values of this report. Create one item per value AND collection date (cumulative reports have several date columns). Copy verbatim, as printed: raw_name (parameter), raw_value (value including <, >, decimal comma, text such as “negativ”), raw_unit (unit), raw_reference (reference range), raw_flag (flags such as H, L, +, *), raw_date (collection date or column header) and page_no (page). Header: lab_name (laboratory) and reported_on (report date, YYYY-MM-DD). Do not invent anything, do not convert, do not add reference ranges, leave unknown fields empty. Do not copy names, birth dates or addresses of persons. Leave code, value_num, unit and ref_* empty – the app normalises itself."
+  },
+  "thea": {
+    "value_in": "{name}: {value} on {date}, within the lab’s reference range ({range}) [Q1].",
+    "value_above": "{name}: {value} on {date}, above the lab’s reference range ({range}) [Q1].",
+    "value_below": "{name}: {value} on {date}, below the lab’s reference range ({range}) [Q1].",
+    "value_qual_out": "{name}: {value} on {date}, differs from the lab’s reference ({range}) [Q1].",
+    "value_noref": "{name}: {value} on {date}, no reference range on the report [Q1].",
+    "value_unknown": "{name} was {value} on {date}. Its position relative to the reported reference “{range}” is uncertain [Q1].",
+    "trend_up": "The last {n} values went up: {values} [Q1–Q{n}].",
+    "trend_down": "The last {n} values went down: {values} [Q1–Q{n}].",
+    "trend_flat": "The last {n} values stayed the same: {values} [Q1–Q{n}].",
+    "trend_mixed": "The last {n} values vary: {values} [Q1–Q{n}].",
+    "last_age": "Last measurement {months} months ago [Q1].",
+    "ref_differs": "The reference range differs between reports [Q1][Q2].",
+    "unverified": {
+      "one": "1 lab value is waiting for your confirmation [Q1].",
+      "other": "{count} lab values are waiting for your confirmation [Q1]."
+    },
+    "day_out": {
+      "one": "On {date}, 1 of {total} values is outside the lab’s reference range [Q1].",
+      "other": "On {date}, {count} of {total} values are outside the lab’s reference range {refs}."
+    },
+    "day_in": "On {date}, all {total} values with a reference range are within the lab’s reference range [Q1].",
+    "derived": "{name} on {date}: {value} – calculated with formula {formula} [Q1].",
+    "source_label": "Lab report {date}",
+    "formula_locator": "Formula {formula}"
+  },
+  "timeline": {
+    "title": "Lab report",
+    "title_lab": "Lab report · {lab}",
+    "summary": {
+      "one": "1 value",
+      "other": "{count} values"
+    }
+  },
+  "summary": {
+    "title": "Lab values (latest)",
+    "empty": "No confirmed lab values",
+    "reference": "Reference {range}"
+  },
+  "entity": {
+    "report": "Lab report {date}",
+    "report_nodate": "Lab report"
+  },
+  "search": {
+    "code_title": "{name} – lab history",
+    "code_snippet": "{count} values, latest {date}",
+    "report_title": "Lab report {lab}"
+  }
+}

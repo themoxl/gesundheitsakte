@@ -1,0 +1,43 @@
+{
+  "timeline": {
+    "opened": "Package opened: {name}",
+    "expired": "Package expired: {name}"
+  },
+  "thea": {
+    "expired": "{count} packages are past their expiry date {q}.",
+    "this_month": "{count} packages expire this month {q}.",
+    "soon": "{count} packages expire within the next {months} months {q}.",
+    "opened": "{name}: {count} opened packages.",
+    "item_expiry": "{name}: use by {date} according to the package [Q1].",
+    "item_expired": "{name}: expiry date {date} has passed [Q1].",
+    "item_opened": "{name}: after opening, use by {date} as recorded [Q1].",
+    "item_opened_expired": "{name}: the period after opening ended on {date} [Q1].",
+    "reach": "{name}: supply according to stock lasts until {until}, get a prescription by {reorder} [{q}].",
+    "reach_locator": "Stock of the linked packages ÷ daily amount according to the schedule",
+    "expired_one": "1 package is past its expiry date {q}.",
+    "this_month_one": "1 package expires this month {q}.",
+    "soon_one": "1 package expires within the next {months} months {q}."
+  },
+  "states": {
+    "ok": "expires later",
+    "soon": "expires soon",
+    "expired": "expired",
+    "unknown": "no date"
+  },
+  "reminders": {
+    "expiry": "{name}: expires on {date}",
+    "expired": "{name}: expired since {date}",
+    "reach": "Get a prescription: {name} (supply lasts until {until})"
+  },
+  "checks": {
+    "name_missing": "Name missing – please enter it",
+    "verbatim_ok": "Appears in the recognised text",
+    "verbatim_missing": "Not found verbatim in the recognised text",
+    "pzn_ok": "PZN check digit is correct",
+    "pzn_bad": "PZN check digit is wrong",
+    "expiry_missing": "Expiry date not recognised – please copy it from the package",
+    "expiry_past": "Expiry date is in the past",
+    "expiry_far": "Expiry date is implausibly far in the future",
+    "expiry_ok": "Expiry date plausible"
+  }
+}

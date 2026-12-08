@@ -1,0 +1,74 @@
+/* Checkups module (prefix chk-). Tokens only, no hex values. Record only: "due" uses the warn tone with text,
+   never --danger; Bonusheft cells carry symbol + text, colour is never the only signal. */
+
+.chk-page { max-width: 1100px; }
+.chk-section h2 { font-size: var(--fs-lg); font-weight: 600; margin: 0; }
+.chk-toolbar { margin-bottom: var(--space-4); }
+.chk-nowrap { white-space: nowrap; }
+
+.chk-state { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chk-source { display: inline-flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.chk-source a { display: inline-flex; align-items: center; gap: var(--space-2); }
+.chk-source svg { width: 13px; height: 13px; }
+.chk-review { font-size: var(--fs-xs); }
+.chk-source-panel h3 { margin: 0; }
+.chk-source-link { display: inline-flex; align-items: center; gap: var(--space-3); }
+.chk-source-link svg { width: 15px; height: 15px; }
+.chk-notes-text { line-height: 1.6; color: var(--fg2); max-width: 640px; }
+
+.chk-form { max-width: 460px; }
+.chk-form-head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.chk-form-head h3 { margin: 0 var(--space-4) 0 0; }
+.chk-form-actions { flex-wrap: wrap; }
+
+/* Zahn-Bonusheft */
+.chk-bonus-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-5); }
+.chk-bonus-summary .card + .card { margin-top: 0; }
+.chk-stat { display: flex; flex-direction: column; gap: var(--space-2); }
+.chk-stat strong { font-size: var(--fs-2xl); font-weight: 550; font-variant-numeric: tabular-nums; }
+
+.chk-years { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-4); }
+.chk-year {
+  width: 100%;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chk-year:hover { background: var(--panel2); }
+.chk-year:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.chk-year[aria-pressed='true'] { box-shadow: inset 3px 0 0 var(--accent); }
+.chk-year-num { font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chk-year-symbol { font-size: var(--fs-xl); line-height: 1; }
+.chk-year-text { font-size: var(--fs-sm); color: var(--fg2); }
+.chk-year-half { font-size: var(--fs-xs); color: var(--muted); }
+
+.chk-year[data-status='done'] { border-color: var(--ok); }
+.chk-year[data-status='done'] .chk-year-symbol { color: var(--ok); }
+.chk-year[data-status='gap'] { border-style: dashed; background: transparent; }
+.chk-year[data-status='gap'] .chk-year-symbol { color: var(--muted); }
+.chk-year[data-status='tolerated_gap'] { border-style: dashed; border-color: var(--warn); background: var(--warn-bg); }
+.chk-year[data-status='tolerated_gap'] .chk-year-symbol { color: var(--warn); }
+.chk-year[data-status='exempt'] { background: var(--panel2); }
+.chk-year[data-status='exempt'] .chk-year-symbol { color: var(--fg2); }
+.chk-year[data-status='open'] { border-style: dotted; background: transparent; }
+.chk-year[data-streak='true'] .chk-year-num { text-decoration: underline; text-decoration-color: var(--ok); text-underline-offset: 4px; }
+
+.chk-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); }
+
+/* Start page widget */
+.chk-widget-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.chk-widget-row a { flex: 1 1 140px; min-width: 0; }
+
+@media (max-width: 720px) {
+  .chk-years { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+}

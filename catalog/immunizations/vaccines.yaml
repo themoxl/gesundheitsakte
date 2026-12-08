@@ -1,0 +1,66 @@
+# Impfstoffe (Handelsnamen) -> Zielkrankheiten, zur Erkennung im Impfbuch und beim Eintragen.
+# Zuordnung laut Zusammensetzung in der Fachinformation. Namen ändern sich (v. a. Grippe-Impfstoffe je
+# Saison): fehlende Namen per Pull Request ergänzen. Ein nicht erkannter Name wird im Prüfen-Schritt
+# angezeigt; die Zielkrankheiten lassen sich beim Eintrag immer auch von Hand wählen.
+schema: immunizations/v1
+source: "Ausgewählte Impfstoffe und historische Handelsnamen"
+source_url: "https://www.pei.de/impfstoffe"
+valid_from: 2026-01-01
+needs_review: true
+targets:
+  # Weitere Impfziele für die Dokumentation, ohne eigene Auswertungsregeln.
+  - {id: chikungunya, names: {de: Chikungunya, en: Chikungunya}, aliases: [Chikungunya-Fieber]}
+  - {id: cholera, names: {de: Cholera, en: Cholera}}
+  - {id: dengue, names: {de: Dengue, en: Dengue}, aliases: [Dengue-Fieber, Denguefieber]}
+  - {id: yellow_fever, names: {de: Gelbfieber, en: Yellow fever}}
+  - {id: japanese_encephalitis, names: {de: Japanische Enzephalitis, en: Japanese encephalitis}}
+  - {id: rabies, names: {de: Tollwut, en: Rabies}}
+  - {id: typhoid, names: {de: Typhus, en: Typhoid fever}, aliases: [Typhus abdominalis]}
+  - {id: mpox, names: {de: Mpox, en: Mpox}, aliases: [Affenpocken, Monkeypox]}
+  - {id: smallpox, names: {de: Pocken, en: Smallpox}, aliases: [Variola]}
+  - {id: tuberculosis, names: {de: Tuberkulose, en: Tuberculosis}, aliases: [TB, Tbc]}
+  - {id: ebola_zaire, names: {de: Ebola (Zaire-Ebolavirus), en: Ebola (Zaire ebolavirus)}, aliases: [Zaire-Ebolavirus]}
+products:
+  # Tetanus / Diphtherie / Pertussis / Polio
+  - {id: td, names: {de: Td-Impfstoff, en: Td vaccine}, aliases: [Td-pur, Td-IMMUN, Td-RIX, Td], targets: [tetanus, diphtheria]}
+  - {id: tetanus_mono, names: {de: Tetanus-Impfstoff, en: Tetanus vaccine}, aliases: [Tetanol pur, Tetanol], targets: [tetanus]}
+  - {id: tdap, names: {de: Tdap-Impfstoff, en: Tdap vaccine}, aliases: [Boostrix, Covaxis, Tdap], targets: [tetanus, diphtheria, pertussis]}
+  - {id: tdap_ipv, names: {de: Tdap-IPV-Impfstoff, en: Tdap-IPV vaccine}, aliases: [Boostrix Polio, Repevax, Tdap-IPV], targets: [tetanus, diphtheria, pertussis, polio]}
+  - {id: td_ipv, names: {de: Td-IPV-Impfstoff, en: Td-IPV vaccine}, aliases: [Revaxis, Td-IPV], targets: [tetanus, diphtheria, polio]}
+  - {id: hexavalent, names: {de: Sechsfach-Impfstoff, en: Hexavalent vaccine}, aliases: [Infanrix hexa, Hexyon, Vaxelis, 6-fach, Sechsfach], targets: [tetanus, diphtheria, pertussis, polio, hib, hepatitis_b]}
+  - {id: dtap_ipv_hib, names: {de: DTaP-IPV-Hib-Impfstoff, en: DTaP-IPV-Hib vaccine}, aliases: [Pentavac], targets: [tetanus, diphtheria, pertussis, polio, hib]}
+  - {id: ipv, names: {de: Polio-Impfstoff (IPV), en: Polio vaccine (IPV)}, aliases: [IPV Merieux, IPV], targets: [polio]}
+  # Masern / Mumps / Röteln / Varizellen
+  - {id: mmr, names: {de: MMR-Impfstoff, en: MMR vaccine}, aliases: [Priorix, M-M-RvaxPro, MMR], targets: [measles, mumps, rubella]}
+  - {id: mmrv, names: {de: MMRV-Impfstoff, en: MMRV vaccine}, aliases: [Priorix-Tetra, ProQuad, MMRV], targets: [measles, mumps, rubella, varicella]}
+  - {id: varicella, names: {de: Varizellen-Impfstoff, en: Varicella vaccine}, aliases: [Varilrix, Varivax], targets: [varicella]}
+  # Pneumokokken / Meningokokken / Rotaviren / HPV
+  - {id: pcv, names: {de: Pneumokokken-Konjugatimpfstoff, en: Pneumococcal conjugate vaccine}, aliases: [Prevenar 13, Prevenar 20, Vaxneuvance, Capvaxive], targets: [pneumococcal]}
+  - {id: ppsv23, names: {de: Pneumokokken-Polysaccharidimpfstoff, en: Pneumococcal polysaccharide vaccine}, aliases: [Pneumovax 23], targets: [pneumococcal]}
+  - {id: menc, names: {de: Meningokokken-C-Impfstoff, en: MenC vaccine}, aliases: [NeisVac-C, Menjugate], targets: [meningococcal_c]}
+  - {id: menb, names: {de: Meningokokken-B-Impfstoff, en: MenB vaccine}, aliases: [Bexsero, Trumenba], targets: [meningococcal_b]}
+  - {id: menacwy, names: {de: Meningokokken-ACWY-Impfstoff, en: MenACWY vaccine}, aliases: [Nimenrix, Menveo, MenQuadfi], targets: [meningococcal_acwy]}
+  - {id: rota, names: {de: Rotavirus-Impfstoff, en: Rotavirus vaccine}, aliases: [Rotarix, RotaTeq], targets: [rotavirus]}
+  - {id: hpv, names: {de: HPV-Impfstoff, en: HPV vaccine}, aliases: [Gardasil 9, Gardasil, Cervarix], targets: [hpv]}
+  # Hepatitis
+  - {id: hepb, names: {de: Hepatitis-B-Impfstoff, en: Hepatitis B vaccine}, aliases: [Engerix-B, HBVAXPRO, Heplisav B], targets: [hepatitis_b]}
+  - {id: hepa, names: {de: Hepatitis-A-Impfstoff, en: Hepatitis A vaccine}, aliases: [Havrix, Vaqta, Avaxim], targets: [hepatitis_a]}
+  - {id: hepab, names: {de: Hepatitis-A/B-Impfstoff, en: Hepatitis A/B vaccine}, aliases: [Twinrix], targets: [hepatitis_a, hepatitis_b]}
+  # Saisonal / Erwachsene
+  - {id: influenza, names: {de: Grippe-Impfstoff, en: Influenza vaccine}, aliases: [Influsplit Tetra, Vaxigrip Tetra, Vaxigrip, Influvac Tetra, Influvac, Fluad Tetra, Fluad, Efluelda, Flucelvax Tetra, Flucelvax], targets: [influenza]}
+  - {id: covid19, names: {de: COVID-19-Impfstoff, en: COVID-19 vaccine}, aliases: [Comirnaty, Spikevax, Nuvaxovid, Vaxzevria, Jcovden, COVID-19 Vaccine Janssen], targets: [covid19]}
+  - {id: zoster, names: {de: Herpes-zoster-Totimpfstoff, en: Recombinant zoster vaccine}, aliases: [Shingrix], targets: [herpes_zoster]}
+  - {id: tbe, names: {de: FSME-Impfstoff, en: TBE vaccine}, aliases: [FSME-IMMUN, FSME-IMMUN Junior, Encepur, Encepur Kinder], targets: [tbe]}
+  - {id: rsv, names: {de: RSV-Impfstoff, en: RSV vaccine}, aliases: [Abrysvo, Arexvy, mResvia], targets: [rsv]}
+  # Reiseimpfungen
+  - {id: chikungunya, names: {de: Chikungunya-Impfstoff, en: Chikungunya vaccine}, aliases: [Ixchiq, Vimkunya], targets: [chikungunya]}
+  - {id: cholera, names: {de: Cholera-Impfstoff, en: Cholera vaccine}, aliases: [Dukoral, Vaxchora], targets: [cholera]}
+  - {id: dengue, names: {de: Dengue-Impfstoff, en: Dengue vaccine}, aliases: [Qdenga, Dengvaxia], targets: [dengue]}
+  - {id: yellow_fever, names: {de: Gelbfieber-Impfstoff, en: Yellow fever vaccine}, aliases: [Stamaril], targets: [yellow_fever]}
+  - {id: japanese_encephalitis, names: {de: Impfstoff gegen Japanische Enzephalitis, en: Japanese encephalitis vaccine}, aliases: [Ixiaro], targets: [japanese_encephalitis]}
+  - {id: rabies, names: {de: Tollwut-Impfstoff, en: Rabies vaccine}, aliases: [Rabipur, Verorab], targets: [rabies]}
+  - {id: typhoid, names: {de: Typhus-Impfstoff, en: Typhoid vaccine}, aliases: [Typhim Vi, Typhoral L, Vivotif], targets: [typhoid]}
+  # Weitere und historische Impfungen
+  - {id: mpox_smallpox, names: {de: Mpox- und Pocken-Impfstoff, en: Mpox and smallpox vaccine}, aliases: [Imvanex], targets: [mpox, smallpox]}
+  - {id: bcg, names: {de: BCG-Impfstoff, en: BCG vaccine}, aliases: [BCG, BCG Impfstoff], targets: [tuberculosis]}
+  - {id: ebola_zaire, names: {de: Impfstoff gegen Zaire-Ebolavirus, en: Zaire ebolavirus vaccine}, aliases: [Ervebo], targets: [ebola_zaire]}

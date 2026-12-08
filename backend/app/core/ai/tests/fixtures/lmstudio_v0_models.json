@@ -1,0 +1,8 @@
+{
+  "object": "list",
+  "data": [
+    {"id": "old-vlm", "object": "model", "type": "vlm", "state": "loaded", "max_context_length": 32768, "loaded_context_length": 8192, "quantization": "Q4_K_M", "capabilities": []},
+    {"id": "old-llm", "object": "model", "type": "llm", "state": "not-loaded", "max_context_length": 16384, "capabilities": ["tool_use"]},
+    {"id": "old-embed", "object": "model", "type": "embeddings", "state": "not-loaded", "max_context_length": 2048}
+  ]
+}

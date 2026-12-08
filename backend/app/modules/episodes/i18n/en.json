@@ -1,0 +1,36 @@
+{
+  "thea": {
+    "running": "Episode “{title}” has been running for {duration}, {count} readings [Q1].",
+    "running_one": "Episode “{title}” has been running for {duration}, 1 reading [Q1].",
+    "ended": "Episode “{title}” from {start} to {end} ({duration}), {count} readings [Q1].",
+    "ended_one": "Episode “{title}” from {start} to {end} ({duration}), 1 reading [Q1].",
+    "max": "Highest reading {value} °C on {at} [Q2].",
+    "last_admin_ago": "Last administration {what} {ago} ago [Q3].",
+    "last_admin_at": "Last administration {what} on {at} [Q3].",
+    "symptoms": "{count} symptom entries, latest {symptom} on {at} [Q4].",
+    "worry": "If you are worried: doctor, out-of-hours service 116 117, emergency 112."
+  },
+  "fact": {
+    "episode": "Episode",
+    "running": "running",
+    "ended": "ended",
+    "reading": "Body temperature",
+    "administration": "Administration",
+    "symptom": "Symptom"
+  },
+  "summary": {
+    "title": "Illness episode",
+    "episode": "Episode",
+    "since": "since {start} (running, {duration})",
+    "range": "{start} to {end} ({duration})",
+    "readings": "Temperature readings",
+    "max": "highest reading {value} °C on {at}",
+    "symptoms": "Symptoms",
+    "administrations": "Administrations",
+    "last_admin": "latest {what} on {at}"
+  },
+  "timeline": {
+    "administration": "Administration: {label}",
+    "episode_summary": "{readings} readings · {administrations} administrations"
+  }
+}

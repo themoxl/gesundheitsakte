@@ -1,0 +1,17 @@
+{
+  "nav": { "title": "Start" },
+  "noPerson": {
+    "title": "Noch keine Person angelegt",
+    "text": "Lege zuerst die Familienmitglieder an, deren Gesundheitsdaten du verwalten willst.",
+    "action": "Erste Person anlegen"
+  },
+  "review": {
+    "title": "Prüf-Warteschlange",
+    "empty": "Nichts zu prüfen.",
+    "count_one": "{{count}} Eintrag wartet auf Prüfung.",
+    "count_other": "{{count}} Einträge warten auf Prüfung."
+  },
+  "recent": { "title": "Zuletzt hinzugefügt", "all": "Alle Dokumente", "empty": "Noch keine Dokumente." },
+  "emergency": { "title": "Notfalldaten" },
+  "quick": { "title": "Schnellerfassung", "empty": "Noch keine Schnellerfassung verfügbar." }
+}

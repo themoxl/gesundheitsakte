@@ -1,0 +1,124 @@
+{
+  "study": {
+    "fallback": "Study"
+  },
+  "series": {
+    "fallback": "Series {number}"
+  },
+  "orientation": {
+    "axial": "axial",
+    "sagittal": "sagittal",
+    "coronal": "coronal",
+    "mixed": "several planes",
+    "none": ""
+  },
+  "ai": {
+    "refusal": "I can't assess that – the radiologist or your doctor does. I can describe which plane and which brightness levels are visible. Shall I note the question for your next appointment?",
+    "series_label": "Series {number} · {name}",
+    "slice": "Slice {slice}/{total}",
+    "window": "Window center {center}, width {width}",
+    "color": "Colour image ({photometric}), no windowing",
+    "edges": "Image edges left/right {left}/{right}, top/bottom {top}/{bottom}",
+    "context_head": "Sources selected by the user: study “{label}” of {date}. Attached slice images: {count}. The images are downscaled and windowed.",
+    "notes_head": "Personal comments on the series (statements of the person, not medical findings):",
+    "marks": "Drawn personal markers {marks}",
+    "note_ai": "saved AI answer, not a statement of the person",
+    "points_unreadable": "The AI did not return readable image points. Here is its answer as text.",
+    "points_dropped": "Left out {count} image point(s): they did not match an image or sounded like an assessment."
+  },
+  "thea": {
+    "library": "{count} imaging study/studies, latest {modality} on {date} [Q1].",
+    "no_date": "an unknown date",
+    "study": "{modality} of {date}: {series} series, {frames} images [Q1].",
+    "report": "Linked report: “{label}” [Q2].",
+    "no_report": "No report is linked to this study yet.",
+    "comments": "{count} comment(s) on series “{series}”.",
+    "study_comments": "{count} comment(s) on the whole study.",
+    "questions": "{count} question(s) for the doctor noted in your comments.",
+    "progress": "Review: {viewed} of {total} series viewed, {complete} of them scrolled through completely [Q1].",
+    "checklist": "Checklist: {open} of {total} questions still open."
+  },
+  "facts": {
+    "modality": "Modality",
+    "date": "Study date",
+    "series_count": "Number of series",
+    "report": "Linked report",
+    "summary": "Own summary",
+    "comment": "Own comment ({where}, level “{level}”)",
+    "checklist": "Checklist: {question}",
+    "comment_ai": "AI comment ({where}, level “{level}”) – saved AI description, not the person's own observation"
+  },
+  "summary": {
+    "title": "Imaging (recent studies)",
+    "empty": "No imaging imported",
+    "detail": "{modality} · {series} series"
+  },
+  "cli": {
+    "person_missing": "Person “{slug}” not found.",
+    "done": "Import finished: {new} new, {duplicates} duplicates, {skipped} skipped, {errors} errors, {studies} study/studies.",
+    "synthetic_done": "Synthetic study written: {path} ({files} files)."
+  },
+  "comment": {
+    "where_study": "whole study",
+    "where_series": "series “{series}”, all slices",
+    "where_range": "series “{series}” · slices {low}–{high}",
+    "where_slice": "series “{series}” · slice {slice}",
+    "label_study": "{kind} · whole study",
+    "label_series": "{kind} · series “{series}”",
+    "label_range": "{kind} · {series} · slices {low}–{high}",
+    "label_slice": "{kind} · {series} · slice {slice}",
+    "level": {
+      "info": "Note",
+      "interesting": "Interesting",
+      "flagged": "Noticeable",
+      "question": "Question for the doctor"
+    },
+    "kind": {
+      "user": "Comment",
+      "ai": "AI comment"
+    }
+  },
+  "checklist": {
+    "answer": {
+      "open": "open",
+      "yes": "yes",
+      "no": "no",
+      "unclear": "unclear"
+    },
+    "default": {
+      "name": "Prepare the review",
+      "q1": {
+        "question": "Which question should the examination answer?",
+        "hint": "Write down the reason from the referral or the doctor's visit in your own words."
+      },
+      "q2": {
+        "question": "Are there earlier images to compare with?",
+        "hint": "Note date and place of earlier examinations – the practice can request them."
+      },
+      "q3": {
+        "question": "Have I scrolled through every series once?",
+        "hint": "The “Review” tab shows which series you have already looked at."
+      },
+      "q4": {
+        "question": "Do I know which plane and kind of acquisition each series shows?",
+        "hint": "The series name and the “Info” tab help; note unclear abbreviations as a question."
+      },
+      "q5": {
+        "question": "Which images do I want to show at the appointment?",
+        "hint": "Mark and comment images so you can find them again quickly."
+      },
+      "q6": {
+        "question": "Which terms in the written report do I not understand?",
+        "hint": "Collect the terms and ask for an explanation at the appointment."
+      },
+      "q7": {
+        "question": "What do I want to ask the doctor?",
+        "hint": "Comments with the level “Question for the doctor” are collected under “All comments”."
+      },
+      "q8": {
+        "question": "Which next steps were discussed?",
+        "hint": "After the appointment: note follow-ups, further examinations or appointments."
+      }
+    }
+  }
+}

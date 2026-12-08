@@ -1,0 +1,12 @@
+{
+  "home": {
+    "reminders_due": {
+      "one": "1 reminder is due this week.",
+      "other": "{count} reminders are due this week."
+    },
+    "captures_review": {
+      "one": "1 entry is waiting for review.",
+      "other": "{count} entries are waiting for review."
+    }
+  }
+}

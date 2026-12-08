@@ -1,0 +1,1541 @@
+# Labor-Codes für die Gesundheitsakte (Schema observations/v1, siehe catalog/README.md).
+#
+# - Plausibilitätsbereiche (plausible) sind bewusst weite Bereiche gegen Lese- und Tippfehler, KEINE
+#   Referenzbereiche. Referenzbereiche gehören zur Messung (Labor, Methode, Alter, Geschlecht).
+# - LOINC-Codes nur dort, wo Code und Eigenschaft (Masse/Stoffmenge/Einheiten) sicher passen; sonst weggelassen.
+#   Lizenzhinweis: catalog/loinc/NOTICE.
+# - molar_mass (g/mol) dient nur der Umrechnung Masse <-> Stoffmenge (mg/dl <-> mmol/l).
+# - Differentialblutbild: Die nackten Namen (Neutrophile, Lymphozyten, Monozyten, Eosinophile, Basophile,
+#   NEUTR, LYMPHO, MONO, EOSIN, BASO) sind den PROZENT-Codes zugeordnet, so stehen sie im Labor-CSV-Breitformat.
+#   Bei absoluter Einheit (Tsd/µl, /nl …) ordnet das Labor-Modul auf den *_abs-Code um.
+# - "ALBUMIN" gehört zum Serum-Albumin (g/l); bei Einheit % ordnet das Labor-Modul auf albumin_pct um.
+# - Gleicher Name, verschiedene Größen: Druckt ein Befund denselben Namen für mehrere Codes (Elektrophorese
+#   "Alpha-1-Globulin" in % UND in g/dl, "HbA1c" in % UND in mmol/mol), steht der Name als Alias bei allen diesen
+#   Codes. Das Labor-Modul wählt dann nach der gedruckten Einheit: zuerst der Code, dessen kanonische Einheit genau
+#   gedruckt ist, dann einer, in dessen Einheit sie sich umrechnen lässt; passt keiner (oder fehlt die Einheit), der
+#   erste Code in Katalog-Reihenfolge (sort_order). Solche Codes brauchen verschiedene kanonische Einheiten.
+# - Spezifische Namen ("Folsäure (Erythrozyten)", "HbA1c (IFCC)") stehen nur beim spezifischen Code; der volle
+#   gedruckte Name wird vor seinen Teilen gesucht und fällt deshalb nie auf den allgemeinen Code ("Folsäure") zurück.
+# - Einheiten-Aliase werden ohne Groß-/Kleinschreibung verglichen: "g/l" ist Masse; "G/l" (Giga/l) und
+#   "T/l" (Tera/l) stehen als `exact: true` (genaue Schreibweise, vor den übrigen Aliasen geprüft).
+# - panel = Gruppe in der Labor-Matrix. Erlaubte Werte und Reihenfolge: PANELS in
+#   backend/app/modules/labs/service.py, Beschriftung: frontend/src/modules/labs/i18n (panels.*).
+#   Jeder Code bekommt eine fachliche Gruppe; "sonstige" ist nur der Auffang für Codes ohne panel.
+#   Der Katalog wird bei jedem Start in observation_code übernommen (keine Migration nötig).
+schema: observations/v1
+category: laboratory
+source: "Codes und Namen: eigene Zusammenstellung; LOINC-Codes aus LOINC (Regenstrief Institute, siehe catalog/loinc/NOTICE); Aliase: übliche Schreibweisen deutscher Laborbefunde und des Labor-CSV-Breitformats; molare Massen: Standardwerte"
+codes:
+  # --- Blutbild (blutbild) ------------------------------------------------------
+  - id: hb
+    loinc: "718-7"
+    names: {de: "Hämoglobin", en: "Hemoglobin"}
+    canonical_unit: "g/dL"
+    molar_mass: 16114.5
+    plausible: {min: 2, max: 25}
+    decimals: 1
+    panel: blutbild
+    sort_order: 101
+    aliases:
+      de: ["Hb", "HGB", "Haemoglobin", "Hämoglobin (Hb)", "Hämoglobin im Blut", "Haemoglobin im Blut"]
+      en: ["Haemoglobin"]
+  - id: hct
+    loinc: "4544-3"
+    names: {de: "Hämatokrit", en: "Hematocrit"}
+    canonical_unit: "%"
+    plausible: {min: 5, max: 80}
+    decimals: 1
+    panel: blutbild
+    sort_order: 102
+    aliases:
+      de: ["Hk", "HKT", "HCT", "Haematokrit", "Hämatokrit (HK)", "Hämatokrit (Hkt)"]
+      en: ["Haematocrit", "PCV"]
+  - id: rbc
+    loinc: "789-8"
+    names: {de: "Erythrozyten", en: "Red blood cells"}
+    canonical_unit: "10*6/uL"
+    plausible: {min: 0.5, max: 10}
+    decimals: 2
+    panel: blutbild
+    sort_order: 103
+    aliases:
+      de: ["Ery", "Erys", "Erythrozytenzahl", "Erythrozyten (RBC)", "RBC"]
+      en: ["Erythrocytes", "Red blood cell count", "RBC count"]
+  - id: mcv
+    loinc: "787-2"
+    names: {de: "MCV", en: "MCV"}
+    canonical_unit: "fL"
+    plausible: {min: 40, max: 160}
+    decimals: 1
+    panel: blutbild
+    sort_order: 104
+    aliases:
+      de: ["Mittleres Erythrozytenvolumen", "Mittleres korpuskuläres Volumen", "Mittleres korpuskulaeres Volumen", "MCV (mittleres Zellvolumen)"]
+      en: ["Mean corpuscular volume"]
+  - id: mch
+    loinc: "785-6"
+    names: {de: "MCH", en: "MCH"}
+    canonical_unit: "pg"
+    plausible: {min: 10, max: 60}
+    decimals: 1
+    panel: blutbild
+    sort_order: 105
+    aliases:
+      de: ["Mittleres korpuskuläres Hämoglobin", "Mittleres korpuskulaeres Haemoglobin", "HbE", "Hb E", "MCH (HbE)"]
+      en: ["Mean corpuscular hemoglobin"]
+  - id: mchc
+    loinc: "786-4"
+    names: {de: "MCHC", en: "MCHC"}
+    canonical_unit: "g/dL"
+    plausible: {min: 20, max: 45}
+    decimals: 1
+    panel: blutbild
+    sort_order: 106
+    aliases:
+      de: ["Mittlere korpuskuläre Hämoglobinkonzentration", "Mittlere korpuskulaere Haemoglobinkonzentration", "MCHC (Hb-Konzentration)"]
+      en: ["Mean corpuscular hemoglobin concentration"]
+  - id: rdw
+    loinc: "788-0"
+    names: {de: "Erythrozytenverteilungsbreite", en: "Red cell distribution width"}
+    canonical_unit: "%"
+    plausible: {min: 5, max: 40}
+    decimals: 1
+    panel: blutbild
+    sort_order: 107
+    aliases:
+      de: ["RDW", "RDW-CV", "RDW CV", "Ery-Verteilungsbreite", "Erythrozyten-Verteilungsbreite"]
+      en: ["RDW-CV (%)"]
+  - id: wbc
+    loinc: "6690-2"
+    names: {de: "Leukozyten", en: "White blood cells"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 500}
+    decimals: 2
+    panel: blutbild
+    sort_order: 108
+    aliases:
+      de: ["Leukos", "LEUKO", "Leukozytenzahl", "WBC", "Leukozyten (WBC)"]
+      en: ["Leukocytes", "White blood cell count", "WBC count"]
+  - id: plt
+    loinc: "777-3"
+    names: {de: "Thrombozyten", en: "Platelets"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 3000}
+    decimals: 0
+    panel: blutbild
+    sort_order: 109
+    aliases:
+      de: ["Thrombos", "Thrombo", "THRO", "THROMB", "PLT", "Thrombozytenzahl", "Blutplättchen", "Blutplaettchen"]
+      en: ["Platelet count", "Thrombocytes"]
+  - id: mpv
+    loinc: "32623-1"
+    names: {de: "Mittleres Thrombozytenvolumen", en: "Mean platelet volume"}
+    canonical_unit: "fL"
+    plausible: {min: 3, max: 20}
+    decimals: 1
+    panel: blutbild
+    sort_order: 110
+    aliases:
+      de: ["MPV", "MPV (mittleres Thrombozytenvolumen)"]
+  - id: retic
+    names: {de: "Retikulozyten", en: "Reticulocytes"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 40}
+    decimals: 1
+    panel: blutbild
+    sort_order: 111
+    aliases:
+      de: ["Retis", "Reti", "RET", "Retikulozyten %", "Retikulozyten relativ"]
+      en: ["Reticulocyte count"]
+  # --- Differentialblutbild (differential) --------------------------------------
+  - id: neut_pct
+    loinc: "770-8"
+    names: {de: "Neutrophile Granulozyten %", en: "Neutrophils %"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: differential
+    sort_order: 201
+    aliases:
+      de: ["Neutrophile", "Neutrophile %", "NEUTR", "NEUTR %", "Neutrophile Granulozyten", "Neutro", "Neutrophile rel.", "Neutrophile relativ", "Segmentkernige", "Segmentkernige Granulozyten", "Neutrophile Gran."]
+      en: ["Neutrophils", "NEUT%", "Neutrophils (%)"]
+  - id: lymph_pct
+    loinc: "736-9"
+    names: {de: "Lymphozyten %", en: "Lymphocytes %"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: differential
+    sort_order: 202
+    aliases:
+      de: ["Lymphozyten", "Lymphos", "LYMPHO", "LYMPHO %", "Lymphozyten relativ", "Lymphozyten rel."]
+      en: ["Lymphocytes", "LYM%", "LYMPH%", "Lymphocytes (%)"]
+  - id: mono_pct
+    loinc: "5905-5"
+    names: {de: "Monozyten %", en: "Monocytes %"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: differential
+    sort_order: 203
+    aliases:
+      de: ["Monozyten", "Monos", "MONO", "MONO %", "Monozyten relativ", "Monozyten rel."]
+      en: ["Monocytes", "MONO%", "Monocytes (%)"]
+  - id: eos_pct
+    loinc: "713-8"
+    names: {de: "Eosinophile Granulozyten %", en: "Eosinophils %"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: differential
+    sort_order: 204
+    aliases:
+      de: ["Eosinophile", "Eosinophile %", "EOSIN", "EOSIN %", "Eos", "Eosinophile Granulozyten", "Eosinophile relativ", "Eosinophile rel."]
+      en: ["Eosinophils", "EOS%", "Eosinophils (%)"]
+  - id: baso_pct
+    loinc: "706-2"
+    names: {de: "Basophile Granulozyten %", en: "Basophils %"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: differential
+    sort_order: 205
+    aliases:
+      de: ["Basophile", "Basophile %", "BASO", "BASO %", "Basos", "Basophile Granulozyten", "Basophile relativ", "Basophile rel."]
+      en: ["Basophils", "BASO%", "Basophils (%)"]
+  - id: ig_pct
+    names: {de: "Unreife Granulozyten %", en: "Immature granulocytes %"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: differential
+    sort_order: 206
+    aliases:
+      de: ["IG", "IG %", "Unreife Granulozyten", "Unreife Gran."]
+      en: ["Immature granulocytes", "IG%"]
+  - id: neut_abs
+    loinc: "751-8"
+    names: {de: "Neutrophile Granulozyten absolut", en: "Neutrophils absolute"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 300}
+    decimals: 2
+    panel: differential
+    sort_order: 207
+    aliases:
+      de: ["Neutrophile absolut", "Neutrophile abs.", "NEUTR abs", "NEUTR absolut", "Neutrophile Granulozyten abs.", "Neutrophile (absolut)", "ANC"]
+      en: ["Absolute neutrophil count", "NEUT#", "Neutrophils #"]
+  - id: lymph_abs
+    loinc: "731-0"
+    names: {de: "Lymphozyten absolut", en: "Lymphocytes absolute"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 500}
+    decimals: 2
+    panel: differential
+    sort_order: 208
+    aliases:
+      de: ["Lymphozyten abs.", "LYMPHO abs", "LYMPHO absolut", "Lymphozyten (absolut)"]
+      en: ["Absolute lymphocyte count", "LYM#", "Lymphocytes #"]
+  - id: mono_abs
+    loinc: "742-7"
+    names: {de: "Monozyten absolut", en: "Monocytes absolute"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 100}
+    decimals: 2
+    panel: differential
+    sort_order: 209
+    aliases:
+      de: ["Monozyten abs.", "MONO abs", "MONO absolut", "Monozyten (absolut)"]
+      en: ["MONO#", "Monocytes #"]
+  - id: eos_abs
+    loinc: "711-2"
+    names: {de: "Eosinophile absolut", en: "Eosinophils absolute"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 100}
+    decimals: 2
+    panel: differential
+    sort_order: 210
+    aliases:
+      de: ["Eosinophile Granulozyten absolut", "Eosinophile abs.", "EOSIN abs", "EOSIN absolut", "Eosinophile (absolut)"]
+      en: ["EOS#", "Eosinophils #"]
+  - id: baso_abs
+    loinc: "704-7"
+    names: {de: "Basophile absolut", en: "Basophils absolute"}
+    canonical_unit: "10*3/uL"
+    plausible: {min: 0, max: 50}
+    decimals: 2
+    panel: differential
+    sort_order: 211
+    aliases:
+      de: ["Basophile Granulozyten absolut", "Basophile abs.", "BASO abs", "BASO absolut", "Basophile (absolut)"]
+      en: ["BASO#", "Basophils #"]
+  # --- Elektrolyte (elektrolyte) ------------------------------------------------
+  - id: sodium
+    loinc: "2951-2"
+    names: {de: "Natrium", en: "Sodium"}
+    canonical_unit: "mmol/L"
+    molar_mass: 22.99
+    plausible: {min: 90, max: 200}
+    decimals: 0
+    panel: elektrolyte
+    sort_order: 301
+    aliases:
+      de: ["Na", "Na+", "Natrium im Serum", "Natrium (Serum)"]
+  - id: potassium
+    loinc: "2823-3"
+    names: {de: "Kalium", en: "Potassium"}
+    canonical_unit: "mmol/L"
+    molar_mass: 39.098
+    plausible: {min: 1, max: 12}
+    decimals: 1
+    panel: elektrolyte
+    sort_order: 302
+    aliases:
+      de: ["K", "K+", "Kalium im Serum", "Kalium (Serum)"]
+  - id: chloride
+    loinc: "2075-0"
+    names: {de: "Chlorid", en: "Chloride"}
+    canonical_unit: "mmol/L"
+    molar_mass: 35.45
+    plausible: {min: 50, max: 150}
+    decimals: 0
+    panel: elektrolyte
+    sort_order: 303
+    aliases:
+      de: ["Cl", "Cl-", "Chlorid im Serum", "Chlorid (Serum)"]
+  - id: calcium
+    loinc: "2000-8"
+    names: {de: "Calcium", en: "Calcium"}
+    canonical_unit: "mmol/L"
+    molar_mass: 40.078
+    plausible: {min: 0.5, max: 5}
+    decimals: 2
+    panel: elektrolyte
+    sort_order: 304
+    aliases:
+      de: ["Ca", "Kalzium", "Calcium gesamt", "Calcium (gesamt)", "Calcium im Serum", "Ca gesamt", "Gesamt-Calcium"]
+      en: ["Total calcium"]
+  - id: calcium_ionized
+    names: {de: "Calcium ionisiert", en: "Ionized calcium"}
+    canonical_unit: "mmol/L"
+    molar_mass: 40.078
+    plausible: {min: 0.2, max: 3}
+    decimals: 2
+    panel: elektrolyte
+    sort_order: 305
+    aliases:
+      de: ["iCa", "Ca++", "Ca2+", "Calcium, ionisiert", "ionisiertes Calcium", "Kalzium ionisiert", "Ca ionisiert", "freies Calcium"]
+      en: ["Calcium ionized", "Free calcium"]
+  - id: magnesium
+    names: {de: "Magnesium", en: "Magnesium"}
+    canonical_unit: "mmol/L"
+    molar_mass: 24.305
+    plausible: {min: 0.1, max: 5}
+    decimals: 2
+    panel: elektrolyte
+    sort_order: 306
+    aliases:
+      de: ["Mg", "Mg++", "Magnesium im Serum", "Magnesium (Serum)"]
+  - id: phosphate
+    names: {de: "Phosphat", en: "Phosphate"}
+    canonical_unit: "mmol/L"
+    molar_mass: 30.974
+    plausible: {min: 0.1, max: 6}
+    decimals: 2
+    panel: elektrolyte
+    sort_order: 307
+    description: {de: "Molare Masse bezogen auf Phosphor (P).", en: "Molar mass refers to phosphorus (P)."}
+    aliases:
+      de: ["Phosphor", "Phosphat anorganisch", "anorganisches Phosphat", "PO4", "Phosphat (anorg.)", "Phosphat im Serum"]
+      en: ["Phosphorus", "Inorganic phosphate"]
+  # --- Niere (niere) ------------------------------------------------------------
+  - id: creatinine
+    loinc: "2160-0"
+    names: {de: "Kreatinin", en: "Creatinine"}
+    canonical_unit: "mg/dL"
+    molar_mass: 113.12
+    plausible: {min: 0.05, max: 30}
+    decimals: 2
+    panel: niere
+    sort_order: 401
+    aliases:
+      de: ["KREA", "Crea", "Creatinin", "Kreatinin im Serum", "Kreatinin (Serum)", "Kreatinin (enzymatisch)", "Kreatinin (Jaffé)"]
+  - id: egfr
+    names: {de: "eGFR", en: "eGFR"}
+    canonical_unit: "mL/min/{1.73_m2}"
+    plausible: {min: 0, max: 250}
+    decimals: 0
+    panel: niere
+    sort_order: 402
+    description: {de: "Geschätzte glomeruläre Filtrationsrate; die Formel (CKD-EPI, MDRD …) steht im Befund.", en: "Estimated glomerular filtration rate; the formula (CKD-EPI, MDRD …) is stated in the report."}
+    aliases:
+      de: ["GFR", "MDRD", "GFR (MDRD)", "eGFR (MDRD)", "eGFR (CKD-EPI)", "GFR (CKD-EPI)", "GFR CKD-EPI", "eGFR CKD-EPI", "GFR nach CKD-EPI", "GFR, geschätzt", "geschätzte GFR", "geschaetzte GFR", "Glomeruläre Filtrationsrate", "Glomerulaere Filtrationsrate", "eGFR Kreatinin"]
+      en: ["Estimated GFR", "Glomerular filtration rate"]
+  - id: urea
+    loinc: "3091-6"
+    names: {de: "Harnstoff", en: "Urea"}
+    canonical_unit: "mg/dL"
+    molar_mass: 60.06
+    plausible: {min: 1, max: 600}
+    decimals: 0
+    panel: niere
+    sort_order: 403
+    description: {de: "Harnstoff, nicht Harnstoff-Stickstoff (BUN).", en: "Urea, not urea nitrogen (BUN)."}
+    aliases:
+      de: ["Harnstoff im Serum", "Harnstoff (Serum)"]
+  - id: uric_acid
+    loinc: "3084-1"
+    names: {de: "Harnsäure", en: "Uric acid"}
+    canonical_unit: "mg/dL"
+    molar_mass: 168.11
+    plausible: {min: 0.1, max: 30}
+    decimals: 1
+    panel: niere
+    sort_order: 404
+    aliases:
+      de: ["Harnsaeure", "Urat", "Harnsäure im Serum", "Harnsaeure im Serum", "Harnsäure (Serum)"]
+      en: ["Urate"]
+  - id: cystatin_c
+    loinc: "33863-2"
+    names: {de: "Cystatin C", en: "Cystatin C"}
+    canonical_unit: "mg/L"
+    plausible: {min: 0.1, max: 10}
+    decimals: 2
+    panel: niere
+    sort_order: 405
+    aliases:
+      de: ["Cystatin-C", "CysC", "Cystatin C im Serum"]
+  # --- Leber und Galle (leber) --------------------------------------------------
+  - id: ast
+    loinc: "1920-8"
+    names: {de: "GOT (AST)", en: "AST (GOT)"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 20000}
+    decimals: 0
+    panel: leber
+    sort_order: 501
+    aliases:
+      de: ["GOT", "AST", "ASAT", "ASAT (GOT)", "GOT (ASAT)", "GOT/AST", "AST/GOT", "Aspartat-Aminotransferase", "SGOT"]
+      en: ["Aspartate aminotransferase"]
+  - id: alt
+    loinc: "1742-6"
+    names: {de: "GPT (ALT)", en: "ALT (GPT)"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 20000}
+    decimals: 0
+    panel: leber
+    sort_order: 502
+    aliases:
+      de: ["GPT", "ALT", "ALAT", "ALAT (GPT)", "GPT (ALAT)", "GPT/ALT", "ALT/GPT", "Alanin-Aminotransferase", "SGPT"]
+      en: ["Alanine aminotransferase"]
+  - id: ggt
+    loinc: "2324-2"
+    names: {de: "Gamma-GT", en: "GGT"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 5000}
+    decimals: 0
+    panel: leber
+    sort_order: 503
+    aliases:
+      de: ["γ-GT", "Gamma-Glutamyltransferase", "y-GT", "GGT (Gamma-GT)", "GGTP", "Gamma GT", "γ-Glutamyltransferase"]
+      en: ["Gamma-glutamyl transferase", "Gamma-glutamyltransferase"]
+  - id: alp
+    loinc: "6768-6"
+    names: {de: "Alkalische Phosphatase", en: "Alkaline phosphatase"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 5000}
+    decimals: 0
+    panel: leber
+    sort_order: 504
+    aliases:
+      de: ["AP", "ALP", "AP (alkalische Phosphatase)", "alk. Phosphatase", "AP gesamt", "Alkalische Phosphatase (AP)"]
+  - id: bilirubin_total
+    loinc: "1975-2"
+    names: {de: "Bilirubin gesamt", en: "Total bilirubin"}
+    canonical_unit: "mg/dL"
+    molar_mass: 584.66
+    plausible: {min: 0, max: 50}
+    decimals: 2
+    panel: leber
+    sort_order: 505
+    aliases:
+      de: ["Bilirubin", "BILI", "Gesamtbilirubin", "Bilirubin, gesamt", "Bilirubin (gesamt)", "Gesamt-Bilirubin", "Bili ges."]
+      en: ["Bilirubin total"]
+  - id: bilirubin_direct
+    loinc: "1968-7"
+    names: {de: "Bilirubin direkt", en: "Direct bilirubin"}
+    canonical_unit: "mg/dL"
+    molar_mass: 584.66
+    plausible: {min: 0, max: 40}
+    decimals: 2
+    panel: leber
+    sort_order: 506
+    aliases:
+      de: ["Direktes Bilirubin", "Bilirubin, direkt", "Bilirubin (direkt)", "Bili dir.", "konjugiertes Bilirubin", "Bilirubin konjugiert"]
+      en: ["Conjugated bilirubin", "Bilirubin direct"]
+  - id: che
+    names: {de: "Cholinesterase", en: "Cholinesterase"}
+    canonical_unit: "kU/L"
+    plausible: {min: 0, max: 30}
+    decimals: 1
+    panel: leber
+    sort_order: 510
+    aliases:
+      de: ["CHE", "Pseudocholinesterase", "Cholinesterase (CHE)", "Butyrylcholinesterase"]
+  # --- Pankreas (pankreas) ------------------------------------------------------
+  - id: lipase
+    loinc: "3040-3"
+    names: {de: "Lipase", en: "Lipase"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 20000}
+    decimals: 0
+    panel: pankreas
+    sort_order: 601
+    aliases:
+      de: ["LIPASE", "Lipase im Serum", "Pankreaslipase"]
+  - id: amylase
+    loinc: "1798-8"
+    names: {de: "Amylase", en: "Amylase"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 10000}
+    decimals: 0
+    panel: pankreas
+    sort_order: 602
+    aliases:
+      de: ["Alpha-Amylase", "α-Amylase", "Amylase gesamt", "AMYL", "Gesamtamylase"]
+      en: ["Total amylase"]
+  - id: amylase_pancreatic
+    names: {de: "Pankreas-Amylase", en: "Pancreatic amylase"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 10000}
+    decimals: 0
+    panel: pankreas
+    sort_order: 603
+    aliases:
+      de: ["PAMYL", "P-Amylase", "Pankreasamylase", "Amylase, pankreatisch", "pankreatische Amylase", "Pankreas-Amylase (P-AMY)"]
+  # --- Fettstoffwechsel (lipide) ------------------------------------------------
+  - id: cholesterol_total
+    loinc: "2093-3"
+    names: {de: "Cholesterin gesamt", en: "Total cholesterol"}
+    canonical_unit: "mg/dL"
+    molar_mass: 386.65
+    plausible: {min: 20, max: 1500}
+    decimals: 0
+    panel: lipide
+    sort_order: 701
+    aliases:
+      de: ["Cholesterin", "CHOL", "Gesamtcholesterin", "Gesamt-Cholesterin", "Cholesterin, gesamt", "Cholesterin (gesamt)"]
+      en: ["Cholesterol", "Cholesterol total"]
+  - id: hdl
+    loinc: "2085-9"
+    names: {de: "HDL-Cholesterin", en: "HDL cholesterol"}
+    canonical_unit: "mg/dL"
+    molar_mass: 386.65
+    plausible: {min: 2, max: 250}
+    decimals: 0
+    panel: lipide
+    sort_order: 702
+    aliases:
+      de: ["HDL", "HDL-Chol", "HDL Cholesterin", "HDL-C", "Cholesterin HDL", "HDL-Cholesterol"]
+  - id: ldl
+    loinc: "2089-1"
+    names: {de: "LDL-Cholesterin", en: "LDL cholesterol"}
+    canonical_unit: "mg/dL"
+    molar_mass: 386.65
+    plausible: {min: 0, max: 1000}
+    decimals: 0
+    panel: lipide
+    sort_order: 703
+    aliases:
+      de: ["LDL", "LDL-Chol", "LDL Cholesterin", "LDL-C", "Cholesterin LDL", "LDL-Cholesterol", "LDL (berechnet)", "LDL-Cholesterin (Friedewald)", "LDL direkt", "LDL-Cholesterin direkt"]
+  - id: non_hdl
+    loinc: "43396-1"
+    names: {de: "Non-HDL-Cholesterin", en: "Non-HDL cholesterol"}
+    canonical_unit: "mg/dL"
+    molar_mass: 386.65
+    plausible: {min: 0, max: 1500}
+    decimals: 0
+    panel: lipide
+    sort_order: 704
+    description: {de: "Wie im Befund gedruckt; die berechnete Variante steht in derived/labs.yaml.", en: "As printed in the report; the calculated variant is in derived/labs.yaml."}
+    aliases:
+      de: ["NONHDL", "Non-HDL", "Non HDL", "Non-HDL-C", "Nicht-HDL-Cholesterin", "Non-HDL Cholesterin", "Non-HDL-Chol"]
+  - id: triglycerides
+    loinc: "2571-8"
+    names: {de: "Triglyzeride", en: "Triglycerides"}
+    canonical_unit: "mg/dL"
+    molar_mass: 885.7
+    plausible: {min: 5, max: 20000}
+    decimals: 0
+    panel: lipide
+    sort_order: 705
+    aliases:
+      de: ["Triglyceride", "TRIG", "TG", "Triglyzeride (Serum)", "Triglyceride (Serum)", "Neutralfette"]
+  - id: lpa
+    loinc: "10835-7"
+    names: {de: "Lipoprotein (a)", en: "Lipoprotein(a)"}
+    canonical_unit: "mg/dL"
+    plausible: {min: 0, max: 500}
+    decimals: 0
+    panel: lipide
+    sort_order: 706
+    description: {de: "mg/dl und nmol/l sind nicht über eine feste molare Masse umrechenbar.", en: "mg/dL and nmol/L cannot be converted with a fixed molar mass."}
+    aliases:
+      de: ["Lp(a)", "Lp (a)", "Lipoprotein a"]
+  - id: apob
+    loinc: "1884-6"
+    names: {de: "Apolipoprotein B", en: "Apolipoprotein B"}
+    canonical_unit: "mg/dL"
+    plausible: {min: 5, max: 500}
+    decimals: 0
+    panel: lipide
+    sort_order: 707
+    aliases:
+      de: ["Apo B", "ApoB", "Apo-B", "Apolipoprotein B-100", "Apo B-100"]
+  - id: apoa1
+    loinc: "1869-7"
+    names: {de: "Apolipoprotein A1", en: "Apolipoprotein A1"}
+    canonical_unit: "mg/dL"
+    plausible: {min: 5, max: 500}
+    decimals: 0
+    panel: lipide
+    sort_order: 708
+    aliases:
+      de: ["Apo A1", "ApoA1", "Apo A-I", "Apo-A1", "Apolipoprotein A-I", "ApoA-I"]
+  # --- Glukosestoffwechsel (glukose) --------------------------------------------
+  - id: glucose
+    loinc: "2345-7"
+    names: {de: "Glukose", en: "Glucose"}
+    canonical_unit: "mg/dL"
+    molar_mass: 180.16
+    plausible: {min: 10, max: 2000}
+    decimals: 0
+    panel: glukose
+    sort_order: 801
+    aliases:
+      de: ["GLU", "Glucose im Serum", "Glukose im Serum", "Glukose (Serum)", "Glucose (Plasma)", "Glukose im Plasma", "Glucose im Plasma", "Blutzucker", "BZ", "Glucose (venös)"]
+  - id: glucose_fasting
+    loinc: "1558-6"
+    names: {de: "Glukose nüchtern", en: "Fasting glucose"}
+    canonical_unit: "mg/dL"
+    molar_mass: 180.16
+    plausible: {min: 10, max: 2000}
+    decimals: 0
+    panel: glukose
+    sort_order: 802
+    aliases:
+      de: ["Glucose nüchtern", "Nüchternglukose", "Nüchternblutzucker", "Nüchtern-Glukose", "Nuechternglukose", "Glukose nuechtern", "Glucose nuechtern", "NBZ", "Nüchtern-BZ", "Glucose (nüchtern)", "Glukose (nüchtern)", "Nüchternglucose"]
+      en: ["Glucose fasting"]
+  - id: hba1c
+    loinc: "4548-4"
+    names: {de: "HbA1c", en: "HbA1c"}
+    canonical_unit: "%"
+    plausible: {min: 2, max: 25}
+    decimals: 1
+    panel: glukose
+    sort_order: 803
+    description: {de: "In % (NGSP/DCCT). In mmol/mol (IFCC) gedruckte Werte gehören zu hba1c_ifcc.", en: "In % (NGSP/DCCT). Values printed in mmol/mol (IFCC) belong to hba1c_ifcc."}
+    aliases:
+      de: ["HbA1c (NGSP)", "HbA1c NGSP", "HbA1c %", "HbA1c (%)", "HbA1c (DCCT)", "HB-A1", "Hb-A1c", "Glykiertes Hämoglobin", "Glykiertes Haemoglobin", "Glykohämoglobin", "Glykohaemoglobin", "HbA 1c", "Hb A1c", "Langzeitzucker"]
+      en: ["Glycated hemoglobin", "Glycated haemoglobin", "Hemoglobin A1c"]
+  - id: hba1c_ifcc
+    names: {de: "HbA1c (IFCC)", en: "HbA1c (IFCC)"}
+    canonical_unit: "mmol/mol"
+    plausible: {min: 0, max: 250}
+    decimals: 0
+    panel: glukose
+    sort_order: 804
+    description: {de: "HbA1c in IFCC-Einheiten (mmol/mol), so wie gedruckt; Werte in % gehören zu hba1c.", en: "HbA1c in IFCC units (mmol/mol) as printed; values in % belong to hba1c."}
+    aliases:
+      de: ["HbA1c", "HbA1c IFCC", "HbA1c-IFCC", "IFCC-HbA1c", "HbA1c (mmol/mol)", "HbA1c mmol/mol", "HB-A1", "Hb-A1c", "Glykiertes Hämoglobin", "Glykiertes Haemoglobin", "Glykohämoglobin", "Glykohaemoglobin", "HbA 1c", "Hb A1c", "Langzeitzucker"]
+      en: ["Glycated hemoglobin", "Glycated haemoglobin", "Hemoglobin A1c", "HbA1c IFCC"]
+  - id: insulin
+    loinc: "20448-7"
+    names: {de: "Insulin", en: "Insulin"}
+    canonical_unit: "u[IU]/mL"
+    plausible: {min: 0, max: 3000}
+    decimals: 1
+    panel: glukose
+    sort_order: 805
+    aliases:
+      de: ["Insulin (nüchtern)", "Insulin nüchtern", "Nüchterninsulin", "Insulin im Serum"]
+      en: ["Fasting insulin"]
+  - id: c_peptide
+    loinc: "1986-9"
+    names: {de: "C-Peptid", en: "C-peptide"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 50}
+    decimals: 2
+    panel: glukose
+    sort_order: 806
+    aliases:
+      de: ["C Peptid", "C-Peptid nüchtern", "C-Peptid (Serum)"]
+      en: ["C peptide"]
+  # --- Schilddrüse (schilddruese) -----------------------------------------------
+  - id: tsh
+    loinc: "3016-3"
+    names: {de: "TSH", en: "TSH"}
+    canonical_unit: "m[IU]/L"
+    plausible: {min: 0, max: 500}
+    decimals: 2
+    panel: schilddruese
+    sort_order: 901
+    aliases:
+      de: ["TSH basal", "TSH (basal)", "TSH-basal", "basales TSH", "Thyreotropin", "Thyreoidea-stimulierendes Hormon"]
+      en: ["Thyrotropin", "Thyroid stimulating hormone"]
+  - id: ft4
+    loinc: "3024-7"
+    names: {de: "fT4 (freies Thyroxin)", en: "Free T4"}
+    canonical_unit: "ng/dL"
+    molar_mass: 776.87
+    plausible: {min: 0, max: 10}
+    decimals: 2
+    panel: schilddruese
+    sort_order: 902
+    aliases:
+      de: ["FT4", "freies T4", "Freies Thyroxin", "Thyroxin frei", "Thyroxin, frei"]
+      en: ["Free thyroxine"]
+  - id: ft3
+    loinc: "3051-0"
+    names: {de: "fT3 (freies Trijodthyronin)", en: "Free T3"}
+    canonical_unit: "pg/mL"
+    molar_mass: 650.97
+    plausible: {min: 0, max: 50}
+    decimals: 2
+    panel: schilddruese
+    sort_order: 903
+    aliases:
+      de: ["FT3", "freies T3", "Freies Trijodthyronin", "Trijodthyronin frei", "freies Triiodthyronin", "Trijodthyronin, frei"]
+      en: ["Free triiodothyronine"]
+  - id: tpo_ab
+    loinc: "8099-4"
+    names: {de: "TPO-Antikörper", en: "Anti-TPO antibodies"}
+    canonical_unit: "[IU]/mL"
+    plausible: {min: 0, max: 100000}
+    decimals: 0
+    panel: schilddruese
+    sort_order: 904
+    aliases:
+      de: ["Anti-TPO", "TPO-AK", "TPO AK", "MAK", "Anti-TPO-AK", "Thyreoperoxidase-Antikörper", "Thyreoperoxidase-AK", "Anti-Thyreoperoxidase", "TPO-Antikoerper"]
+      en: ["TPO antibodies", "Thyroid peroxidase antibodies"]
+  - id: tg_ab
+    loinc: "8098-6"
+    names: {de: "Thyreoglobulin-Antikörper", en: "Anti-thyroglobulin antibodies"}
+    canonical_unit: "[IU]/mL"
+    plausible: {min: 0, max: 100000}
+    decimals: 0
+    panel: schilddruese
+    sort_order: 905
+    aliases:
+      de: ["Anti-Tg", "TG-AK", "TAK", "Anti-TG-AK", "Thyreoglobulin-AK", "Anti-Thyreoglobulin", "Thyreoglobulin-Antikoerper"]
+      en: ["Thyroglobulin antibodies", "TgAb"]
+  - id: trak
+    names: {de: "TSH-Rezeptor-Antikörper", en: "TSH receptor antibodies"}
+    canonical_unit: "[IU]/L"
+    plausible: {min: 0, max: 1000}
+    decimals: 1
+    panel: schilddruese
+    sort_order: 906
+    aliases:
+      de: ["TRAb", "TSH-Rezeptor-AK", "TSH-R-AK", "Anti-TSH-Rezeptor", "TSH-Rezeptor-Antikoerper", "TRAK (TSH-Rezeptor-AK)"]
+      en: ["Thyrotropin receptor antibodies"]
+  # --- Eisenstoffwechsel (eisen) ------------------------------------------------
+  - id: iron
+    loinc: "2498-4"
+    names: {de: "Eisen", en: "Iron"}
+    canonical_unit: "ug/dL"
+    molar_mass: 55.845
+    plausible: {min: 0, max: 1000}
+    decimals: 0
+    panel: eisen
+    sort_order: 1001
+    aliases:
+      de: ["EISEN", "Fe", "Eisen im Serum", "Serumeisen", "Eisen (Serum)"]
+      en: ["Serum iron"]
+  - id: ferritin
+    loinc: "2276-4"
+    names: {de: "Ferritin", en: "Ferritin"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 100000}
+    decimals: 0
+    panel: eisen
+    sort_order: 1002
+    aliases:
+      de: ["FERRITIN", "Ferritin im Serum", "Ferritin (Serum)"]
+  - id: transferrin
+    loinc: "3034-6"
+    names: {de: "Transferrin", en: "Transferrin"}
+    canonical_unit: "mg/dL"
+    plausible: {min: 10, max: 1000}
+    decimals: 0
+    panel: eisen
+    sort_order: 1003
+    aliases:
+      de: ["TRANSFERRIN", "Transferrin im Serum", "Trf"]
+  - id: transferrin_saturation
+    loinc: "2502-3"
+    names: {de: "Transferrinsättigung", en: "Transferrin saturation"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 0
+    panel: eisen
+    sort_order: 1004
+    aliases:
+      de: ["Transferrinsaettigung", "TSAT", "Transferrin-Sättigung", "Transferrinsättigung (berechnet)", "TfS", "Eisensättigung"]
+      en: ["Iron saturation"]
+  - id: stfr
+    names: {de: "Löslicher Transferrinrezeptor", en: "Soluble transferrin receptor"}
+    canonical_unit: "mg/L"
+    plausible: {min: 0, max: 50}
+    decimals: 2
+    panel: eisen
+    sort_order: 1005
+    aliases:
+      de: ["Loeslicher Transferrinrezeptor", "Transferrinrezeptor löslich", "Transferrin-Rezeptor (löslich)"]
+  # --- Vitamine und Spurenelemente (vitamine) -----------------------------------
+  - id: vitamin_d25
+    loinc: "62292-8"
+    names: {de: "25-OH-Vitamin D", en: "25-OH vitamin D"}
+    canonical_unit: "ng/mL"
+    molar_mass: 400.64
+    plausible: {min: 0, max: 300}
+    decimals: 1
+    panel: vitamine
+    sort_order: 1101
+    aliases:
+      de: ["VIT-D", "Vitamin D", "Vitamin D3 (25-OH)", "25-OH-Vitamin D3", "25-Hydroxy-Vitamin D", "25(OH)D", "25-OH-D", "Calcidiol", "Vitamin D (25-OH)", "25-OH-Vitamin-D", "Vit. D", "Vit D", "Vitamin D 25-OH", "25-OH-Cholecalciferol"]
+      en: ["25-hydroxyvitamin D", "Vitamin D 25-hydroxy"]
+  - id: vitamin_b12
+    loinc: "2132-9"
+    names: {de: "Vitamin B12", en: "Vitamin B12"}
+    canonical_unit: "pg/mL"
+    molar_mass: 1355.37
+    plausible: {min: 0, max: 20000}
+    decimals: 0
+    panel: vitamine
+    sort_order: 1102
+    aliases:
+      de: ["B12", "Vit. B12", "Vit B12", "Vitamin B 12", "Cobalamin", "Cyanocobalamin"]
+  - id: holotc
+    names: {de: "Holotranscobalamin", en: "Holotranscobalamin"}
+    canonical_unit: "pmol/L"
+    plausible: {min: 0, max: 1000}
+    decimals: 0
+    panel: vitamine
+    sort_order: 1103
+    aliases:
+      de: ["Holo-TC", "HoloTC", "Holo-Transcobalamin", "aktives Vitamin B12", "Aktives B12"]
+      en: ["Active vitamin B12"]
+  - id: folate
+    loinc: "2284-8"
+    names: {de: "Folsäure", en: "Folate"}
+    canonical_unit: "ng/mL"
+    molar_mass: 441.4
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: vitamine
+    sort_order: 1104
+    aliases:
+      de: ["FOLSAEURE", "Folat", "Folsäure im Serum", "Folsaeure im Serum", "Folsäure (Serum)", "Vitamin B9"]
+      en: ["Folic acid", "Serum folate"]
+  - id: folate_rbc
+    names: {de: "Folsäure (Erythrozyten)", en: "Folate (red blood cells)"}
+    canonical_unit: "ng/mL"
+    molar_mass: 441.4
+    plausible: {min: 0, max: 5000}
+    decimals: 0
+    panel: vitamine
+    sort_order: 1105
+    description: {de: "Folsäure in den Erythrozyten (nicht im Serum, siehe folate).", en: "Folate in red blood cells (not serum, see folate)."}
+    aliases:
+      de: ["Folsäure in Erythrozyten", "Folsäure in den Erythrozyten", "Folsäure (Ery)", "Folsäure (Erys)", "Folsäure Ery", "Folsäure Erythrozyten", "Folsäure i. Ery.", "Erythrozyten-Folsäure", "Erythrozytenfolsäure", "Ery-Folsäure", "Folsaeure (Erythrozyten)", "Folsaeure in Erythrozyten", "Erythrozyten-Folsaeure", "Ery-Folsaeure", "Folat (Erythrozyten)", "Folat in Erythrozyten", "Erythrozyten-Folat", "Ery-Folat"]
+      en: ["RBC folate", "Red cell folate", "Red blood cell folate", "Erythrocyte folate", "Folate (RBC)", "Folate, RBC", "Folate in red blood cells"]
+  - id: vitamin_b6
+    names: {de: "Vitamin B6", en: "Vitamin B6"}
+    canonical_unit: "ug/L"
+    plausible: {min: 0, max: 1000}
+    decimals: 1
+    panel: vitamine
+    sort_order: 1106
+    aliases:
+      de: ["B6", "Vit. B6", "Vit B6", "Vitamin B 6", "Pyridoxal-5-Phosphat", "PLP", "Pyridoxalphosphat"]
+      en: ["Pyridoxal 5'-phosphate"]
+  - id: homocysteine
+    loinc: "13965-9"
+    names: {de: "Homocystein", en: "Homocysteine"}
+    canonical_unit: "umol/L"
+    molar_mass: 135.18
+    plausible: {min: 0, max: 500}
+    decimals: 1
+    panel: vitamine
+    sort_order: 1107
+    aliases:
+      de: ["HOMOCYSTEIN", "Homocystein im Plasma", "Homocystein (Plasma)", "Hcy"]
+  - id: zinc
+    loinc: "5763-8"
+    names: {de: "Zink", en: "Zinc"}
+    canonical_unit: "ug/dL"
+    molar_mass: 65.38
+    plausible: {min: 0, max: 1000}
+    decimals: 0
+    panel: vitamine
+    sort_order: 1108
+    aliases:
+      de: ["Zn", "Zink im Serum", "Zink (Serum)"]
+  - id: selenium
+    names: {de: "Selen", en: "Selenium"}
+    canonical_unit: "ug/L"
+    molar_mass: 78.97
+    plausible: {min: 0, max: 1000}
+    decimals: 0
+    panel: vitamine
+    sort_order: 1109
+    aliases:
+      de: ["Se", "Selen im Serum", "Selen (Serum)"]
+  # --- Entzündung (entzuendung) -------------------------------------------------
+  - id: crp
+    loinc: "1988-5"
+    names: {de: "CRP", en: "CRP"}
+    canonical_unit: "mg/L"
+    plausible: {min: 0, max: 700}
+    decimals: 1
+    panel: entzuendung
+    sort_order: 1201
+    aliases:
+      de: ["C-reaktives Protein", "C-reaktives Protein (CRP)", "CRP (quantitativ)", "CRP quant."]
+      en: ["C-reactive protein"]
+  - id: hs_crp
+    loinc: "30522-7"
+    names: {de: "hs-CRP", en: "hs-CRP"}
+    canonical_unit: "mg/L"
+    plausible: {min: 0, max: 700}
+    decimals: 2
+    panel: entzuendung
+    sort_order: 1202
+    aliases:
+      de: ["hsCRP", "CRP hochsensitiv", "CRP (hochsensitiv)", "hochsensitives CRP", "CRP sensitiv"]
+      en: ["High-sensitivity CRP", "High sensitivity C-reactive protein"]
+  - id: esr
+    loinc: "4537-7"
+    names: {de: "BSG (Blutsenkung)", en: "ESR"}
+    canonical_unit: "mm/h"
+    plausible: {min: 0, max: 200}
+    decimals: 0
+    panel: entzuendung
+    sort_order: 1203
+    description: {de: "Westergren, Wert nach 1 Stunde.", en: "Westergren, value after 1 hour."}
+    aliases:
+      de: ["BSG", "Blutsenkung", "Blutkörperchensenkungsgeschwindigkeit", "Blutsenkungsgeschwindigkeit", "BSG 1h", "BSG nach 1 h", "BSG 1. Stunde", "BKS"]
+      en: ["Erythrocyte sedimentation rate"]
+  - id: pct
+    loinc: "33959-8"
+    names: {de: "Procalcitonin", en: "Procalcitonin"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 1000}
+    decimals: 2
+    panel: entzuendung
+    sort_order: 1204
+    aliases:
+      de: ["Procalcitonin (PCT)"]
+  - id: il6
+    loinc: "26881-3"
+    names: {de: "Interleukin 6", en: "Interleukin 6"}
+    canonical_unit: "pg/mL"
+    plausible: {min: 0, max: 100000}
+    decimals: 1
+    panel: entzuendung
+    sort_order: 1205
+    aliases:
+      de: ["IL-6", "Interleukin-6"]
+  # --- Gerinnung (gerinnung) ----------------------------------------------------
+  - id: quick
+    names: {de: "Quick-Wert", en: "Prothrombin time (Quick)"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 200}
+    decimals: 0
+    panel: gerinnung
+    sort_order: 1301
+    aliases:
+      de: ["Quick-Test", "Quickwert", "Quick %", "Thromboplastinzeit", "TPZ", "Prothrombinzeit (Quick)", "PT %"]
+      en: ["Quick value"]
+  - id: inr
+    loinc: "6301-6"
+    names: {de: "INR", en: "INR"}
+    canonical_unit: "1"
+    plausible: {min: 0.5, max: 20}
+    decimals: 2
+    panel: gerinnung
+    sort_order: 1302
+    aliases:
+      de: ["INR-Wert", "Quick INR", "TPZ INR", "PT-INR"]
+      en: ["International normalized ratio"]
+  - id: ptt
+    loinc: "3173-2"
+    names: {de: "aPTT", en: "aPTT"}
+    canonical_unit: "s"
+    plausible: {min: 5, max: 300}
+    decimals: 1
+    panel: gerinnung
+    sort_order: 1303
+    aliases:
+      de: ["Partielle Thromboplastinzeit", "aktivierte partielle Thromboplastinzeit", "PTT (aktiviert)"]
+      en: ["Activated partial thromboplastin time"]
+  - id: fibrinogen
+    loinc: "3255-7"
+    names: {de: "Fibrinogen", en: "Fibrinogen"}
+    canonical_unit: "mg/dL"
+    plausible: {min: 0, max: 2000}
+    decimals: 0
+    panel: gerinnung
+    sort_order: 1304
+    aliases:
+      de: ["Fibrinogen (Clauss)", "Fibrinogen nach Clauss", "FIB"]
+  - id: d_dimer
+    names: {de: "D-Dimer", en: "D-dimer"}
+    canonical_unit: "mg/L"
+    plausible: {min: 0, max: 100}
+    decimals: 2
+    panel: gerinnung
+    sort_order: 1305
+    aliases:
+      de: ["D-Dimere", "D Dimer", "DDimer", "D-Dimer (quant.)", "D-Dimer FEU"]
+  # --- Urin (urin) --------------------------------------------------------------
+  - id: urine_ph
+    loinc: "5803-2"
+    names: {de: "pH (Urin)", en: "Urine pH"}
+    canonical_unit: "[pH]"
+    plausible: {min: 3, max: 11}
+    decimals: 1
+    panel: urin
+    sort_order: 1401
+    aliases:
+      de: ["pH im Urin", "Urin-pH", "Urin pH", "pH-Wert Urin", "pH Urin", "U-pH"]
+  - id: urine_sg
+    loinc: "5811-5"
+    names: {de: "Spezifisches Gewicht (Urin)", en: "Urine specific gravity"}
+    canonical_unit: "1"
+    plausible: {min: 0.99, max: 1.08}
+    decimals: 3
+    panel: urin
+    sort_order: 1402
+    aliases:
+      de: ["Spezifisches Gewicht", "Spez. Gewicht", "Urin spez. Gewicht", "Dichte (Urin)", "Urindichte", "SG Urin"]
+  - id: urine_protein
+    loinc: "20454-5"
+    names: {de: "Eiweiß (Urin)", en: "Urine protein"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1403
+    aliases:
+      de: ["Eiweiß im Urin", "Eiweiss im Urin", "Eiweiss (Urin)", "Protein im Urin", "Protein (Urin)", "Urin-Eiweiß", "Urin-Protein", "U-Protein"]
+  - id: urine_glucose
+    loinc: "25428-4"
+    names: {de: "Glukose (Urin)", en: "Urine glucose"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1404
+    aliases:
+      de: ["Glucose im Urin", "Glukose im Urin", "Glucose (Urin)", "Urin-Glukose", "Urinzucker", "Zucker im Urin", "U-Glucose"]
+  - id: urine_ketones
+    loinc: "2514-8"
+    names: {de: "Ketonkörper (Urin)", en: "Urine ketones"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1405
+    aliases:
+      de: ["Ketone", "Ketonkörper", "Ketonkoerper", "Ketone im Urin", "Ketonkörper im Urin", "Urin-Ketone", "Aceton"]
+  - id: urine_blood
+    loinc: "5794-3"
+    names: {de: "Blut (Urin)", en: "Urine blood"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1406
+    aliases:
+      de: ["Blut im Urin", "Hämoglobin im Urin", "Haemoglobin im Urin", "Urin-Blut", "Blut (Teststreifen)"]
+  - id: urine_leukocytes
+    loinc: "5799-2"
+    names: {de: "Leukozyten (Urin)", en: "Urine leukocytes"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1407
+    aliases:
+      de: ["Leukozyten im Urin", "Leukozyten-Esterase", "Leukozytenesterase", "Leukos im Urin", "Urin-Leukozyten", "Leukozyten (Teststreifen)"]
+      en: ["Leukocyte esterase"]
+  - id: urine_nitrite
+    loinc: "5802-4"
+    names: {de: "Nitrit (Urin)", en: "Urine nitrite"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1408
+    aliases:
+      de: ["Nitrit", "Nitrit im Urin", "Urin-Nitrit"]
+      en: ["Nitrite"]
+  - id: urine_bilirubin
+    loinc: "5770-3"
+    names: {de: "Bilirubin (Urin)", en: "Urine bilirubin"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1409
+    aliases:
+      de: ["Bilirubin im Urin", "Urin-Bilirubin"]
+  - id: urine_urobilinogen
+    names: {de: "Urobilinogen (Urin)", en: "Urine urobilinogen"}
+    canonical_unit: null
+    value_type: ordinal
+    panel: urin
+    sort_order: 1410
+    aliases:
+      de: ["Urobilinogen", "Urobilinogen im Urin", "UBG", "Urin-Urobilinogen"]
+  - id: urine_albumin
+    loinc: "14957-5"
+    names: {de: "Albumin (Urin)", en: "Urine albumin"}
+    canonical_unit: "mg/L"
+    plausible: {min: 0, max: 10000}
+    decimals: 1
+    panel: urin
+    sort_order: 1411
+    aliases:
+      de: ["Albumin im Urin", "Mikroalbumin", "Mikroalbumin im Urin", "Urin-Albumin", "Albumin i. U."]
+      en: ["Microalbumin"]
+  - id: uacr
+    loinc: "14959-1"
+    names: {de: "Albumin/Kreatinin-Quotient (Urin)", en: "Urine albumin/creatinine ratio"}
+    canonical_unit: "mg/g"
+    plausible: {min: 0, max: 30000}
+    decimals: 1
+    panel: urin
+    sort_order: 1412
+    aliases:
+      de: ["Albumin/Kreatinin-Quotient", "Albumin-Kreatinin-Quotient", "ACR", "UACR", "Albumin/Kreatinin", "Mikroalbumin/Kreatinin", "Albumin/Krea-Quotient", "Alb/Krea"]
+      en: ["Albumin-to-creatinine ratio"]
+  - id: urine_creatinine
+    loinc: "2161-8"
+    names: {de: "Kreatinin (Urin)", en: "Urine creatinine"}
+    canonical_unit: "mg/dL"
+    molar_mass: 113.12
+    plausible: {min: 1, max: 1000}
+    decimals: 0
+    panel: urin
+    sort_order: 1413
+    aliases:
+      de: ["Kreatinin im Urin", "Urin-Kreatinin", "Creatinin im Urin", "Kreatinin i. U.", "Krea (Urin)"]
+  # --- Hormone (hormone) --------------------------------------------------------
+  - id: testosterone
+    loinc: "2986-8"
+    names: {de: "Testosteron", en: "Testosterone"}
+    canonical_unit: "ng/mL"
+    molar_mass: 288.42
+    plausible: {min: 0, max: 50}
+    decimals: 2
+    panel: hormone
+    sort_order: 1501
+    aliases:
+      de: ["Testosteron gesamt", "Gesamt-Testosteron", "Testosteron (gesamt)", "Testo"]
+      en: ["Total testosterone"]
+  - id: testosterone_free
+    loinc: "2991-8"
+    names: {de: "Freies Testosteron", en: "Free testosterone"}
+    canonical_unit: "pg/mL"
+    molar_mass: 288.42
+    plausible: {min: 0, max: 500}
+    decimals: 1
+    panel: hormone
+    sort_order: 1502
+    aliases:
+      de: ["Testosteron frei", "Testosteron, frei", "Testosteron (frei)", "freies Testosteron (berechnet)"]
+  - id: shbg
+    loinc: "13967-5"
+    names: {de: "SHBG", en: "SHBG"}
+    canonical_unit: "nmol/L"
+    plausible: {min: 0, max: 500}
+    decimals: 1
+    panel: hormone
+    sort_order: 1503
+    aliases:
+      de: ["Sexualhormon-bindendes Globulin", "Sexualhormonbindendes Globulin", "SHBG im Serum"]
+      en: ["Sex hormone-binding globulin"]
+  - id: estradiol
+    loinc: "2243-4"
+    names: {de: "Östradiol", en: "Estradiol"}
+    canonical_unit: "pg/mL"
+    molar_mass: 272.38
+    plausible: {min: 0, max: 20000}
+    decimals: 0
+    panel: hormone
+    sort_order: 1504
+    aliases:
+      de: ["Oestradiol", "E2", "Östradiol (E2)", "Estradiol (E2)", "17-beta-Östradiol", "17β-Estradiol"]
+  - id: progesterone
+    loinc: "2839-9"
+    names: {de: "Progesteron", en: "Progesterone"}
+    canonical_unit: "ng/mL"
+    molar_mass: 314.46
+    plausible: {min: 0, max: 1000}
+    decimals: 2
+    panel: hormone
+    sort_order: 1505
+    aliases:
+      de: ["Progesteron im Serum", "P4"]
+  - id: lh
+    loinc: "10501-5"
+    names: {de: "LH", en: "LH"}
+    canonical_unit: "m[IU]/mL"
+    plausible: {min: 0, max: 500}
+    decimals: 1
+    panel: hormone
+    sort_order: 1506
+    aliases:
+      de: ["Luteinisierendes Hormon", "Lutropin", "LH (Lutropin)"]
+      en: ["Luteinizing hormone"]
+  - id: fsh
+    loinc: "15067-2"
+    names: {de: "FSH", en: "FSH"}
+    canonical_unit: "m[IU]/mL"
+    plausible: {min: 0, max: 500}
+    decimals: 1
+    panel: hormone
+    sort_order: 1507
+    aliases:
+      de: ["Follikelstimulierendes Hormon", "Follikel-stimulierendes Hormon", "Follitropin", "FSH (Follitropin)"]
+      en: ["Follicle-stimulating hormone"]
+  - id: prolactin
+    loinc: "2842-3"
+    names: {de: "Prolaktin", en: "Prolactin"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 10000}
+    decimals: 1
+    panel: hormone
+    sort_order: 1508
+    aliases:
+      de: ["PRL", "Prolaktin im Serum"]
+  - id: cortisol
+    loinc: "2143-6"
+    names: {de: "Cortisol", en: "Cortisol"}
+    canonical_unit: "ug/dL"
+    molar_mass: 362.46
+    plausible: {min: 0, max: 200}
+    decimals: 1
+    panel: hormone
+    sort_order: 1509
+    aliases:
+      de: ["Kortisol", "Cortisol (Serum)", "Cortisol im Serum", "Cortisol morgens"]
+      en: ["Serum cortisol"]
+  - id: dhea_s
+    loinc: "2191-5"
+    names: {de: "DHEA-S", en: "DHEA-S"}
+    canonical_unit: "ug/dL"
+    molar_mass: 368.49
+    plausible: {min: 0, max: 3000}
+    decimals: 0
+    panel: hormone
+    sort_order: 1510
+    aliases:
+      de: ["DHEAS", "DHEA-Sulfat", "Dehydroepiandrosteronsulfat", "Dehydroepiandrosteron-Sulfat"]
+      en: ["Dehydroepiandrosterone sulfate"]
+  - id: amh
+    names: {de: "Anti-Müller-Hormon", en: "Anti-Müllerian hormone"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 100}
+    decimals: 2
+    panel: hormone
+    sort_order: 1513
+    aliases:
+      de: ["AMH", "Anti-Mueller-Hormon", "Anti-Müller-Hormon (AMH)"]
+      en: ["Anti-Mullerian hormone"]
+  - id: igf1
+    loinc: "2484-4"
+    names: {de: "IGF-1", en: "IGF-1"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 2000}
+    decimals: 0
+    panel: hormone
+    sort_order: 1514
+    aliases:
+      de: ["IGF-I", "Somatomedin C", "Somatomedin-C"]
+      en: ["Insulin-like growth factor 1", "Insulin-like growth factor I"]
+  # --- Eiweiß und Elektrophorese (elektrophorese) -------------------------------
+  - id: total_protein
+    loinc: "2885-2"
+    names: {de: "Gesamteiweiß", en: "Total protein"}
+    canonical_unit: "g/dL"
+    plausible: {min: 2, max: 15}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1601
+    aliases:
+      de: ["Gesamteiweiss", "Gesamtprotein", "Eiweiß gesamt", "Eiweiss gesamt", "Protein gesamt", "Gesamt-Eiweiß", "TP"]
+      en: ["Protein total"]
+  - id: albumin
+    loinc: "1751-7"
+    names: {de: "Albumin", en: "Albumin"}
+    canonical_unit: "g/L"
+    plausible: {min: 5, max: 70}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1602
+    description: {de: "Albumin im Serum (Konzentration); Elektrophorese-Anteil siehe albumin_pct.", en: "Serum albumin (concentration); electrophoresis fraction see albumin_pct."}
+    aliases:
+      de: ["ALBUMIN", "Albumin im Serum", "Albumin (Serum)", "Alb"]
+      en: ["Serum albumin"]
+  - id: albumin_pct
+    names: {de: "Albumin (Elektrophorese)", en: "Albumin (electrophoresis)"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1603
+    aliases:
+      de: ["Albumin %", "Albumin rel.", "Albumin relativ", "Albumin-Fraktion", "ALB %"]
+      en: ["Albumin fraction"]
+  - id: alpha1_pct
+    names: {de: "Alpha-1-Globulin", en: "Alpha-1 globulin"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1604
+    aliases:
+      de: ["A1-GL", "α1-Globulin", "Alpha1-Globulin", "Alpha-1-Globuline", "Alpha 1 Globulin", "a1-Globulin", "Alpha-1-Globulin %"]
+  - id: alpha2_pct
+    names: {de: "Alpha-2-Globulin", en: "Alpha-2 globulin"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1605
+    aliases:
+      de: ["A2-GL", "α2-Globulin", "Alpha2-Globulin", "Alpha-2-Globuline", "Alpha 2 Globulin", "a2-Globulin", "Alpha-2-Globulin %"]
+  - id: beta_pct
+    names: {de: "Beta-Globulin", en: "Beta globulin"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1606
+    aliases:
+      de: ["B-GL", "β-Globulin", "Betaglobulin", "Beta-Globuline", "b-Globulin", "Beta-Globulin %"]
+  - id: gamma_pct
+    names: {de: "Gamma-Globulin", en: "Gamma globulin"}
+    canonical_unit: "%"
+    plausible: {min: 0, max: 100}
+    decimals: 1
+    panel: elektrophorese
+    sort_order: 1607
+    aliases:
+      de: ["G-GL", "γ-Globulin", "Gammaglobulin", "Gamma-Globuline", "g-Globulin", "Gamma-Globulin %"]
+  # Absolute Fraktionen (g/dl): gleiche gedruckte Namen wie die %-Codes, Auswahl nach Einheit (siehe oben).
+  - id: alpha1_abs
+    names: {de: "Alpha-1-Globulin (absolut)", en: "Alpha-1 globulin (absolute)"}
+    canonical_unit: "g/dL"
+    plausible: {min: 0, max: 15}
+    decimals: 2
+    panel: elektrophorese
+    sort_order: 1608
+    description: {de: "Elektrophorese-Fraktion als Konzentration; Anteil in % siehe alpha1_pct.", en: "Electrophoresis fraction as concentration; share in % see alpha1_pct."}
+    aliases:
+      de: ["Alpha-1-Globulin", "A1-GL", "α1-Globulin", "Alpha1-Globulin", "Alpha-1-Globuline", "Alpha 1 Globulin", "a1-Globulin", "Alpha-1-Globulin abs.", "Alpha-1-Globulin absolut", "Alpha-1-Globulin (abs.)", "Alpha-1-Globulin g/dl"]
+      en: ["Alpha-1 globulin", "Alpha-1 globulin absolute"]
+  - id: alpha2_abs
+    names: {de: "Alpha-2-Globulin (absolut)", en: "Alpha-2 globulin (absolute)"}
+    canonical_unit: "g/dL"
+    plausible: {min: 0, max: 15}
+    decimals: 2
+    panel: elektrophorese
+    sort_order: 1609
+    description: {de: "Elektrophorese-Fraktion als Konzentration; Anteil in % siehe alpha2_pct.", en: "Electrophoresis fraction as concentration; share in % see alpha2_pct."}
+    aliases:
+      de: ["Alpha-2-Globulin", "A2-GL", "α2-Globulin", "Alpha2-Globulin", "Alpha-2-Globuline", "Alpha 2 Globulin", "a2-Globulin", "Alpha-2-Globulin abs.", "Alpha-2-Globulin absolut", "Alpha-2-Globulin (abs.)", "Alpha-2-Globulin g/dl"]
+      en: ["Alpha-2 globulin", "Alpha-2 globulin absolute"]
+  - id: beta_abs
+    names: {de: "Beta-Globulin (absolut)", en: "Beta globulin (absolute)"}
+    canonical_unit: "g/dL"
+    plausible: {min: 0, max: 15}
+    decimals: 2
+    panel: elektrophorese
+    sort_order: 1610
+    description: {de: "Elektrophorese-Fraktion als Konzentration; Anteil in % siehe beta_pct.", en: "Electrophoresis fraction as concentration; share in % see beta_pct."}
+    aliases:
+      de: ["Beta-Globulin", "B-GL", "β-Globulin", "Betaglobulin", "Beta-Globuline", "b-Globulin", "Beta-Globulin abs.", "Beta-Globulin absolut", "Beta-Globulin (abs.)", "Beta-Globulin g/dl"]
+      en: ["Beta globulin", "Beta globulin absolute"]
+  - id: gamma_abs
+    names: {de: "Gamma-Globulin (absolut)", en: "Gamma globulin (absolute)"}
+    canonical_unit: "g/dL"
+    plausible: {min: 0, max: 15}
+    decimals: 2
+    panel: elektrophorese
+    sort_order: 1611
+    description: {de: "Elektrophorese-Fraktion als Konzentration; Anteil in % siehe gamma_pct.", en: "Electrophoresis fraction as concentration; share in % see gamma_pct."}
+    aliases:
+      de: ["Gamma-Globulin", "G-GL", "γ-Globulin", "Gammaglobulin", "Gamma-Globuline", "g-Globulin", "Gamma-Globulin abs.", "Gamma-Globulin absolut", "Gamma-Globulin (abs.)", "Gamma-Globulin g/dl"]
+      en: ["Gamma globulin", "Gamma globulin absolute"]
+  # --- Herz und Muskel (herz) ---------------------------------------------------
+  - id: ck
+    loinc: "2157-6"
+    names: {de: "Creatinkinase (CK)", en: "Creatine kinase (CK)"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 500000}
+    decimals: 0
+    panel: herz
+    sort_order: 1701
+    aliases:
+      de: ["Kreatinkinase", "Creatinkinase", "CK gesamt", "CK (gesamt)", "Creatin-Kinase", "CPK"]
+      en: ["Creatine kinase"]
+  - id: ldh
+    loinc: "2532-0"
+    names: {de: "LDH", en: "LDH"}
+    canonical_unit: "U/L"
+    plausible: {min: 0, max: 20000}
+    decimals: 0
+    panel: herz
+    sort_order: 1702
+    aliases:
+      de: ["Laktatdehydrogenase", "Lactatdehydrogenase", "LD", "LDH gesamt"]
+      en: ["Lactate dehydrogenase"]
+  - id: nt_probnp
+    loinc: "33762-6"
+    names: {de: "NT-proBNP", en: "NT-proBNP"}
+    canonical_unit: "pg/mL"
+    plausible: {min: 0, max: 500000}
+    decimals: 0
+    panel: herz
+    sort_order: 1703
+    aliases:
+      de: ["NT-pro-BNP", "NTproBNP", "NT pro BNP", "N-terminales pro-BNP"]
+      en: ["N-terminal pro-BNP"]
+  # --- Tumormarker (tumormarker) ------------------------------------------------
+  - id: psa
+    loinc: "2857-1"
+    names: {de: "PSA gesamt", en: "Total PSA"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 10000}
+    decimals: 2
+    panel: tumormarker
+    sort_order: 1801
+    aliases:
+      de: ["PSA", "PSA (gesamt)", "Gesamt-PSA", "PSA, gesamt", "tPSA", "Prostataspezifisches Antigen", "Prostata-spezifisches Antigen"]
+      en: ["Prostate-specific antigen"]
+  - id: psa_free
+    loinc: "10886-0"
+    names: {de: "PSA frei", en: "Free PSA"}
+    canonical_unit: "ng/mL"
+    plausible: {min: 0, max: 1000}
+    decimals: 2
+    panel: tumormarker
+    sort_order: 1802
+    aliases:
+      de: ["freies PSA", "fPSA", "PSA, frei", "PSA (frei)", "Free-PSA"]
+  # --- Immunologie und Allergie (immunologie) -----------------------------------
+  - id: ige_total
+    loinc: "19113-0"
+    names: {de: "IgE gesamt", en: "Total IgE"}
+    canonical_unit: "k[IU]/L"
+    plausible: {min: 0, max: 100000}
+    decimals: 0
+    panel: immunologie
+    sort_order: 1901
+    aliases:
+      de: ["IgE", "Gesamt-IgE", "IgE (gesamt)", "IgE, gesamt", "Immunglobulin E", "Immunglobulin E gesamt"]
+      en: ["Immunoglobulin E"]
+units:
+  - {raw: "G/l", ucum: "10*9/L", exact: true}
+  - {raw: "G/L", ucum: "10*9/L", exact: true}
+  - {raw: "T/l", ucum: "10*12/L", exact: true}
+  - {raw: "T/L", ucum: "10*12/L", exact: true}
+  - {raw: "g/dl", ucum: "g/dL"}
+  - {raw: "g/l", ucum: "g/L"}
+  - {raw: "mg/dl", ucum: "mg/dL"}
+  - {raw: "mg/l", ucum: "mg/L"}
+  - {raw: "µg/dl", ucum: "ug/dL"}
+  - {raw: "ug/dl", ucum: "ug/dL"}
+  - {raw: "mcg/dl", ucum: "ug/dL"}
+  - {raw: "µg/l", ucum: "ug/L"}
+  - {raw: "ug/l", ucum: "ug/L"}
+  - {raw: "ng/ml", ucum: "ng/mL"}
+  - {raw: "ng/ml Ery", ucum: "ng/mL"}
+  - {raw: "ng/dl", ucum: "ng/dL"}
+  - {raw: "ng/l", ucum: "ng/L"}
+  - {raw: "pg/ml", ucum: "pg/mL"}
+  - {raw: "mmol/l", ucum: "mmol/L"}
+  - {raw: "µmol/l", ucum: "umol/L"}
+  - {raw: "umol/l", ucum: "umol/L"}
+  - {raw: "nmol/l", ucum: "nmol/L"}
+  - {raw: "pmol/l", ucum: "pmol/L"}
+  - {raw: "mmol/mol", ucum: "mmol/mol"}
+  - {raw: "mmol/mol Hb", ucum: "mmol/mol"}
+  - {raw: "U/l", ucum: "U/L"}
+  - {raw: "IU/l", ucum: "U/L"}
+  - {raw: "IE/l", ucum: "U/L"}
+  - {raw: "E/l", ucum: "U/L"}
+  - {raw: "kU/l", ucum: "kU/L"}
+  - {raw: "kIU/l", ucum: "k[IU]/L"}
+  - {raw: "kIE/l", ucum: "k[IU]/L"}
+  - {raw: "U/ml", ucum: "[IU]/mL"}
+  - {raw: "IU/ml", ucum: "[IU]/mL"}
+  - {raw: "IE/ml", ucum: "[IU]/mL"}
+  - {raw: "µU/ml", ucum: "u[IU]/mL"}
+  - {raw: "uU/ml", ucum: "u[IU]/mL"}
+  - {raw: "µIU/ml", ucum: "u[IU]/mL"}
+  - {raw: "uIU/ml", ucum: "u[IU]/mL"}
+  - {raw: "µIE/ml", ucum: "u[IU]/mL"}
+  - {raw: "mU/l", ucum: "m[IU]/L"}
+  - {raw: "mIU/l", ucum: "m[IU]/L"}
+  - {raw: "mIE/l", ucum: "m[IU]/L"}
+  - {raw: "mU/ml", ucum: "m[IU]/mL"}
+  - {raw: "mIU/ml", ucum: "m[IU]/mL"}
+  - {raw: "mIE/ml", ucum: "m[IU]/mL"}
+  - {raw: "Tsd/µl", ucum: "10*3/uL"}
+  - {raw: "T/µl", ucum: "10*3/uL"}
+  - {raw: "Tsd./µl", ucum: "10*3/uL"}
+  - {raw: "tsd/ul", ucum: "10*3/uL"}
+  - {raw: "/nl", ucum: "10*3/uL"}
+  - {raw: "10^3/µl", ucum: "10*3/uL"}
+  - {raw: "10³/µl", ucum: "10*3/uL"}
+  - {raw: "10E3/µl", ucum: "10*3/uL"}
+  - {raw: "x10^9/l", ucum: "10*3/uL"}
+  - {raw: "10^9/l", ucum: "10*3/uL"}
+  - {raw: "Gpt/l", ucum: "10*3/uL"}
+  - {raw: "Mio/µl", ucum: "10*6/uL"}
+  - {raw: "Mio./µl", ucum: "10*6/uL"}
+  - {raw: "Mill/µl", ucum: "10*6/uL"}
+  - {raw: "Mill./µl", ucum: "10*6/uL"}
+  - {raw: "/pl", ucum: "10*6/uL"}
+  - {raw: "10^6/µl", ucum: "10*6/uL"}
+  - {raw: "10⁶/µl", ucum: "10*6/uL"}
+  - {raw: "10^12/l", ucum: "10*6/uL"}
+  - {raw: "x10^12/l", ucum: "10*6/uL"}
+  - {raw: "Tpt/l", ucum: "10*6/uL"}
+  - {raw: "/µl", ucum: "/uL"}
+  - {raw: "/ul", ucum: "/uL"}
+  - {raw: "fl", ucum: "fL"}
+  - {raw: "pg", ucum: "pg"}
+  - {raw: "pg/Ery", ucum: "pg"}
+  - {raw: "pg/Zelle", ucum: "pg"}
+  - {raw: "%", ucum: "%"}
+  - {raw: "Vol%", ucum: "%"}
+  - {raw: "Vol.-%", ucum: "%"}
+  - {raw: "l/l", ucum: "L/L"}
+  - {raw: "mm/h", ucum: "mm/h"}
+  - {raw: "mm/1h", ucum: "mm/h"}
+  - {raw: "mm/Std", ucum: "mm/h"}
+  - {raw: "mm n. 1h", ucum: "mm/h"}
+  - {raw: "s", ucum: "s"}
+  - {raw: "sek", ucum: "s"}
+  - {raw: "sec", ucum: "s"}
+  - {raw: "mg/g", ucum: "mg/g"}
+  - {raw: "mg/g Krea", ucum: "mg/g"}
+  - {raw: "mg/g Kreatinin", ucum: "mg/g"}
+  - {raw: "ml/min/1,73m²", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1.73m²", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1,73 m²", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1.73 m2", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1,73m2KOF", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1,73m² KOF", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1,73 m² KOF", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min/1.73m²KOF", ucum: "mL/min/{1.73_m2}"}
+  - {raw: "ml/min", ucum: "mL/min"}

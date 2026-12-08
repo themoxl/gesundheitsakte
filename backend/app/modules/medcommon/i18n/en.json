@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "pzn_check_digit": { "ok": "PZN check digit is correct", "fail": "PZN check digit is wrong – please check the PZN" },
+    "ppn_check_digit": { "ok": "PPN check digits are correct", "fail": "PPN check digits are wrong" },
+    "gtin_check_digit": { "ok": "GTIN check digit is correct", "fail": "GTIN check digit is wrong" },
+    "expiry_valid": { "ok": "Expiry date readable", "fail": "Expiry date in the code is invalid" },
+    "separators": { "warn": "Separators seem to be missing – please check batch and serial number" },
+    "product_code": { "fail": "Code contains no product number (PPN/GTIN)" },
+    "format": { "fail": "Code format not recognised (expected: package DataMatrix or PZN barcode)" }
+  },
+  "units": {
+    "piece": "pcs", "ml": "ml", "g": "g", "mg": "mg", "drop": "drops", "puff": "puffs", "sachet": "sachets",
+    "ie": "IU", "spoon": "measuring spoons"
+  }
+}

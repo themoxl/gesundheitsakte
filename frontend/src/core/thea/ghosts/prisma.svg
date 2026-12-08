@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="thea-ghost ghost-prisma" data-state="ready" data-motion="on" data-detail="full" role="img" aria-labelledby="prisma-title">
+  <title id="prisma-title">Prisma – drei schwebende facettierte Platten um einen leuchtenden Glaswürfel</title>
+  <defs>
+    <linearGradient id="prisma-shell" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" style="stop-color:var(--ghost-shell-light,#625082)" />
+      <stop offset=".45" style="stop-color:var(--ghost-shell-mid,#34263f)" />
+      <stop offset="1" style="stop-color:var(--ghost-shell-dark,#17121e)" />
+    </linearGradient>
+    <linearGradient id="prisma-front" x1="0" y1="0" x2="1" y2="1">
+      <stop style="stop-color:var(--ghost-shell-light,#625082)" />
+      <stop offset=".34" style="stop-color:var(--ghost-shell-mid,#34263f)" />
+      <stop offset="1" style="stop-color:var(--ghost-shell-dark,#17121e)" />
+    </linearGradient>
+    <linearGradient id="prisma-depth" x1="0" y1="0" x2=".8" y2="1">
+      <stop style="stop-color:var(--ghost-shell-mid,#34263f)" />
+      <stop offset="1" style="stop-color:var(--ghost-shadow,#090611)" />
+    </linearGradient>
+    <linearGradient id="prisma-bevel" x1="0" y1="1" x2="1" y2="0">
+      <stop style="stop-color:var(--ghost-edge,#ff9565)" stop-opacity=".12" />
+      <stop offset=".48" style="stop-color:var(--ghost-edge,#ff9565)" stop-opacity=".7" />
+      <stop offset="1" style="stop-color:var(--ghost-core-light,#fff1dc)" stop-opacity=".95" />
+    </linearGradient>
+    <linearGradient id="prisma-glass-top" x1="0" y1="0" x2="1" y2="1">
+      <stop style="stop-color:var(--ghost-core-light,#fff1dc)" stop-opacity=".95" />
+      <stop offset=".42" style="stop-color:var(--ghost-core,#ff9565)" stop-opacity=".5" />
+      <stop offset="1" style="stop-color:var(--ghost-core-light,#fff1dc)" stop-opacity=".8" />
+    </linearGradient>
+    <linearGradient id="prisma-glass-left" x1="0" y1="0" x2="1" y2=".6">
+      <stop style="stop-color:var(--ghost-core,#ff9565)" stop-opacity=".12" />
+      <stop offset=".58" style="stop-color:var(--ghost-core,#ff9565)" stop-opacity=".6" />
+      <stop offset="1" style="stop-color:var(--ghost-core-light,#fff1dc)" stop-opacity=".65" />
+    </linearGradient>
+    <linearGradient id="prisma-glass-right" x1="0" y1="0" x2="1" y2="1">
+      <stop style="stop-color:var(--ghost-core-light,#fff1dc)" stop-opacity=".5" />
+      <stop offset=".58" style="stop-color:var(--ghost-core,#ff9565)" stop-opacity=".3" />
+      <stop offset="1" style="stop-color:var(--ghost-core,#ff9565)" stop-opacity=".75" />
+    </linearGradient>
+    <radialGradient id="prisma-radiance">
+      <stop style="stop-color:var(--ghost-core-light,#fff1dc)" stop-opacity=".8" />
+      <stop offset=".28" style="stop-color:var(--ghost-core,#ff9565)" stop-opacity=".3" />
+      <stop offset="1" style="stop-color:var(--ghost-core,#ff9565)" stop-opacity="0" />
+    </radialGradient>
+    <filter id="prisma-soft" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+    <filter id="prisma-core-glow" x="-90%" y="-90%" width="280%" height="280%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+  </defs>
+  <style>
+    /* State poses remain visible when animation is switched off. */
+    .ghost-prisma { overflow:visible; }
+    .ghost-prisma .prisma-body,.ghost-prisma .prisma-shell,.ghost-prisma .prisma-core { transform-origin:212px 207px; }
+    .ghost-prisma .prisma-shell { transition:transform .65s ease; }
+    .ghost-prisma .prisma-core { transition:transform .45s ease,filter .45s ease; }
+    .ghost-prisma[data-state="ready"] .prisma-body { animation:prisma-ready 3.6s ease-in-out infinite; }
+    .ghost-prisma[data-state="listening"] .prisma-core { transform:scale(1.08); filter:brightness(1.2); }
+    .ghost-prisma[data-state="thinking"] .prisma-shell { transform:rotate(22deg); animation:prisma-process 5.6s linear infinite; }
+    .ghost-prisma[data-state="speaking"] .prisma-core { transform:scale(1.1); animation:prisma-voice 1.09s ease-in-out infinite; }
+    .ghost-prisma[data-state="speaking"] .prisma-shell { animation:prisma-response 1.43s ease-in-out infinite; }
+    .ghost-prisma[data-state="waiting"] .prisma-body { transform:translateY(6px) rotate(8deg); animation:prisma-ask 3.8s ease-in-out infinite; }
+    .ghost-prisma[data-state="waiting"] .prisma-core { transform:scale(.92); opacity:.78; animation:prisma-double-pulse 3.8s ease-in-out infinite; }
+    .prisma-listening-signal,.prisma-thinking-signal,.prisma-speaking-signal { display:none; }
+    .ghost-prisma[data-state="listening"] .prisma-listening-signal,
+    .ghost-prisma[data-state="thinking"] .prisma-thinking-signal,
+    .ghost-prisma[data-state="speaking"] .prisma-speaking-signal { display:block; }
+    .prisma-ripple,.prisma-outgoing { transform-origin:212px 207px; opacity:.65; }
+    .ghost-prisma[data-state="listening"] .prisma-ripple { animation:prisma-receive 2s ease-in-out infinite; }
+    .ghost-prisma[data-state="listening"] .prisma-ripple-two { animation-delay:-1s; }
+    .ghost-prisma[data-state="speaking"] .prisma-outgoing { animation:prisma-emit 1.3s ease-out infinite; }
+    .prisma-scan { opacity:.7; }
+    .ghost-prisma[data-state="thinking"] .prisma-scan { animation:prisma-scan 1.35s ease-in-out infinite; }
+    .ghost-prisma[data-state="thinking"] .prisma-scan-two { animation-delay:-.45s; }
+    .ghost-prisma[data-state="thinking"] .prisma-scan-three { animation-delay:-.9s; }
+    .prisma-bar { transform-box:fill-box; transform-origin:center; }
+    .ghost-prisma[data-state="speaking"] .prisma-bar-one { animation:prisma-bar-one .63s ease-in-out infinite; }
+    .ghost-prisma[data-state="speaking"] .prisma-bar-two { animation:prisma-bar-two .91s -.17s ease-in-out infinite; }
+    .ghost-prisma[data-state="speaking"] .prisma-bar-three { animation:prisma-bar-three .77s -.38s ease-in-out infinite; }
+
+    .ghost-prisma .prisma-upper { transform-origin:212px 207px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-prisma[data-state="listening"] .prisma-upper { transform:translate(-20px,-22px) rotate(-7deg); }
+    .ghost-prisma[data-state="waiting"] .prisma-upper { transform:translate(9px,13px) rotate(3deg); }
+
+    .ghost-prisma .prisma-right { transform-origin:212px 207px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-prisma[data-state="listening"] .prisma-right { transform:translate(25px,2px) rotate(7deg); }
+    .ghost-prisma[data-state="waiting"] .prisma-right { transform:translate(-13px,-4px) rotate(-4deg); }
+
+    .ghost-prisma .prisma-lower { transform-origin:212px 207px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-prisma[data-state="listening"] .prisma-lower { transform:translate(-14px,24px) rotate(-6deg); }
+    .ghost-prisma[data-state="waiting"] .prisma-lower { transform:translate(5px,-13px) rotate(3deg); }
+
+    @keyframes prisma-ready { 0%,100% { transform:translateY(8px) rotate(-2deg); } 50% { transform:translateY(-8px) rotate(2deg); } }
+    @keyframes prisma-process { from { transform:rotate(22deg); } to { transform:rotate(382deg); } }
+    @keyframes prisma-receive { 0% { transform:scale(1.3); opacity:0; } 25% { opacity:.85; } 85%,100% { transform:scale(.62); opacity:0; } }
+    @keyframes prisma-voice { 0%,100% { transform:scale(.88); filter:brightness(.95); } 18% { transform:scale(1.16); filter:brightness(1.35); } 38% { transform:scale(.98); filter:brightness(1.05); } 54% { transform:scale(1.18); filter:brightness(1.3); } 72% { transform:scale(.93); filter:brightness(1); } 86% { transform:scale(1.08); filter:brightness(1.2); } }
+    @keyframes prisma-response { 0%,100% { transform:scale(1); } 35% { transform:scale(1.045); } 68% { transform:scale(1.01); } }
+    @keyframes prisma-emit { 0% { transform:scale(.72); opacity:0; } 22% { opacity:.7; } 100% { transform:scale(1.25); opacity:0; } }
+    @keyframes prisma-scan { 0%,100% { opacity:.15; } 40% { opacity:1; } }
+    @keyframes prisma-bar-one { 0%,100% { transform:scaleY(.3); } 35% { transform:scaleY(1.4); } 65% { transform:scaleY(.65); } }
+    @keyframes prisma-bar-two { 0%,100% { transform:scaleY(.45); } 25% { transform:scaleY(1.35); } 54% { transform:scaleY(.65); } 78% { transform:scaleY(1.05); } }
+    @keyframes prisma-bar-three { 0%,100% { transform:scaleY(.25); } 47% { transform:scaleY(1.5); } 72% { transform:scaleY(.55); } }
+    @keyframes prisma-ask { 0%,65%,100% { transform:translateY(6px) rotate(8deg); } 74% { transform:translateY(3px) rotate(13deg); } 86% { transform:translateY(6px) rotate(7deg); } 94% { transform:translateY(5px) rotate(10deg); } }
+    @keyframes prisma-double-pulse { 0%,56%,100% { transform:scale(.92); opacity:.72; } 14% { transform:scale(1.09); opacity:1; } 25% { transform:scale(.94); opacity:.78; } 39% { transform:scale(1.13); opacity:1; } }
+    .ghost-prisma[data-detail="compact"] .prisma-detail { display:none; }
+    .ghost-prisma[data-motion="off"],.ghost-prisma[data-motion="off"] * { animation:none!important; transition:none!important; }
+  </style>
+  <g class="prisma-body">
+    <!-- Broad upper plate: the outline, not the lighting, establishes the silhouette. -->
+    <g class="prisma-shell">
+      <g class="prisma-upper">
+        <path d="M78 204 139 107 251 51 245 138 178 199 101 226Z" fill="url(#prisma-depth)" />
+        <path d="M78 204 138 103 251 42 216 150Z" fill="url(#prisma-shell)" />
+        <path d="m138 103 113-61-35 108-15-9 34-78Z" fill="url(#prisma-front)" />
+        <path d="m78 204 138-54-15-9-110 53Z" style="fill:var(--ghost-shell-dark,#17121e)" />
+        <path d="m78 204 138-54 35-108-8 10-34 94-124 53Z" fill="url(#prisma-bevel)" />
+        <path d="M78 204 138 103 251 42 245 138 178 199 101 226Z" fill="none" style="stroke:var(--ghost-edge,#ff9565)" stroke-opacity=".4" stroke-width="1.1" stroke-linejoin="round" />
+        <path d="m138 103 113-61M78 204l138-54 35-108" fill="none" style="stroke:var(--ghost-core-light,#fff1dc)" stroke-opacity=".6" stroke-width=".95" />
+        <path d="m122 179 75-36 22-60" class="prisma-detail" fill="none" style="stroke:var(--ghost-trace,#b89cff)" stroke-width="2" stroke-linecap="round" />
+        <path d="m122 179 75-36 22-60" class="prisma-detail" fill="none" style="stroke:var(--ghost-trace,#b89cff)" stroke-width="4" filter="url(#prisma-soft)" />
+        <g class="prisma-detail" fill="none" style="stroke:var(--ghost-shell-light,#625082)" stroke-width=".55" stroke-opacity=".5">
+          <path d="m126 128 45-21 9 16 34-31M105 166l48-23 14 11M146 120l-3 20 23 8M178 104l20 7 9-19" />
+        </g>
+      </g>
+      <g class="prisma-right">
+        <path d="m282 110 48 43 18 114-28 47-37-76-13-94Z" fill="url(#prisma-depth)" />
+        <path d="m272 104 58 49 18 114-62-49Z" fill="url(#prisma-front)" />
+        <path d="m272 104 14 114 34 96-18-90-19-101Z" fill="url(#prisma-bevel)" />
+        <path d="m286 218 62 49-28 47Z" fill="url(#prisma-shell)" />
+        <path d="m272 104 58 49 18 114-28 47-37-76-13-94Z" fill="none" style="stroke:var(--ghost-edge,#ff9565)" stroke-opacity=".5" stroke-width="1.1" stroke-linejoin="round" />
+        <path d="m272 104 14 114 34 96" fill="none" style="stroke:var(--ghost-core-light,#fff1dc)" stroke-opacity=".65" stroke-width="1.2" />
+        <path d="m289 139 13 69 31 27" class="prisma-detail" fill="none" style="stroke:var(--ghost-trace,#b89cff)" stroke-width="2" stroke-linecap="round" />
+        <path d="m289 139 13 69 31 27" class="prisma-detail" fill="none" style="stroke:var(--ghost-trace,#b89cff)" stroke-width="4" filter="url(#prisma-soft)" />
+        <path d="m308 160 7 26 12 12-2 23M306 224l4 21 15 15" class="prisma-detail" fill="none" style="stroke:var(--ghost-shell-light,#625082)" stroke-width=".6" stroke-opacity=".45" />
+      </g>
+      <g class="prisma-lower">
+        <path d="m125 266 86-29 60 29-20 83-43 15-79-78Z" fill="url(#prisma-depth)" />
+        <path d="m117 266 79-28 73 26-25 85Z" fill="url(#prisma-shell)" />
+        <path d="m117 266 79-28 73 26-23 11-50-20-56 19Z" fill="url(#prisma-front)" />
+        <path d="m117 266 127 83 25-85-6 12-24 57-111-64Z" fill="url(#prisma-bevel)" />
+        <path d="m117 266 79-28 73 26 2 2-20 83-43 15-79-78Z" fill="none" style="stroke:var(--ghost-edge,#ff9565)" stroke-opacity=".45" stroke-width="1.1" stroke-linejoin="round" />
+        <path d="m117 266 127 83 25-85-73-26Z" fill="none" style="stroke:var(--ghost-core-light,#fff1dc)" stroke-opacity=".5" stroke-width=".8" />
+        <path d="m140 278 93 14-3 33" class="prisma-detail" fill="none" style="stroke:var(--ghost-trace,#b89cff)" stroke-width="1.9" stroke-linecap="round" />
+        <path d="m140 278 93 14-3 33" class="prisma-detail" fill="none" style="stroke:var(--ghost-trace,#b89cff)" stroke-width="3.5" filter="url(#prisma-soft)" />
+        <path d="m166 284 26 19 16-4 4 22" class="prisma-detail" fill="none" style="stroke:var(--ghost-shell-light,#625082)" stroke-width=".6" stroke-opacity=".5" />
+      </g>
+    </g>
+    <!-- Vertical right plate with an inward bevel and a warm reflected edge. -->
+    <!-- Lower plate closes the silhouette without hiding the exposed core. -->
+    <g class="prisma-core">
+      <circle class="prisma-radiance" cx="212" cy="207" r="66" fill="url(#prisma-radiance)" opacity=".64" />
+      <g style="stroke:var(--ghost-core,#ff9565)" fill="none" filter="url(#prisma-core-glow)" stroke-width="3" opacity=".8">
+        <path d="m173 180 38-22 39 22v44l-39 23-38-23Z" />
+      </g>
+      <path d="m173 180 38-22 39 22-39 23Z" fill="url(#prisma-glass-top)" />
+      <path d="m173 180 38 23v44l-38-23Z" fill="url(#prisma-glass-left)" />
+      <path d="m211 203 39-23v44l-39 23Z" fill="url(#prisma-glass-right)" />
+      <g class="prisma-detail" fill="none" style="stroke:var(--ghost-core-light,#fff1dc)" stroke-width=".85" opacity=".42">
+        <path d="m211 158 0 43m-38 23 38-23 39 23M185 187v30l26 15 27-15v-30l-27-15Z" />
+      </g>
+      <path d="m173 180 38-22 39 22v44l-39 23-38-23Zm0 0 38 23 39-23m-39 23v44" fill="none" style="stroke:var(--ghost-core-light,#fff1dc)" stroke-width="1.3" stroke-linejoin="round" opacity=".9" />
+      <circle cx="211" cy="202" r="5" style="fill:var(--ghost-core-light,#fff1dc)" filter="url(#prisma-soft)" />
+      <circle cx="211" cy="202" r="1.9" style="fill:var(--ghost-core-light,#fff1dc)" />
+      <g class="prisma-speaking-signal" stroke="var(--ghost-core-light,#fff1dc)" fill="none" stroke-width="3.1" stroke-linecap="round">
+        <path class="prisma-bar prisma-bar-one" d="M200 194v26" />
+        <path class="prisma-bar prisma-bar-two" d="M212 188v38" />
+        <path class="prisma-bar prisma-bar-three" d="M224 197v20" />
+      </g>
+    </g>
+    <g class="prisma-listening-signal" fill="none" stroke="var(--ghost-trace,#b89cff)" stroke-width="2.8" stroke-linecap="round">
+      <g class="prisma-ripple prisma-ripple-one">
+        <path d="M154 178Q135 207 154 236 M270 178Q289 207 270 236" />
+      </g>
+      <g class="prisma-ripple prisma-ripple-two">
+        <path d="M154 178Q135 207 154 236 M270 178Q289 207 270 236" />
+      </g>
+    </g>
+    <g class="prisma-thinking-signal" stroke="var(--ghost-trace,#b89cff)" stroke-width="3" stroke-linecap="round">
+      <path class="prisma-scan prisma-scan-one" d="M194 264h6" />
+      <path class="prisma-scan prisma-scan-two" d="M209 264h6" />
+      <path class="prisma-scan prisma-scan-three" d="M224 264h6" />
+    </g>
+    <g class="prisma-speaking-signal prisma-outgoing" fill="none" stroke="var(--ghost-edge,#ff9565)" stroke-width="2.4" stroke-linecap="round">
+      <path d="M150 184Q136 207 150 230 M274 184Q288 207 274 230" />
+    </g>
+  </g>
+</svg>

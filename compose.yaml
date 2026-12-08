@@ -1,0 +1,60 @@
+# Gesundheitsakte with Docker Compose. Details: docs/deploy/docker.md
+#
+#   docker compose up --build --wait                # http://127.0.0.1:8000, erstes Konto im Browser
+#   GA_OCR=1 docker compose build                   # image with OCR
+#
+# Separate demo instance (own volume via the project name, own port):
+#   GA_HOST_PORT=8001 docker compose -p gesundheitsakte-demo up -d
+#   docker compose -p gesundheitsakte-demo exec app python /app/demo/generate/build.py --out /data/demo-fixtures
+#   docker compose -p gesundheitsakte-demo exec -e GA_DEMO_DIR=/data/demo-fixtures app app seed-demo
+#
+# Variables can live in a .env file next to this file (never committed).
+
+name: gesundheitsakte
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        OCR: "${GA_OCR:-0}"
+    image: gesundheitsakte:local
+    restart: unless-stopped
+    ports:
+      # loopback only by default - for the LAN use a reverse proxy with HTTPS (docs/deploy/https.md)
+      - "127.0.0.1:${GA_HOST_PORT:-8000}:8000"
+    environment:
+      GA_DATA_DIR: /data
+      GA_HOST: 0.0.0.0
+      GA_PORT: "8000"
+      GA_ALLOWED_HOSTS: "${GA_ALLOWED_HOSTS:-}"
+      GA_ALLOWED_ORIGINS: "${GA_ALLOWED_ORIGINS:-}"
+      GA_SECURE_COOKIES: "${GA_SECURE_COOKIES:-false}"
+      GA_FRAME_ANCESTORS: "${GA_FRAME_ANCESTORS:-}"
+      GA_LOCAL_ONLY: "${GA_LOCAL_ONLY:-true}"
+      GA_LOG_LEVEL: "${GA_LOG_LEVEL:-INFO}"
+      GA_MAX_BODY_MB: "${GA_MAX_BODY_MB:-200}"
+      GA_SECRET_KEY: "${GA_SECRET_KEY:-}"
+      TZ: "${TZ:-Europe/Berlin}"
+    volumes:
+      - ga-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  ga-data:

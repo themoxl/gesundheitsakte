@@ -1,0 +1,52 @@
+{
+  "thea": {
+    "untitled": "Document",
+    "open": "Open",
+    "page": "Page {page}",
+    "page_text": "Text of page {page}",
+    "pages_not_sent": "Further pages not sent (too long)",
+    "no_text": {
+      "one": "1 document without recognised text – OCR or a vision model can help.",
+      "other": "{count} documents without recognised text – OCR or a vision model can help."
+    },
+    "failed": {
+      "one": "1 document could not be processed.",
+      "other": "{count} documents could not be processed."
+    },
+    "processing": {
+      "one": "1 document is being processed.",
+      "other": "{count} documents are being processed."
+    },
+    "undated": {
+      "one": "1 document has no date yet – with a date it sits correctly on the timeline.",
+      "other": "{count} documents have no date yet – with a date they sit correctly on the timeline."
+    },
+    "pages": {
+      "one": "1 page, text from {source}.",
+      "other": "{count} pages, text from {source}."
+    },
+    "detail_no_text": "No text was recognised for this document.",
+    "detail_error": "This document could not be processed – “Recognise text again” tries once more.",
+    "detail_undated": "This document has no date yet.",
+    "notes": { "one": "1 note on this document.", "other": "{count} notes on this document." },
+    "links": { "one": "Linked to 1 entry.", "other": "Linked to {count} entries." },
+    "family_no_text": {
+      "one": "The family has 1 document without recognised text.",
+      "other": "The family has {count} documents without recognised text."
+    },
+    "source": { "text_layer": "the text layer", "ocr": "OCR", "vision": "the vision model", "none": "–" },
+    "kind": {
+      "lab_report": "Lab report",
+      "letter": "Doctor's letter",
+      "imaging_report": "Imaging report",
+      "vaccination_record": "Vaccination record",
+      "prescription": "Prescription",
+      "medication_plan": "Medication plan",
+      "allergy_pass": "Allergy pass",
+      "sick_note": "Sick note",
+      "invoice": "Invoice",
+      "photo": "Photo",
+      "other": "Document"
+    }
+  }
+}

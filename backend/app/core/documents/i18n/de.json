@@ -1,0 +1,52 @@
+{
+  "thea": {
+    "untitled": "Dokument",
+    "open": "Öffnen",
+    "page": "Seite {page}",
+    "page_text": "Text Seite {page}",
+    "pages_not_sent": "Weitere Seiten nicht mitgeschickt (zu lang)",
+    "no_text": {
+      "one": "1 Dokument ohne erkannten Text – Texterkennung (OCR) oder ein Bildmodell kann helfen.",
+      "other": "{count} Dokumente ohne erkannten Text – Texterkennung (OCR) oder ein Bildmodell kann helfen."
+    },
+    "failed": {
+      "one": "1 Dokument konnte nicht verarbeitet werden.",
+      "other": "{count} Dokumente konnten nicht verarbeitet werden."
+    },
+    "processing": {
+      "one": "1 Dokument wird gerade verarbeitet.",
+      "other": "{count} Dokumente werden gerade verarbeitet."
+    },
+    "undated": {
+      "one": "1 Dokument hat noch kein Datum – mit Datum steht es richtig in der Zeitleiste.",
+      "other": "{count} Dokumente haben noch kein Datum – mit Datum stehen sie richtig in der Zeitleiste."
+    },
+    "pages": {
+      "one": "1 Seite, Text aus {source}.",
+      "other": "{count} Seiten, Text aus {source}."
+    },
+    "detail_no_text": "Für dieses Dokument wurde kein Text erkannt.",
+    "detail_error": "Dieses Dokument konnte nicht verarbeitet werden – „Text neu erkennen“ versucht es noch einmal.",
+    "detail_undated": "Dieses Dokument hat noch kein Datum.",
+    "notes": { "one": "1 Notiz zu diesem Dokument.", "other": "{count} Notizen zu diesem Dokument." },
+    "links": { "one": "Mit 1 Eintrag verknüpft.", "other": "Mit {count} Einträgen verknüpft." },
+    "family_no_text": {
+      "one": "In der Familie gibt es 1 Dokument ohne erkannten Text.",
+      "other": "In der Familie gibt es {count} Dokumente ohne erkannten Text."
+    },
+    "source": { "text_layer": "der Textebene", "ocr": "der Texterkennung (OCR)", "vision": "dem Bildmodell", "none": "–" },
+    "kind": {
+      "lab_report": "Laborbefund",
+      "letter": "Arztbrief",
+      "imaging_report": "Befund Bildgebung",
+      "vaccination_record": "Impfpass",
+      "prescription": "Rezept",
+      "medication_plan": "Medikationsplan",
+      "allergy_pass": "Allergiepass",
+      "sick_note": "Krankschreibung",
+      "invoice": "Rechnung",
+      "photo": "Foto",
+      "other": "Dokument"
+    }
+  }
+}

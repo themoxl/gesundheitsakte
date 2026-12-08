@@ -1,0 +1,67 @@
+{
+  "title": "Verknüpfungen",
+  "empty": "Noch nichts verknüpft.",
+  "add": "Verknüpfen",
+  "remove": "Verknüpfung zu „{{label}}“ entfernen",
+  "removed": "Verknüpfung entfernt.",
+  "created": "Verknüpft.",
+  "missing": "nicht mehr vorhanden",
+  "loadError": "Verknüpfungen konnten nicht geladen werden",
+  "direction": {
+    "out": "von hier zu diesem Eintrag",
+    "in": "von diesem Eintrag hierher"
+  },
+  "relations": {
+    "related": "Gehört zusammen",
+    "source": "Quelle",
+    "evidence": "Beleg",
+    "follow_up": "Folgetermin / Nachsorge"
+  },
+  "types": {
+    "document": "Dokument",
+    "document_page": "Dokumentseite",
+    "note": "Notiz",
+    "reminder": "Erinnerung",
+    "observation": "Messwert",
+    "observation_code": "Messgröße",
+    "person": "Person",
+    "provider": "Einrichtung",
+    "capture": "Erfassung"
+  },
+  "modules": {
+    "documents": "Dokumente",
+    "notes": "Notizen",
+    "persons": "Personen",
+    "providers": "Einrichtungen",
+    "reminders": "Erinnerungen",
+    "labs": "Labor",
+    "vitals": "Vitalwerte",
+    "episodes": "Krankheitsepisoden",
+    "conditions": "Diagnosen",
+    "allergies": "Allergien",
+    "procedures": "Untersuchungen",
+    "immunizations": "Impfungen",
+    "medications": "Medikamente",
+    "pharmacy": "Hausapotheke",
+    "checkups": "Vorsorge",
+    "imaging": "Bildgebung"
+  },
+  "dialog": {
+    "title": "Verknüpfen",
+    "search": "Eintrag suchen …",
+    "hint": "Mindestens zwei Zeichen eingeben – gesucht wird in Dokumenten, Notizen und allen Bereichen.",
+    "none": "Nichts gefunden für „{{q}}“.",
+    "relation": "Beziehung",
+    "direction": "Richtung",
+    "forward": "Dieser Eintrag → Ziel",
+    "backward": "Ziel → dieser Eintrag",
+    "selected": "Ausgewählt",
+    "submit": "Verknüpfen"
+  },
+  "errors": {
+    "cross_person_link": "Einträge verschiedener Personen lassen sich nicht verknüpfen.",
+    "self_link": "Ein Eintrag kann nicht mit sich selbst verknüpft werden.",
+    "unknown_target_type": "Diese Art von Eintrag lässt sich nicht verknüpfen.",
+    "not_found": "Der Eintrag wurde nicht gefunden."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "thea": {
+    "reminder": "Reminder",
+    "show": "Show",
+    "overdue": {
+      "one": "1 reminder is overdue: “{title}”, due since {date}.",
+      "other": "{count} reminders are overdue, the oldest since {date}: “{title}”."
+    },
+    "soon": {
+      "one": "1 reminder is due within {days} days: “{title}” on {date}.",
+      "other": "{count} reminders are due within {days} days, next “{title}” on {date}."
+    },
+    "next": "Next: “{title}” on {date}.",
+    "none": "No open reminders.",
+    "family_overdue": {
+      "one": "1 reminder in the family is overdue.",
+      "other": "{count} reminders in the family are overdue."
+    },
+    "family_soon": {
+      "one": "1 reminder in the family is due within {days} days.",
+      "other": "{count} reminders in the family are due within {days} days."
+    }
+  },
+  "digest": {
+    "title": { "one": "Health record: 1 reminder due", "other": "Health record: {count} reminders due" },
+    "overdue": "Overdue:",
+    "upcoming": "Due soon:",
+    "line_overdue": "{person}: {title} (due since {date})",
+    "line_due": "{person}: {title} (due {date})",
+    "more": "… more in the app.",
+    "none_title": "Health record: nothing due",
+    "none": "No reminder is due at the moment."
+  },
+  "test": {
+    "title": "Health record: test message",
+    "body": "This test message shows that notifications arrive."
+  }
+}

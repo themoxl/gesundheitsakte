@@ -1,0 +1,141 @@
+{
+  "nav": { "title": "Krankheitsepisoden" },
+  "noPerson": "Bitte zuerst eine Person anlegen oder auswählen.",
+  "list": {
+    "title": "Krankheitsepisoden",
+    "empty": "Noch keine Krankheitsepisode erfasst.",
+    "emptyAction": "Erste Episode beginnen",
+    "new": "Neue Episode",
+    "open": "läuft",
+    "closed": "beendet"
+  },
+  "fields": {
+    "title": "Bezeichnung",
+    "startedAt": "Beginn",
+    "endedAt": "Ende",
+    "notes": "Notizen",
+    "status": "Status",
+    "readings": "Messungen",
+    "max": "Höchster Wert",
+    "lastAdministration": "Letzte Gabe",
+    "time": "Zeitpunkt",
+    "temperature": "Temperatur",
+    "site": "Messort",
+    "symptom": "Symptom",
+    "symptomLabel": "Beschreibung",
+    "intensity": "Stärke",
+    "medication": "Mittel",
+    "dose": "Menge (wie notiert)",
+    "note": "Notiz",
+    "source": "Quelle"
+  },
+  "sites": {
+    "none": "keine Angabe",
+    "ear": "Ohr",
+    "forehead": "Stirn",
+    "oral": "Mund",
+    "axillary": "Achsel",
+    "rectal": "rektal"
+  },
+  "intensity": {
+    "0": "0 – keine",
+    "1": "1 – leicht",
+    "2": "2 – deutlich",
+    "3": "3 – stark",
+    "short": "{{value}}/3"
+  },
+  "detail": {
+    "running": "läuft seit {{duration}}",
+    "range": "{{start}} bis {{end}}",
+    "close": "Episode beenden",
+    "reopen": "Wieder öffnen",
+    "closed": "Episode beendet.",
+    "edit": "Episode bearbeiten",
+    "delete": "Episode löschen",
+    "deleteConfirm": "Episode wirklich löschen? Symptome werden gelöscht, Messwerte und Gaben bleiben erhalten.",
+    "deleted": "Episode gelöscht.",
+    "chart": "Fieberkurve",
+    "chartAria": "Fieberkurve mit Gaben und Symptomen",
+    "chartEmpty": "Noch keine Temperaturmessung in dieser Episode.",
+    "readings": "Temperaturmessungen",
+    "symptoms": "Symptome",
+    "administrations": "Gabenprotokoll",
+    "noReadings": "Noch keine Messung.",
+    "noSymptoms": "Noch kein Symptom notiert.",
+    "noAdministrations": "Noch keine Gabe notiert.",
+    "fromVitals": "aus Vitalwerten",
+    "recordOnly": "Nur Protokoll – die App gibt keine Dosier- oder Zeitempfehlungen.",
+    "facts": "Überblick",
+    "selected": "Ausgewählter Eintrag",
+    "deleteReading": "Messung löschen",
+    "deleteEntry": "Eintrag löschen",
+    "notLinked": "Diese Messung stammt aus den Vitalwerten und wird dort bearbeitet."
+  },
+  "last": {
+    "none": "Noch keine Gabe notiert.",
+    "line": "Letzte Gabe: {{what}} vor {{ago}}",
+    "lineAt": "Letzte Gabe: {{what}} am {{at}}"
+  },
+  "ago": {
+    "lessThanMinute": "< 1 min",
+    "hm": "{{h}} h {{m}} min",
+    "h": "{{h}} h",
+    "m": "{{m}} min",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tagen",
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten"
+  },
+  "chart": {
+    "temperature": "Temperatur",
+    "symptoms": "Symptome",
+    "administration": "Gabe"
+  },
+  "quick": {
+    "fever": "Fieber messen",
+    "feverHint": "Temperatur zur laufenden Episode",
+    "administration": "Gabe notieren",
+    "administrationHint": "Was wurde wann gegeben",
+    "symptom": "Symptom",
+    "symptomHint": "Beschwerde mit Stärke 0–3",
+    "episode": "Episode",
+    "episodeRunning": "Episode „{{title}}“ läuft seit {{duration}}",
+    "noEpisode": "Keine laufende Episode.",
+    "startEpisode": "Neue Episode beginnen",
+    "newEpisodeTitle": "Bezeichnung der neuen Episode",
+    "saved": "Gespeichert.",
+    "chooseSymptom": "Symptom wählen",
+    "medicationPlaceholder": "z. B. Fiebersaft",
+    "dosePlaceholder": "z. B. 1 Messlöffel",
+    "temperaturePlaceholder": "38,5"
+  },
+  "defaults": {
+    "feverTitle": "Fieber",
+    "episodeTitle": "Infekt"
+  },
+  "widget": {
+    "title": "Krankheitsepisode",
+    "none": "Keine laufende Episode.",
+    "open": "Öffnen",
+    "readings": "{{count}} Messungen",
+    "max": "höchster Wert {{value}} °C"
+  },
+  "summary": {
+    "title": "Krankheitsepisode",
+    "episode": "Episode",
+    "readings": "Temperaturmessungen",
+    "symptoms": "Symptome",
+    "administrations": "Gaben"
+  },
+  "errors": {
+    "implausible_value": "Der Wert liegt außerhalb des plausiblen Bereichs (Tippfehler?).",
+    "unknown_code": "Der Katalog für Körpertemperatur fehlt.",
+    "episode_mismatch": "Die Episode gehört nicht zu dieser Person.",
+    "not_episode_reading": "Nur hier erfasste Messungen können hier gelöscht werden.",
+    "invalid_range": "Das Ende liegt vor dem Beginn.",
+    "invalid_number": "Bitte eine Zahl eingeben, z. B. 38,5.",
+    "label_required": "Bitte eine Beschreibung eingeben."
+  }
+}

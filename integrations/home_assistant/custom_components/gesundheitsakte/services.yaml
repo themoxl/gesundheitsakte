@@ -1,0 +1,123 @@
+ask:
+  name: Ask Gesundheitsakte
+  description: Ask the person's configured local AI using the explicitly permitted record area. Returns a response only.
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gesundheitsakte
+    module:
+      default: vitals
+      selector:
+        select:
+          options: [vitals, labs, journal, reminders, allergies, checkups, conditions, ecg, emergency, imaging, immunizations, medications, pharmacy, procedures, profile, notes, documents, episodes, trends, timeline]
+    question:
+      required: true
+      selector:
+        text:
+          multiline: true
+    from:
+      selector:
+        date: {}
+    to:
+      selector:
+        date: {}
+create_lab_report:
+  name: Create local laboratory report
+  description: Return a source-linked report of verified values. Cloud AI always requires approval in Gesundheitsakte itself.
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gesundheitsakte
+    question:
+      selector:
+        text:
+          multiline: true
+    from:
+      selector:
+        date: {}
+    to:
+      selector:
+        date: {}
+send_measurement:
+  name: Send selected sensor measurement
+  description: Send the state, unit and measurement timestamp of explicitly selected physical sensor entities. Uses the entity mapping unless a code is provided.
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gesundheitsakte
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: sensor
+          multiple: true
+    code:
+      selector:
+        text: {}
+    group_key:
+      selector:
+        text: {}
+list_reminders:
+  name: List reminders
+  description: Explicitly retrieve the person's open reminder titles, dates and IDs. Does not store reminder text in entities.
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gesundheitsakte
+complete_reminder:
+  name: Complete reminder
+  description: Explicitly mark one existing reminder done. This does not record medication ingestion.
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gesundheitsakte
+    reminder_id:
+      required: true
+      selector:
+        text: {}
+log_event:
+  name: Record journal event
+  description: Record an explicitly observed non-medication activity or observation. The system never infers health events automatically.
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: gesundheitsakte
+    kind:
+      required: true
+      selector:
+        select:
+          options: [sport, sleep, stress, coffee, meal, illness, observation, other]
+    title:
+      required: true
+      selector:
+        text: {}
+    start_at:
+      required: true
+      selector:
+        datetime: {}
+    end_at:
+      selector:
+        datetime: {}
+    description:
+      selector:
+        text:
+          multiline: true
+    tags:
+      selector:
+        text:
+          multiple: true
+    source_ref:
+      selector:
+        text: {}

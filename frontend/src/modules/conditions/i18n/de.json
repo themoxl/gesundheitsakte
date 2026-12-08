@@ -1,0 +1,107 @@
+{
+  "nav": { "title": "Diagnosen" },
+  "noPerson": "Bitte zuerst eine Person anlegen.",
+  "managePersons": "Personen verwalten",
+  "search": "Diagnose oder Code suchen",
+  "actions": {
+    "new": "Neue Diagnose",
+    "first": "Erste Diagnose erfassen"
+  },
+  "empty": {
+    "title": "Noch keine Diagnosen erfasst.",
+    "text": "Diagnosen werden so erfasst, wie sie im Arztbrief oder Befund stehen.",
+    "noResults": "Keine Diagnose passt zu Filter oder Suche."
+  },
+  "filter": { "label": "Status", "all": "Alle" },
+  "columns": { "code": "ICD-10" },
+  "status": {
+    "active": "aktiv",
+    "resolved": "abgeklungen",
+    "suspected": "Verdacht laut Befund",
+    "excluded": "Ausschluss",
+    "unset": "nicht angegeben"
+  },
+  "fields": {
+    "displayText": "Diagnose",
+    "icd10Code": "ICD-10-GM-Code",
+    "status": "Status",
+    "onset": "Beginn",
+    "resolved": "Abgeklungen",
+    "recordedOn": "Laut Befund vom",
+    "provider": "Arzt / Einrichtung",
+    "providerText": "Arzt / Einrichtung (Freitext)",
+    "note": "Notiz",
+    "origin": "Herkunft",
+    "source": "Quelle",
+    "sourceDocument": "Quelldokument"
+  },
+  "hints": {
+    "partialDate": "JJJJ, JJJJ-MM oder JJJJ-MM-TT (auch MM.JJJJ)",
+    "code": "Genau wie gedruckt, z. B. „J45.0 G“",
+    "icdMissing": "Code-Vorschläge gibt es, sobald die ICD-10-GM importiert ist (Einstellungen › Diagnosen).",
+    "displayText": "Wortlaut wie im Befund",
+    "recordedOn": "Datum des Arztbriefs oder Befunds",
+    "providerText": "Nur ausfüllen, wenn die Einrichtung nicht in der Liste steht"
+  },
+  "origin": { "manual": "manuell", "capture": "aus Erfassung" },
+  "icd": {
+    "official": "laut ICD-10-GM {{version}}",
+    "officialNoVersion": "laut ICD-10-GM",
+    "suggestions": "ICD-10-GM-Vorschläge"
+  },
+  "details": { "empty": "Wähle eine Diagnose aus der Liste oder lege eine neue an." },
+  "form": {
+    "createTitle": "Neue Diagnose",
+    "editTitle": "Diagnose bearbeiten",
+    "invalid": "Ungültige Angabe – bitte prüfen.",
+    "noProvider": "– keine Auswahl –",
+    "noDocument": "– kein Dokument –"
+  },
+  "source": {
+    "none": "Kein Quelldokument verknüpft.",
+    "emptyText": "Verknüpfe den Arztbrief oder Befund, in dem die Diagnose steht.",
+    "count_one": "{{count}} Dokument",
+    "count_other": "{{count}} Dokumente",
+    "document": "Dokument",
+    "choose": "Dokument verknüpfen",
+    "link": "Verknüpfen",
+    "unlink": "Verknüpfung lösen",
+    "linked": "Dokument verknüpft.",
+    "unlinked": "Verknüpfung gelöst.",
+    "noDocuments": "Für diese Person gibt es noch keine Dokumente."
+  },
+  "delete": {
+    "title": "Diagnose löschen?",
+    "text": "„{{name}}“ und ihre Verknüpfungen werden gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "toast": {
+    "created": "Diagnose angelegt.",
+    "saved": "Diagnose gespeichert.",
+    "deleted": "Diagnose gelöscht."
+  },
+  "reviewer": {
+    "documentDate": "Datum des Briefs",
+    "provider": "Einrichtung (wie gedruckt)",
+    "diagnosis": "Diagnose {{n}}",
+    "include": "übernehmen",
+    "printed": "Gedruckt: „{{text}}“",
+    "empty": "Im Dokument wurden keine Diagnosen gefunden."
+  },
+  "settings": {
+    "title": "Diagnosen",
+    "icdTitle": "ICD-10-GM (BfArM)",
+    "imported": "importiert",
+    "notImported": "nicht importiert",
+    "count": "Codes",
+    "version": "Version",
+    "format": "Format",
+    "importedAt": "Importiert am",
+    "formats": { "claml": "ClaML (XML)", "text": "Systematik (Text)" },
+    "howTitle": "ICD-10-GM importieren",
+    "why": "Die ICD-10-GM wird nicht mitgeliefert. Sie dient nur der Code-Suche und zeigt neben einem gedruckten Code den amtlichen Titel. Erfasste Diagnosen bleiben, wie sie im Befund stehen.",
+    "step1": "Systematik (ClaML oder Metadaten/ASCII) beim BfArM herunterladen:",
+    "step2": "ZIP-, XML- oder *_kodes.txt-Datei auf dem Server ablegen.",
+    "step3": "Im Ordner backend importieren (ein erneuter Import ersetzt die Tabelle):",
+    "notice": "Quelle: BfArM im Auftrag des BMG. Die Inhalte werden unverändert übernommen; die Daten stehen nicht unter der Lizenz dieser App."
+  }
+}

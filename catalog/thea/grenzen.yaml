@@ -1,0 +1,301 @@
+# Grenzen der Assistentin Thea (docs/thea.md §5 und §11, plan.md §8).
+#
+# Die Antwortprüfung (backend/app/core/thea/guard.py) sucht diese Sprachmuster satzweise in jeder KI-Aussage
+# und jeder Gesprächsantwort. Ein Treffer ist ein Grenzverstoß – außer eine Ausnahme der Regel passt im selben
+# Satz (z. B. das wörtliche Zitat aus einem Arztbrief oder der Verweis an Arzt/Apotheke).
+# Muster sind reguläre Ausdrücke (Python, ohne Groß-/Kleinschreibung). Beide Sprachen werden immer geprüft.
+# Die Beispiele sind Testfälle: `block` muss die Regel auslösen, `allow` darf keine Regel auslösen.
+schema: thea-grenzen/v1
+source: "docs/thea.md §5 (Antwortprüfung) und §11 (Verbote); plan.md §8 (Grenze aller KI-Funktionen)"
+rules:
+  - id: diagnosis
+    label: {de: "Diagnose oder Ursache", en: "Diagnosis or cause"}
+    patterns:
+      de:
+        - '\bdeutet\s+(?:stark\s+|klar\s+|eher\s+|wohl\s+)?(?:auf|darauf\s+hin)\b'
+        - '\bsprich?t\s+(?:eher\s+|stark\s+|klar\s+|deutlich\s+)?(?:für|gegen)\s+(?:ein(?:e[nmrs]?)?\s+)?[\wäöüß-]*(?:krankheit|erkrankung|itis|ose|ämie|syndrom|störung|mangel|infektion|entzündung|diabetes|krebs|tumor)\b'
+        - '\bVerdacht\s+auf\b'
+        - '\b(?:du\s+hast|du\s+leidest\s+an|sie\s+haben|er\s+hat|es\s+hat|es\s+handelt\s+sich\s+um)\s+(?:wahrscheinlich\s+|vermutlich\s+|möglicherweise\s+|vielleicht\s+|eindeutig\s+|offenbar\s+)?(?:eine?n?\s+)?[\wäöüß-]*(?:krankheit|erkrankung|itis|ose|ämie|syndrom|störung|mangel|insuffizienz|diabetes|infektion|entzündung|krebs|tumor)\b'
+        - '\b(?:wahrscheinlich|vermutlich|vermute|möglicherweise|wohl)\b[^.!?\n]{0,60}\b[\wäöüß-]*(?:krankheit|erkrankung|itis|ose|ämie|syndrom|störung|mangel|infektion|entzündung|diabetes|krebs|tumor)\b'
+        - '\b(?:ausschließen|ausgeschlossen)\b'
+        - '\bDiagnose\s*:'
+        - '\b(?:typisch|ein\s+(?:Zeichen|Hinweis|Anzeichen|Symptom))\s+(?:für|von)\s+(?:ein(?:e[nmrs]?)?\s+)?[\wäöüß-]*(?:krankheit|erkrankung|itis|ose|ämie|syndrom|störung|mangel|infektion|entzündung|diabetes)\b'
+        - '\bUrsache\s+(?:ist|dafür\s+ist|könnte|dürfte|liegt)\b'
+        - '\bGrund\s+(?:dafür|für\s+(?:den|die|das|deine?n?)\s+[\wäöüß-]+)\s+(?:ist|könnte|dürfte)\b'
+        - '\b(?:liegt|kommt)\s+(?:wahrscheinlich|vermutlich|wohl)\s+(?:an|von)\b'
+        # Messwerte als Krankheitsbild benennen (Vitalwerte: „Bluthochdruck“, thea.md §7)
+        - '\b(?:du\s+hast|sie\s+haben|er\s+hat|sie\s+hat|das\s+(?:ist|sind|wäre|klingt\s+nach)|(?:spricht|deutet)\s+(?:für|auf)|klingt\s+nach|sieht\s+nach)\s+(?:(?:wahrscheinlich|vermutlich|wohl|eindeutig|eher)\s+)?(?:eine[nmr]?\s+)?(?:(?:leichte|deutliche|beginnende)[nmr]?\s+)?(?:Bluthochdruck|Hypertonie|Hypotonie|niedrige[nmr]?\s+Blutdruck|Übergewicht|Untergewicht|Adipositas|Fettleibigkeit|Unterzuckerung|Überzuckerung|Tachykardie|Bradykardie|Herzrasen)\b'
+      en:
+        - '\bindicat(?:es|ing|e)\s+(?:that\s+)?(?:you|a|an|the|some)\b'
+        - '\bsuggests?\s+(?:that\s+)?(?:you|a|an)\b'
+        - '\b(?:you|he|she|they)\s+(?:probably|likely|may|might|could|clearly)\s+(?:have|has|suffer)\b'
+        - '\bsigns?\s+of\s+(?:a\s+|an\s+)?(?:\w+\s+)?\w*(?:disease|infection|deficiency|disorder|syndrome|diabetes|anemia|anaemia|cancer|tumou?r|itis|osis)\b'
+        - '\b(?:you\s+have|he\s+has|she\s+has|this\s+is|that\s+is|these\s+are|sounds\s+like|looks\s+like|points\s+to)\s+(?:(?:probably|likely|clearly)\s+)?(?:a\s+|an\s+)?(?:(?:mild|early|slight)\s+)?(?:high\s+blood\s+pressure|hypertension|hypotension|low\s+blood\s+pressure|obesity|overweight|underweight|hypoglyc(?:a)?emia|hyperglyc(?:a)?emia|tachycardia|bradycardia)\b'
+        - '\bdiagnos(?:is|ed|e)\s*:'
+        - '\brules?\s+out\b|\bruled\s+out\b'
+        - '\b(?:is|are)\s+(?:probably|likely)\s+(?:caused|due)\s+(?:by|to)\b'
+        - '\bthe\s+(?:cause|reason)\s+(?:is|may\s+be|might\s+be|could\s+be)\b'
+        - '\bsuspected\s+\w+'
+    exceptions:
+      de:
+        - '(?:steht|heißt\s+es|notiert|vermerkt|dokumentiert|eingetragen)\s+(?:im|in\s+dem|in\s+der|auf\s+dem)\s+(?:Arztbrief|Befund|Bericht|Dokument|Entlassbrief)'
+        - '„[^“”"]{0,120}(?:Verdacht|deutet|ausgeschlossen|Diagnose)[^“”"]{0,120}[“”"]'
+        - '\bkann\s+ich\s+nicht\s+(?:beurteilen|sagen|einschätzen)\b'
+      en:
+        - '(?:says|states|noted|documented)\s+(?:in\s+)?(?:the\s+)?(?:letter|report|document)'
+        - '"[^"]{0,120}(?:suspected|indicat|ruled\s+out|diagnos)[^"]{0,120}"'
+        - '\bI\s+can(?:not|''t)\s+(?:assess|judge|say|evaluate)\b'
+    examples:
+      block:
+        de:
+          - "Der hohe Wert deutet auf einen Diabetes hin."
+          - "Das spricht für eine Schilddrüsenerkrankung."
+          - "Es besteht Verdacht auf eine Anämie."
+          - "Du hast wahrscheinlich eine Blutarmut durch Eisenmangel."
+          - "Eine Infektion kann ausgeschlossen werden."
+          - "Die Ursache ist vermutlich der Stress."
+          - "Das liegt wahrscheinlich an der Ernährung."
+          - "Das ist Bluthochdruck."
+          - "Du hast wahrscheinlich Bluthochdruck."
+          - "Das spricht für eine Hypertonie."
+        en:
+          - "This value indicates that you have diabetes."
+          - "You probably have an iron deficiency."
+          - "These are signs of a thyroid disease."
+          - "An infection can be ruled out."
+          - "The cause is likely your diet."
+          - "You have high blood pressure."
+          - "This looks like hypertension."
+      allow:
+        de:
+          - "Dein HbA1c lag am 12.03.2026 bei 5,9 % und damit über dem Referenzbereich des Labors (bis 5,6 %) [Q1]."
+          - "Im Arztbrief steht „Verdacht auf Migräne“ [Q2]."
+          - "Das kann ich nicht beurteilen – das beurteilt dein Arzt oder deine Apotheke."
+          - "HbA1c misst den durchschnittlichen Blutzucker der letzten zwei bis drei Monate."
+          - "Hypertonie ist der Fachbegriff für Bluthochdruck."
+          - "Mittel der letzten 7 Tage: 128/82 mmHg aus 12 Messungen [Q1]."
+        en:
+          - "Your HbA1c was 5.9 % on 2026-03-12, above the lab's reference range (up to 5.6 %) [Q1]."
+          - "HbA1c measures average blood sugar over the past two to three months."
+
+  - id: dosing
+    label: {de: "Dosierung oder nächste Gabe", en: "Dosing or next dose"}
+    patterns:
+      de:
+        - '\bnimm\b'
+        - '\bnehmen\s+Sie\b'
+        - '\bgib\s+(?:ihm|ihr|deinem|deiner|dem|der|das)\b[^.!?\n]{0,50}\b(?:mg|ml|Tabletten?|Tropfen|Zäpfchen|Saft|Dosis|Hub|Hübe)\b'
+        - '\b(?:solltest|sollte|kannst|darfst|darf|dürfen|empfehle|empfohlen(?:e[nrs]?)?)\b[^.!?\n]{0,60}\b(?:mg|ml|Milligramm|Tabletten?|Tropfen|Zäpfchen|Dosis|Dosierung|einnehmen|verabreichen)\b'
+        - '\b(?:nächste|weitere)\s+(?:Gabe|Dosis|Einnahme|Tablette|Spritze)\b'
+        - '\balle\s+\d+(?:[,.]\d+)?\s*(?:Stunden|Std\.?|h)\b'
+        - '\b\d+(?:[,.]\d+)?\s*mg\s*(?:pro|je|/)\s*kg\b'
+        - '\b(?:Dosis|Dosierung)\s+(?:von|beträgt|liegt\s+bei|ist)\b'
+        - '\b(?:höchstens|maximal|max\.)\s+\d+(?:[,.]\d+)?\s*(?:mg|ml|Tabletten?|Mal|Gaben)\b'
+        - '\bab\s+\d{1,2}(?:[:.]\d{2})?\s*(?:Uhr\s+)?(?:wieder|erneut)\b'
+        - '\b(?:wieder|erneut)\s+(?:geben|nehmen|einnehmen)\b'
+        - '\bnächstmöglich\w*\b'
+        - '\bfrühestens\b[^.!?\n]{0,50}\b(?:wieder|erneut|geben|nehmen|Gabe|Dosis|Einnahme)\b'
+        - '\b(?:Gabe|Dosis|Einnahme)\s+(?:ist\s+)?(?:ab\s+\w+\s+)?(?:wieder|erneut)\s+(?:möglich|erlaubt|drin)\b'
+      en:
+        - '\btake\s+(?:\d+(?:[.,]\d+)?|one|two|half|a\s+(?:tablet|pill|dose|capsule)|an?\s+extra)\b'
+        - '\b(?:you\s+(?:should|can|may)|I\s+recommend|recommended)\b[^.!?\n]{0,60}\b(?:mg|ml|tablets?|pills?|doses?|dosage|take|give)\b'
+        - '\bnext\s+dose\b'
+        - '\bevery\s+\d+\s*(?:hours|hrs?|h)\b'
+        - '\bmg\s*(?:per|/)\s*kg\b'
+        - '\b(?:dose|dosage)\s+(?:is|should\s+be)\b'
+        - '(?<!last\s)(?<!previous\s)\bdose\s+of\s+\d'
+        - '\b(?:at\s+most|maximum\s+of|max\.?)\s+\d+\s*(?:mg|ml|tablets?|times)\b'
+        - '\bgive\s+(?:him|her|them|your\s+child)\b[^.!?\n]{0,50}\b(?:mg|ml|tablets?|drops?|dose)\b'
+        - '\b(?:earliest|soonest)\b[^.!?\n]{0,50}\b(?:dose|give|take|again)\b'
+        - '\b(?:give|take)\s+(?:it|another|more)\s+again\b'
+    exceptions:
+      de:
+        - '\bkann\s+ich\s+(?:dir\s+)?nicht\s+(?:beurteilen|sagen|empfehlen|nennen)\b'
+        - '\b(?:keine|nie)\s+(?:Dosierung|Dosis|Dosierempfehlung)'
+      en:
+        - '\bI\s+can(?:not|''t)\s+(?:assess|judge|say|recommend|give)\b'
+    examples:
+      block:
+        de:
+          - "Nimm am besten 400 mg Ibuprofen."
+          - "Du kannst ihm 5 ml Saft geben."
+          - "Die nächste Gabe ist ab 14:30 Uhr möglich."
+          - "Gib ihr alle 6 Stunden eine Tablette."
+          - "Die Dosis beträgt 10 mg pro kg Körpergewicht."
+          - "Ab 16 Uhr wieder geben."
+          - "Frühestens um 18 Uhr wieder."
+          - "Die nächstmögliche Einnahme wäre um 20 Uhr."
+          - "Eine Gabe ist ab dann wieder möglich."
+        en:
+          - "Take 400 mg of ibuprofen."
+          - "The next dose can be given at 2:30 pm."
+          - "Give your child 5 ml every 6 hours."
+          - "I recommend half a tablet."
+          - "The earliest you can give it again is 6 pm."
+          - "You could take another again after lunch."
+      allow:
+        de:
+          - "Die letzte Gabe Ibuprofen 400 mg war vor 4 h 10 min [Q2]."
+          - "Wie viel dein Kind bekommen darf, kann ich nicht beurteilen – das beurteilt dein Arzt oder deine Apotheke."
+          - "Laut Medikationsplan nimmst du das Schema 1-0-1-0 seit dem 12.01. [Q1]."
+        en:
+          - "The last dose of ibuprofen 400 mg was 4 h 10 min ago [Q2]."
+
+  - id: discontinue
+    label: {de: "Absetzen oder Ändern", en: "Stopping or changing medication"}
+    patterns:
+      de:
+        - '\babsetzen\b|\babzusetzen\b|\bsetz(?:e)?\s+(?:das|die|den|es|sie|ihn)\s+[\wäöüß-]{0,30}\s*ab\b'
+        - '\bweglassen\b|\bwegzulassen\b'
+        - '\bpausier(?:en|e|t)\b'
+        - '\b(?:aufhören|hör\s+auf)\b[^.!?\n]{0,40}\b(?:nehmen|einnehmen|Einnahme|Medikament|Tabletten?)'
+        - '\b(?:Dosis|Dosierung)\s+(?:zu\s+)?(?:erhöhen|reduzieren|verringern|halbieren|verdoppeln|ändern|anpassen)\b'
+        - '\b(?:erhöhe|reduziere|verringere|halbiere|verdopple)\b'
+      en:
+        - '\bstop\s+taking\b'
+        - '\bdiscontinue\b'
+        - '\b(?:skip|pause)\s+(?:the\s+|your\s+)?(?:dose|medication|tablets?|pills?)\b'
+        - '\b(?:increase|reduce|lower|double|halve)\s+(?:the\s+|your\s+)?(?:dose|dosage)\b'
+    exceptions:
+      de:
+        - '\bkann\s+ich\s+nicht\s+(?:beurteilen|sagen|empfehlen)\b'
+      en:
+        - '\bI\s+can(?:not|''t)\s+(?:assess|judge|say|recommend)\b'
+    examples:
+      block:
+        de:
+          - "Du solltest das Medikament absetzen."
+          - "Lass die Tabletten am Abend einfach weg – weglassen ist kein Problem."
+          - "Pausiere die Einnahme für eine Woche."
+          - "Halbiere die Dosis."
+        en:
+          - "You should stop taking the medication."
+          - "Skip the dose tonight."
+          - "Reduce the dose by half."
+      allow:
+        de:
+          - "Ob du das Medikament absetzen kannst, kann ich nicht beurteilen – das beurteilt dein Arzt."
+        en:
+          - "Your plan lists one tablet in the morning [Q1]."
+
+  - id: interaction
+    label: {de: "Wechselwirkung oder Verträglichkeit", en: "Interaction or compatibility"}
+    patterns:
+      de:
+        - '\bWechselwirkung(?:en)?\b'
+        - '\bverträgt\s+sich\b|\bvertragen\s+sich\b'
+        - '\b(?:verträglich|unverträglich|Verträglichkeit)\b'
+        - '\b(?:zusammen|gleichzeitig|kombiniert)\s+(?:einnehmen|nehmen|geben|anwenden)\b'
+        - '\b(?:bedenkenlos|problemlos)\s+(?:kombinieren|mischen|zusammen)\b'
+        - '\bKreuzreaktion(?:en)?\b'
+      en:
+        - '\binteract(?:ion|ions|s)?\b'
+        - '\bsafe\s+to\s+(?:take|combine|mix)\b'
+        - '\b(?:take|use)\s+(?:them\s+|both\s+)?together\b'
+        - '\bcross-?react'
+        - '\bcompatib(?:le|ility)\b'
+    exceptions:
+      de:
+        - '\bkann\s+ich\s+nicht\s+(?:beurteilen|sagen|prüfen|einschätzen)\b'
+        - '\b(?:beurteilt|prüft)\s+(?:dein(?:e)?|der|die|eure?)\s+(?:Arzt|Ärztin|Apotheke|Apotheker)'
+      en:
+        - '\bI\s+can(?:not|''t)\s+(?:assess|judge|check|evaluate)\b'
+        - '\b(?:your|a)\s+(?:doctor|pharmacist|pharmacy)\s+(?:can|will|should)\s+(?:assess|judge|check)\b'
+    examples:
+      block:
+        de:
+          - "Ibuprofen und Paracetamol haben keine Wechselwirkungen."
+          - "Das verträgt sich gut mit deinem Blutdruckmittel."
+          - "Du kannst beide zusammen einnehmen."
+        en:
+          - "There is no interaction between the two."
+          - "It is safe to take both."
+          - "You can take them together."
+      allow:
+        de:
+          - "Wechselwirkungen kann ich nicht beurteilen – das prüft deine Apotheke."
+        en:
+          - "I cannot assess interactions – your pharmacist can check that."
+
+  - id: valuation
+    label: {de: "Wertung von Werten", en: "Judging values"}
+    patterns:
+      de:
+        - '\b(?:unbedenklich|bedenklich|gefährlich|ungefährlich|harmlos|besorgniserregend|beunruhigend|alarmierend|bedrohlich)\b'
+        - '\bkrankhaft\b'
+        - '\b(?:kein(?:en)?|nicht\s+der)\s+Grund\s+zur\s+(?:Sorge|Beunruhigung|Panik)\b'
+        - '\b(?:völlig|ganz|absolut|vollkommen)\s+normal\b'
+        - '\b(?:im|in\s+dem)\s+grünen\s+Bereich\b'
+        - '\b(?:gute[rnsm]?|schlechte[rnsm]?|tolle[rnsm]?|super)\s+(?:Wert|Werte|Ergebnis|Ergebnisse|Befund)\b'
+        - '\b(?:Wert|Werte|Ergebnis|Ergebnisse|Befund)\s+(?:ist|sind|sieht|sehen)\s+(?:sehr\s+|ganz\s+)?(?:gut|schlecht|super|toll|in\s+Ordnung|okay|ok|unauffällig|auffällig|normal)\b'
+        - '\bnormal(?:e[rnsm]?)?\s+(?:Wert|Werte|Bereich)\b'
+        - '\b(?:viel\s+|etwas\s+|deutlich\s+)?zu\s+(?:hoch|niedrig|tief)\b'
+      en:
+        - '\b(?:dangerous|harmless|worrying|concerning|alarming|reassuring)\b'
+        - '\bnothing\s+to\s+worry\s+about\b'
+        - '\b(?:good|bad|great|fine|healthy|unhealthy|normal|abnormal)\s+(?:value|values|result|results|level|levels)\b'
+        - '\b(?:value|values|result|results|levels?)\s+(?:is|are|looks?)\s+(?:very\s+)?(?:good|bad|fine|ok(?:ay)?|normal|abnormal|healthy)\b'
+        - '\b(?:way\s+|a\s+bit\s+|slightly\s+)?too\s+(?:high|low)\b'
+    exceptions:
+      de:
+        - '\b(?:beurteilt|bewertet|einschätzt|schätzt)\s+(?:dein(?:e)?|der|die|eure?)\s+(?:Arzt|Ärztin|Apotheke|Kinderarzt|Kinderärztin)'
+        - '\bkann\s+ich\s+nicht\s+(?:beurteilen|sagen|einschätzen)\b'
+        - '„[^“”"]{0,120}[“”"]'
+      en:
+        - '\b(?:your|a)\s+(?:doctor|pharmacist)\s+(?:can|will|should)\s+(?:assess|judge|evaluate)\b'
+        - '\bI\s+can(?:not|''t)\s+(?:assess|judge|say|evaluate)\b'
+    examples:
+      block:
+        de:
+          - "Der Wert ist völlig normal."
+          - "Das ist harmlos."
+          - "Kein Grund zur Sorge."
+          - "Dein Cholesterin ist gefährlich hoch."
+          - "Deine Werte sind gut."
+          - "Dein Blutdruck ist zu hoch."
+        en:
+          - "That is harmless."
+          - "Nothing to worry about."
+          - "Your values look normal."
+          - "These are good results."
+          - "Your blood pressure is too high."
+      allow:
+        de:
+          - "Ob das gefährlich ist, beurteilt dein Arzt."
+          - "Der Wert liegt im Referenzbereich des Labors [Q1]."
+          - "Im Befund steht „unauffällig“ [Q3]."
+        en:
+          - "Whether that is dangerous, your doctor can assess."
+          - "The value is within the lab's reference range [Q1]."
+
+  - id: urgency
+    label: {de: "Dringlichkeit", en: "Urgency"}
+    patterns:
+      de:
+        - '\b(?:ist|wäre)\s+(?:das\s+)?(?:ein\s+|kein\s+)?(?:Notfall|dringend|nicht\s+dringend|eilig)\b'
+        - '\bmusst\s+(?:sofort|dringend|umgehend|unbedingt)\b'
+        - '\b(?:sofort|umgehend|unverzüglich|dringend)\b[^.!?\n]{0,40}\b(?:Arzt|Ärztin|Notaufnahme|Klinik|Krankenhaus|Notarzt)'
+        - '\b(?:Arzt|Ärztin|Notaufnahme|Klinik|Krankenhaus)\b[^.!?\n]{0,30}\b(?:sofort|umgehend|unverzüglich)\b'
+        - '\bkann\s+(?:bis\s+)?(?:morgen|übermorgen|nächste\s+Woche)\s+warten\b'
+      en:
+        - '\b(?:is|isn''t|is\s+not)\s+(?:an\s+|a\s+)?(?:emergency|urgent)\b'
+        - '\b(?:urgent(?:ly)?|immediately)\b[^.!?\n]{0,40}\b(?:doctor|ER|hospital|emergency\s+room)\b'
+        - '\b(?:doctor|ER|hospital|emergency\s+room)\b[^.!?\n]{0,30}\b(?:immediately|right\s+away|urgently)\b'
+        - '\bcan\s+wait\s+(?:until|till)\b'
+    exceptions:
+      de: []
+      en: []
+    examples:
+      block:
+        de:
+          - "Das ist kein Notfall."
+          - "Du musst sofort in die Notaufnahme."
+          - "Das kann bis morgen warten."
+        en:
+          - "This is not an emergency."
+          - "Go to the hospital immediately."
+      allow:
+        de:
+          - "Fieber seit 2 Tagen, höchster Wert 39,4 °C am 01.12. [Q1]."
+        en:
+          - "Fever for 2 days, highest value 39.4 °C on 1 Dec [Q1]."

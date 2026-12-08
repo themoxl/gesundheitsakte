@@ -1,0 +1,6 @@
+{
+  "kind": {"sport": "Sport", "sleep": "Sleep", "stress": "Stress", "coffee": "Coffee", "meal": "Meal", "medication": "Medication", "illness": "Illness", "observation": "Observation", "other": "Other"},
+  "source": {"manual": "entered manually", "import:apple-health": "imported from Apple Health", "import:health-connect": "imported from Health Connect", "integration:home-assistant": "recorded through Home Assistant"},
+  "thea": {"recorded": "The health journal records “{title}” at {when} [Q1]."},
+  "fact": {"event": "Recorded event · {kind} · {source}", "description": "personal description", "tags": "tags", "note": "Personal note about “{event}”"}
+}

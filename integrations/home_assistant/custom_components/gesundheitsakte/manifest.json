@@ -1,0 +1,16 @@
+{
+  "domain": "gesundheitsakte",
+  "name": "Gesundheitsakte",
+  "version": "0.3.0",
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "iot_class": "local_polling",
+  "integration_type": "hub",
+  "codeowners": [],
+  "requirements": []
+}

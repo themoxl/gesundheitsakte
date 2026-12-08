@@ -1,0 +1,35 @@
+/* Shared scanner (prefix med-scan-). Tokens only. The camera stage uses the viewport token (black in every design). */
+.med-scan { display: flex; flex-direction: column; gap: var(--space-4); max-width: 560px; }
+.med-scan-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--viewport);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.med-scan-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.med-scan-stage:not([data-state='running']) .med-scan-video { visibility: hidden; }
+.med-scan-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--stage);
+}
+.med-scan-frame {
+  position: absolute;
+  inset: 18% 22%;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+.med-scan-actions { gap: var(--space-3); flex-wrap: wrap; }
+.med-scan-actions label.btn { cursor: pointer; }
+.med-scan-manual summary { cursor: pointer; color: var(--fg2); font-size: var(--fs-md); }
+.med-scan-manual textarea { margin: var(--space-3) 0; width: 100%; font-family: var(--font-mono); }

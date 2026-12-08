@@ -1,0 +1,78 @@
+schema: checkups/v1
+source: "G-BA Krebsfrüherkennungs-Richtlinie (KFE-RL, Fassung 18.12.2025, in Kraft 12.03.2026); KBV-Praxisnachricht 27.03.2025"
+authority: G-BA
+valid_from: 2026-01-01
+rules:
+  - id: skin_cancer_35
+    names: {de: "Hautkrebs-Screening", en: "Skin cancer screening"}
+    group: cancer
+    sex: any
+    age: {min: 35, max: null}
+    interval: {type: calendar_year_gap, calendar_years: 2}
+    source_url: "https://www.g-ba.de/downloads/62-492-4074/KFE-RL_2025-12-18_iK-2026-03-12.pdf"
+    review_by: 2027-12-31
+    needs_review: false
+    notes:
+      de: "KFE-RL §29: ab 35 jedes zweite Jahr; die nächste Untersuchung frühestens nach Ablauf des auf die letzte Untersuchung folgenden Kalenderjahres. Der G-BA muss das Screening bis Ende 2027 überprüfen; die Regel gilt bis dahin weiter."
+      en: "KFE-RL §29: from 35 every second year; the next examination at the earliest after the end of the calendar year following the last one. The G-BA has to review the screening by the end of 2027; the rule stays valid until then."
+
+  - id: colorectal_ifobt_50
+    names: {de: "Darmkrebs-Früherkennung: Stuhltest (iFOBT)", en: "Colorectal cancer screening: stool test (iFOBT)"}
+    group: cancer
+    sex: any
+    age: {min: 50, max: null}
+    interval: {type: every_n_years, years: 2}
+    source_url: "https://www.kbv.de/praxis/tools-und-services/praxisnachrichten/2025/03-27/Fr%C3%BCherkennungskoloskopie%20jetzt%20auch%20schon%20f%C3%BCr%20Frauen%20ab%2050"
+    needs_review: true
+    notes:
+      de: "Ab 50 (Männer und Frauen seit 01.04.2025) alle 2 Jahre, alternativ zur Koloskopie; Einladungen mit 50, 55, 60 und 65. [ungeprüft] Kein Stuhltest innerhalb von 10 Jahren nach einer Früherkennungs-Koloskopie – wird hier nicht berechnet."
+      en: "From 50 (men and women since 01 Apr 2025) every 2 years, as an alternative to colonoscopy; invitations at 50, 55, 60 and 65. [unverified] No stool test within 10 years after a screening colonoscopy – not calculated here."
+
+  - id: colorectal_colonoscopy_50
+    names: {de: "Darmkrebs-Früherkennung: Koloskopie", en: "Colorectal cancer screening: colonoscopy"}
+    group: cancer
+    sex: any
+    age: {min: 50, max: null}
+    interval: {type: every_n_years, years: 10, max_count: 2}
+    source_url: "https://www.kbv.de/praxis/tools-und-services/praxisnachrichten/2025/03-27/Fr%C3%BCherkennungskoloskopie%20jetzt%20auch%20schon%20f%C3%BCr%20Frauen%20ab%2050"
+    needs_review: true
+    notes:
+      de: "Ab 50 (Männer und Frauen seit 01.04.2025) zwei Koloskopien im Abstand von mindestens 10 Jahren. [ungeprüft] Bei der ersten Koloskopie ab 65 nur eine – wird hier nicht berechnet."
+      en: "From 50 (men and women since 01 Apr 2025) two colonoscopies at least 10 years apart. [unverified] Only one if the first colonoscopy is at 65 or later – not calculated here."
+
+  - id: mammography_50_75
+    names: {de: "Mammographie-Screening (50–75)", en: "Mammography screening (50–75)"}
+    group: cancer
+    sex: female
+    age: {min: 50, max: 75}
+    interval: {type: every_n_years, years: 2}
+    source_url: "https://www.g-ba.de/downloads/62-492-4074/KFE-RL_2025-12-18_iK-2026-03-12.pdf"
+    needs_review: false
+    notes:
+      de: "Frauen von 50 bis 75 alle 2 Jahre im Mammographie-Screening-Programm (Einladung durch die Zentrale Stelle)."
+      en: "Women aged 50 to 75 every 2 years in the mammography screening programme (invitation by the central office)."
+
+  - id: mammography_45_49
+    names: {de: "Mammographie-Screening (45–49)", en: "Mammography screening (45–49)"}
+    group: cancer
+    sex: female
+    age: {min: 45, max: 49}
+    interval: {type: every_n_years, years: 2}
+    source_url: "https://www.g-ba.de/presse/pressemitteilungen-meldungen/1357/"
+    needs_review: true
+    start_unknown: true
+    notes:
+      de: "[ungeprüft] Erweiterung auf 45–49 laut G-BA-Beschluss vom 15.10.2026; der Beginn ist noch nicht bekannt, deshalb wird keine Fälligkeit berechnet."
+      en: "[unverified] Extension to ages 45–49 according to the G-BA decision of 15 Oct 2026; the start date is not known yet, so no due date is calculated."
+
+  - id: prostate_45
+    names: {de: "Prostata-Tastuntersuchung", en: "Prostate palpation exam"}
+    group: cancer
+    sex: male
+    age: {min: 45, max: null}
+    interval: {type: per_calendar_year}
+    source_url: "https://www.g-ba.de/downloads/62-492-4074/KFE-RL_2025-12-18_iK-2026-03-12.pdf"
+    needs_review: true
+    notes:
+      de: "[ungeprüft] Männer ab 45 jährlich (Untersuchung des äußeren Genitales und Tastuntersuchung der Prostata) – Paragraf und Intervall nicht an der KFE-RL gegengeprüft."
+      en: "[unverified] Men from 45 once a year (examination of the external genitals and prostate palpation) – section and interval not checked against the KFE-RL."

@@ -1,0 +1,67 @@
+{
+  "nav": {
+    "title": "Einstellungen"
+  },
+  "tabs": {
+    "appearance": "Darstellung",
+    "tokens": "API-Tokens",
+    "users": "Benutzer"
+  },
+  "appearance": {
+    "design": "Design",
+    "designHint": "Wird auf diesem Gerät und in deinem Konto gespeichert.",
+    "language": "Sprache"
+  },
+  "tokens": {
+    "title": "API-Tokens für Integrationen",
+    "hint": "Home Assistant, Health Auto Export oder eigene Skripte senden damit Messwerte an /api/v1/ingest. Jeder Zugang ist einzeln widerrufbar.",
+    "name": "Name",
+    "nameHint": "z. B. „Home Assistant“",
+    "person": "Person",
+    "allPersons": "Alle Personen",
+    "scopes": "Rechte",
+    "scope": {
+      "ingest": "Messwerte senden (ingest)",
+      "export": "Export lesen (export)",
+      "calendar": "Kalender-Abo (nur lesen)"
+    },
+    "create": "Token erzeugen",
+    "createdTitle": "Token „{{name}}“ erzeugt",
+    "createdHint": "Kopiere den Token jetzt. Er wird nur dieses eine Mal angezeigt.",
+    "copy": "Kopieren",
+    "copied": "In die Zwischenablage kopiert.",
+    "hide": "Ausblenden",
+    "empty": "Noch keine Tokens.",
+    "prefix": "Anfang",
+    "lastUsed": "Zuletzt benutzt",
+    "revoke": "Widerrufen",
+    "revoked": "Token widerrufen.",
+    "revokedBadge": "Widerrufen"
+  },
+  "users": {
+    "title": "Benutzer",
+    "hint": "Verwalter sehen alle Personen, Mitglieder nur freigegebene.",
+    "accessHint": "Freigaben für Mitglieder vergibst du bei der jeweiligen Person (Personen › Zugriff).",
+    "create": "Benutzer anlegen",
+    "createTitle": "Neuer Benutzer",
+    "editTitle": "{{name}} bearbeiten",
+    "username": "Benutzername",
+    "displayName": "Anzeigename",
+    "role": "Rolle",
+    "roleHint": "Verwalter dürfen Personen und Benutzer verwalten.",
+    "roles": {
+      "admin": "Verwalter",
+      "member": "Mitglied"
+    },
+    "password": "Passwort",
+    "newPassword": "Neues Passwort (leer = unverändert)",
+    "passwordHint": "Mindestens 8 Zeichen.",
+    "active": "Konto aktiv",
+    "inactive": "Inaktiv",
+    "access": "Freigaben",
+    "allPersons": "alle",
+    "lastLogin": "Letzte Anmeldung",
+    "deleteTitle": "{{name}} löschen?",
+    "deleteText": "Das Konto und seine Anmeldungen werden gelöscht. Gesundheitsdaten bleiben erhalten."
+  }
+}

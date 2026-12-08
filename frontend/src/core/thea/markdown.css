@@ -1,0 +1,38 @@
+/*
+ * Markdown in Thea's answers (Markdown.tsx, port from Thea). Thea is always dark: only --thea-* tokens
+ * (defined for .thea-panel in theme.css) with app tokens as fallback outside the panel. No hex values.
+ */
+.thea-md {
+  display: grid; gap: 8px; min-width: 0; color: var(--thea-ink, var(--fg));
+  font-size: var(--fs-md); line-height: 1.6; overflow-wrap: anywhere;
+}
+.thea-md :is(p, ul, ol, pre, blockquote, h3, h4, h5, h6, hr) { margin: 0; }
+.thea-md :is(h3, h4, h5, h6) { margin-top: 2px; color: var(--thea-ink, var(--fg)); font-weight: 650; line-height: 1.4; font-size: var(--fs-base); }
+.thea-md h3 { font-size: var(--fs-lg); }
+.thea-md :is(ul, ol) { display: grid; gap: 3px; padding-inline-start: 1.35em; }
+.thea-md li { padding-inline-start: 2px; }
+.thea-md li::marker { color: var(--thea-muted, var(--muted)); }
+.thea-md li > * + * { margin-top: 3px; }
+.thea-md strong { color: var(--thea-ink, var(--fg)); font-weight: 650; }
+.thea-md del { color: var(--thea-muted, var(--muted)); }
+.thea-md a { color: var(--thea-lilac, var(--accent-2)); text-decoration: underline; text-underline-offset: 2px; }
+.thea-md a:hover { color: var(--thea-ink, var(--fg)); }
+.thea-md code {
+  padding: 1px 5px; border: 1px solid var(--thea-line, var(--line)); border-radius: var(--radius-sm);
+  background: var(--thea-panel2, var(--panel2)); font: .88em/1.5 var(--font-mono);
+}
+.thea-md pre {
+  overflow-x: auto; padding: 8px 10px; border: 1px solid var(--thea-line, var(--line)); border-radius: var(--radius-md);
+  background: var(--thea-panel2, var(--panel2));
+}
+.thea-md pre code { padding: 0; border: 0; background: none; font-size: var(--fs-sm); white-space: pre; overflow-wrap: normal; }
+.thea-md blockquote {
+  display: grid; gap: 6px; padding: 1px 0 1px 11px;
+  border-inline-start: 2px solid var(--thea-line, var(--line)); color: var(--thea-soft, var(--fg2));
+}
+.thea-md hr { width: 100%; border: 0; border-top: 1px solid var(--thea-line, var(--line)); }
+.thea-md .answer-table { overflow-x: auto; }
+.thea-md table { border-collapse: collapse; font-size: var(--fs-sm); }
+.thea-md :is(th, td) { padding: 3px 8px; border: 1px solid var(--thea-line, var(--line)); text-align: left; }
+.thea-md :is(th, td)[data-align="center"] { text-align: center; }
+.thea-md :is(th, td)[data-align="right"] { text-align: right; font-variant-numeric: tabular-nums; }

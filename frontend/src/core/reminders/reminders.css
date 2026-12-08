@@ -1,0 +1,28 @@
+/* Reminders (core/reminders). Tokens only, docs/design.md. Prefix rem-. */
+.rem-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+.rem-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rem-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rem-title small { color: var(--muted); font-size: var(--fs-sm); }
+.rem-due { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rem-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.rem-snooze { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); min-width: 230px; }
+.rem-snooze-title { color: var(--muted); font-size: var(--fs-sm); }
+.rem-snooze-date { display: flex; gap: var(--space-2); align-items: center; }
+.rem-snooze-date .input { flex: 1; }
+.rem-detail-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rem-hint { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
+.rem-widget-list li { justify-content: space-between; }
+.rem-widget-foot { margin-top: var(--space-4); }
+.rem-url-block { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.rem-url-row { display: flex; gap: var(--space-2); align-items: flex-start; }
+.rem-url { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-sm); word-break: break-all; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); color: var(--fg); }
+.rem-pre { white-space: pre-wrap; font-family: var(--font-mono); font-size: var(--fs-sm); background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); margin: var(--space-3) 0 0; color: var(--fg); }
+.rem-channels { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.rem-channel { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+.rem-channel-main { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 2px; }
+.rem-meta { color: var(--muted); font-size: var(--fs-sm); }
+.rem-form-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
+.rem-form-row .field { flex: 1; min-width: 180px; }
+.rem-form-row .field.rem-narrow { flex: 0 0 140px; min-width: 120px; }
+.rem-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.rem-add-form { margin-top: var(--space-4); }

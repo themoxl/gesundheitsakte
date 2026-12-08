@@ -1,0 +1,109 @@
+schema: checkups/v1
+source: "G-BA Kinder-Richtlinie (U1–U9) und Jugendgesundheitsuntersuchung (J1)"
+authority: G-BA
+valid_from: 2026-01-01
+# Windows relative to the date of birth: "from" inclusive, "to" exclusive.
+# "n. Lebenstag" starts at days: n-1, "n. Lebenswoche" at weeks: n-1, "n. Lebensmonat" at months: n-1.
+rules:
+  - id: u1
+    names: {de: "U1 – Neugeborenen-Erstuntersuchung", en: "U1 – first newborn examination"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {days: 0}, to: {days: 1}, label: {de: "unmittelbar nach der Geburt", en: "right after birth"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u2
+    names: {de: "U2 – Neugeborenen-Basisuntersuchung", en: "U2 – newborn basic examination"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {days: 2}, to: {days: 10}, label: {de: "3.–10. Lebenstag", en: "day 3–10 of life"}}
+    tolerance: {from: {days: 2}, to: {days: 14}, label: {de: "3.–14. Lebenstag", en: "day 3–14 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u3
+    names: {de: "U3", en: "U3"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {weeks: 3}, to: {weeks: 5}, label: {de: "4.–5. Lebenswoche", en: "week 4–5 of life"}}
+    tolerance: {from: {weeks: 2}, to: {weeks: 8}, label: {de: "3.–8. Lebenswoche", en: "week 3–8 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u4
+    names: {de: "U4", en: "U4"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 2}, to: {months: 4}, label: {de: "3.–4. Lebensmonat", en: "month 3–4 of life"}}
+    tolerance: {from: {months: 1}, to: {months: 4, days: 15}, label: {de: "2.–4½. Lebensmonat", en: "month 2–4½ of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u5
+    names: {de: "U5", en: "U5"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 5}, to: {months: 7}, label: {de: "6.–7. Lebensmonat", en: "month 6–7 of life"}}
+    tolerance: {from: {months: 4}, to: {months: 8}, label: {de: "5.–8. Lebensmonat", en: "month 5–8 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u6
+    names: {de: "U6", en: "U6"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 9}, to: {months: 12}, label: {de: "10.–12. Lebensmonat", en: "month 10–12 of life"}}
+    tolerance: {from: {months: 8}, to: {months: 14}, label: {de: "9.–14. Lebensmonat", en: "month 9–14 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u7
+    names: {de: "U7", en: "U7"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 20}, to: {months: 24}, label: {de: "21.–24. Lebensmonat", en: "month 21–24 of life"}}
+    tolerance: {from: {months: 19}, to: {months: 27}, label: {de: "20.–27. Lebensmonat", en: "month 20–27 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u7a
+    names: {de: "U7a", en: "U7a"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 33}, to: {months: 36}, label: {de: "34.–36. Lebensmonat", en: "month 34–36 of life"}}
+    tolerance: {from: {months: 32}, to: {months: 38}, label: {de: "33.–38. Lebensmonat", en: "month 33–38 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u8
+    names: {de: "U8", en: "U8"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 45}, to: {months: 48}, label: {de: "46.–48. Lebensmonat", en: "month 46–48 of life"}}
+    tolerance: {from: {months: 42}, to: {months: 50}, label: {de: "43.–50. Lebensmonat", en: "month 43–50 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+
+  - id: u9
+    names: {de: "U9", en: "U9"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {months: 59}, to: {months: 64}, label: {de: "60.–64. Lebensmonat", en: "month 60–64 of life"}}
+    tolerance: {from: {months: 57}, to: {months: 66}, label: {de: "58.–66. Lebensmonat", en: "month 58–66 of life"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: false
+    notes:
+      de: "Letzte der 10 Kinder-Früherkennungsuntersuchungen (bis zum 66. Lebensmonat)."
+      en: "Last of the 10 children's screening examinations (up to month 66 of life)."
+
+  - id: j1
+    names: {de: "J1 – Jugendgesundheitsuntersuchung", en: "J1 – adolescent health examination"}
+    group: child
+    interval: {type: child_window}
+    window: {from: {years: 13}, to: {years: 14, days: 1}, label: {de: "13–14 Jahre", en: "age 13–14"}}
+    source_url: "https://www.g-ba.de/themen/methodenbewertung/frueherkennungsuntersuchungen/"
+    needs_review: true
+    notes:
+      de: "Zwischen dem vollendeten 13. und dem vollendeten 14. Lebensjahr. [ungeprüft] Toleranzzeitraum und genaue Fundstelle (Jugendgesundheitsuntersuchungs-Richtlinie) nicht gegengeprüft."
+      en: "Between the 13th and the 14th birthday. [unverified] Tolerance window and exact source (adolescent health examination guideline) not checked."

@@ -1,0 +1,53 @@
+{
+  "types": {
+    "bp": "Blutdruck",
+    "pulse": "Puls",
+    "resting_pulse": "Ruhepuls",
+    "temperature": "Körpertemperatur",
+    "weight": "Körpergewicht",
+    "spo2": "Sauerstoffsättigung",
+    "respiratory_rate": "Atemfrequenz",
+    "height": "Körpergröße",
+    "bmi": "Body-Mass-Index"
+  },
+  "format": {
+    "pulse": ", Puls {value}"
+  },
+  "ago": {
+    "now": "gerade eben",
+    "minutes": "vor {n} Minuten",
+    "minutes_one": "vor 1 Minute",
+    "hours": "vor {n} Stunden",
+    "hours_one": "vor 1 Stunde",
+    "days": "vor {n} Tagen",
+    "days_one": "vor 1 Tag"
+  },
+  "thea": {
+    "latest": "{name}: letzte Messung {value} am {date} [{q}], {ago}.",
+    "latest_period": "{name}: letzte Messung im gewählten Zeitraum {value} am {date} [{q}].",
+    "mean": "Mittel der letzten {days} Tage: {value} aus {n} Messungen [{q}].",
+    "mean_period": "Mittel im gewählten Zeitraum: {value} aus {n} Messungen [{q}].",
+    "mean_locator": "Mittelwert {days} Tage, {n} Messungen",
+    "period_locator": "Zeitraum: {start} bis {end}, {n} bestätigte Messungen"
+  },
+  "fact": {
+    "latest": "{name}, letzte Messung",
+    "latest_period": "{name}, letzte Messung im gewählten Zeitraum",
+    "mean": "{name}, Mittel {days} Tage",
+    "mean_period": "{name}, Mittel im gewählten Zeitraum",
+    "from_start": "Aufzeichnungsbeginn",
+    "open_end": "ohne Enddatum",
+    "selected": "{name}, ausgewählte bestätigte Messung",
+    "selected_note": "Eigene Notiz zur ausgewählten Messung ({name})"
+  },
+  "timeline": {
+    "title": "Vitalwerte: {n} Messungen",
+    "title_one": "Vitalwerte: 1 Messung"
+  },
+  "summary": {
+    "title": "Vitalwerte",
+    "empty": "Keine Vitalwerte im letzten Jahr erfasst",
+    "latest_detail": "am {date} · {n} Messungen in {days} Tagen",
+    "mean_detail": " · Mittel {days} Tage {value}"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "pzn_check_digit": { "ok": "PZN-Prüfziffer stimmt", "fail": "PZN-Prüfziffer stimmt nicht – bitte PZN prüfen" },
+    "ppn_check_digit": { "ok": "PPN-Prüfziffern stimmen", "fail": "PPN-Prüfziffern stimmen nicht" },
+    "gtin_check_digit": { "ok": "GTIN-Prüfziffer stimmt", "fail": "GTIN-Prüfziffer stimmt nicht" },
+    "expiry_valid": { "ok": "Verfallsdatum lesbar", "fail": "Verfallsdatum im Code ist ungültig" },
+    "separators": { "warn": "Trennzeichen im Code fehlen vermutlich – Charge und Seriennummer prüfen" },
+    "product_code": { "fail": "Code enthält keine Produktnummer (PPN/GTIN)" },
+    "format": { "fail": "Code-Format nicht erkannt (erwartet: DataMatrix der Packung oder PZN-Strichcode)" }
+  },
+  "units": {
+    "piece": "Stück", "ml": "ml", "g": "g", "mg": "mg", "drop": "Tropfen", "puff": "Hub", "sachet": "Beutel",
+    "ie": "IE", "spoon": "Messlöffel"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "nav": { "title": "Doctors and providers" },
+  "new": "New provider",
+  "search": "Search name …",
+  "allKinds": "All kinds",
+  "empty": "No providers yet",
+  "noResults": "No provider matches the filter",
+  "fields": {
+    "name": "Name",
+    "kind": "Kind",
+    "specialty": "Specialty",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "website": "Website",
+    "notes": "Notes"
+  },
+  "kinds": {
+    "praxis": "Practice",
+    "klinik": "Hospital",
+    "labor": "Laboratory",
+    "radiologie": "Radiology",
+    "apotheke": "Pharmacy",
+    "sonstige": "Other"
+  }
+}

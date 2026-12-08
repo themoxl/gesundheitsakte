@@ -1,0 +1,109 @@
+{
+  "nav": { "title": "Home Assistant" },
+  "headline": "Your health record in your smart home",
+  "native": "Native integration",
+  "intro": "Connect Home Assistant locally with your health record. You decide per person which information may be read and which actions are available.",
+  "openSetup": "Open setup",
+  "noPerson": "No person selected",
+  "noPersonHint": "Select a person in the top bar or create a person in your health record first.",
+  "copySuccess": "Copied to the clipboard.",
+  "copyFailed": "Could not copy. Select the value and copy it manually.",
+  "directions": {
+    "read": "Health record → Home Assistant",
+    "readHint": "Current shared readings, counts and reminders as entities for your dashboard.",
+    "write": "Home Assistant → Health record",
+    "writeHint": "Send selected readings and log events through explicit actions.",
+    "ai": "Thea & lab reports",
+    "aiHint": "Ask questions or request a report. Measurements do not automatically trigger AI actions."
+  },
+  "privacy": {
+    "title": "Share health information deliberately",
+    "text": "Home Assistant can store received information in its recorder database, dashboards, automations and backups. Only share entities that may be visible there. Do not copy credentials to YAML, screenshots or public shares; use a protected local network, HTTPS and a separate token per person."
+  },
+  "permissions": {
+    "title": "Permissions & access",
+    "hint": "Issue a separate token for the selected person. The interface checks shared categories and current access on every request.",
+    "name": "Connection name",
+    "read": "Read & AI (grant individually)",
+    "write": "Optional write actions",
+    "writeHint": "Only select actions that Home Assistant should actually perform. Enable the corresponding read permission first where required.",
+    "readOnly": "No write access",
+    "readOnlyHint": "You cannot create a new integration token for this person. Contact someone with write permission.",
+    "create": "Create access token",
+    "bound": "Only for {{name}} · not for other people"
+  },
+  "scopes": {
+    "read": { "title": "Connection", "hint": "Base permission for status and permitted entities." },
+    "vitals": { "title": "Vitals", "hint": "Latest verified readings, such as weight, blood pressure or pulse." },
+    "labs": { "title": "Lab results", "hint": "Latest verified lab results. These data are especially sensitive." },
+    "reminders": { "title": "Reminders", "hint": "Counts, due dates and optional titles when explicitly enabled in HA." },
+    "records": { "title": "Health records", "hint": "Overview counts of stored health records." },
+    "journal": { "title": "Health journal", "hint": "Overview of recorded events." },
+    "ai": { "title": "Local AI (Thea)", "hint": "Explicit questions and lab reports for permitted categories; no cloud requests." },
+    "ingest": { "title": "Send measurements", "hint": "Home Assistant may record selected vital signs for this person." },
+    "complete": { "title": "Complete reminders", "hint": "Explicit HA action to check off a reminder; does not record medication intake." },
+    "event": { "title": "Create journal events", "hint": "Home Assistant may log deliberately triggered events in the journal." },
+    "login": { "title": "Whole record in the sidebar", "hint": "Home Assistant shows the complete app and logs you in automatically – with all rights of your account. Only for a Home Assistant that only you administer." }
+  },
+  "secret": {
+    "title": "Access token created",
+    "once": "Shown only once",
+    "hint": "Copy the token into the Home Assistant setup form now. Once you hide it or leave this page, it cannot be displayed again.",
+    "token": "New access token",
+    "copy": "Copy token",
+    "test": "Test token locally",
+    "hide": "Hide token",
+    "testOk": "Token is valid and restricted to this person.",
+    "testError": "Token verification failed. Check whether the new interface is available on this health record server.",
+    "testHint": "The check takes place only on this health record server, not at the address entered below. Home Assistant checks its own network connection separately during setup."
+  },
+  "setup": {
+    "title": "Set up Home Assistant",
+    "hint": "The custom integration creates entities and actions directly in Home Assistant. No YAML required for the basic connection.",
+    "package": "Health record installation package",
+    "packageHint": "ZIP with the native integration for the Home Assistant configuration directory.",
+    "download": "Download ZIP",
+    "extract": "Extract the ZIP into the Home Assistant configuration directory to create the following folder:",
+    "restart": "Restart Home Assistant.",
+    "add": "Settings → Devices & services → Add integration → select Gesundheitsakte.",
+    "enter": "Enter the health record server address and the newly created token.",
+    "choose": "Select sensor categories and complete setup. For other people, set up additional person-bound connections.",
+    "url": "Address for Home Assistant",
+    "urlHint": "The server address Home Assistant can actually reach, without an API path, username or token.",
+    "invalidUrl": "Only a complete HTTP or HTTPS address without a path, credentials, query or fragment is allowed.",
+    "copyUrl": "Copy address",
+    "loopback": "Localhost only works if both applications run on the same accessible network host. For separate computers or containers, use the reachable local network address or HTTPS domain.",
+    "http": "HTTP does not encrypt the token. Prefer HTTPS with a trusted certificate. HTTP is available in the Home Assistant integration only after explicit acknowledgement for a trusted local network.",
+    "urlLocalOnly": "This input is only for setup guidance and is neither saved nor contacted automatically."
+  },
+  "connections": {
+    "title": "Manage access",
+    "hint": "Lists Home Assistant tokens for the selected person, including revoked access. Last use is not a live connection status.",
+    "empty": "No Home Assistant access for this person yet",
+    "refresh": "Refresh",
+    "valid": "Not revoked",
+    "revokedBadge": "Revoked",
+    "lastUsed": "Last used",
+    "neverUsed": "Never used",
+    "revoke": "Revoke",
+    "confirmTitle": "Revoke Home Assistant access?",
+    "confirmText": "Access “{{name}}” will stop working. Health information remains intact. A new token must be created for a new connection.",
+    "revoked": "Access revoked."
+  },
+  "automation": {
+    "title": "Dashboards, automations and AI",
+    "hint": "In Home Assistant, only sensor categories selected during setup are active. Actions must deliberately target a specific integration and have the appropriate token permissions.",
+    "services": {
+      "measurement": "Send a known sensor reading with its timestamp to the health record.",
+      "listReminders": "Retrieve open reminders on demand without permanently displaying their titles as sensors.",
+      "reminder": "Mark a specific reminder as complete.",
+      "event": "Create an explicit event in the health journal.",
+      "ask": "Ask Thea a question about a permitted health category (also requires that category's data permissions).",
+      "report": "Request a lab report for a selected period."
+    },
+    "ai": "AI actions require a local model configured in the health record. Cloud AI stays within the health record with its explicit preview. Answers are not a diagnosis or treatment advice.",
+    "endpoints": "Integration API (person-bound token required):",
+    "legacy": "Open existing REST sensor mapping",
+    "legacyHint": "The previous YAML integration remains available separately with its own ingest token."
+  }
+}

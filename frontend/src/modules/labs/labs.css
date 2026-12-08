@@ -1,0 +1,230 @@
+/* Labs module (prefix lab-). Tokens only. Out-of-range values: warn tone with symbol or text, never red. */
+
+/* --- matrix page --------------------------------------------------------- */
+.lab-workspace { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.lab-workspace > .area-nav-trigger { flex: none; align-self: flex-start; margin: var(--space-5) var(--space-5) 0; }
+.lab-view { flex: 1; min-height: 0; overflow: auto; }
+.lab-view > .lab-recommendations { padding: var(--space-5); }
+.lab-report-actions { display: contents; }
+.page-head:has(.lab-report-actions) > h1 { flex: none; }
+.page-head:has(.lab-report-actions) .page-actions { justify-content: flex-end; padding-block: var(--space-3); }
+@container frame (max-width: 720px) {
+  .page-head:has(.lab-report-actions) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+  .page-head:has(.lab-report-actions) .page-actions { display: contents; }
+  .lab-report-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); grid-column: 1 / -1; }
+}
+.lab-fill {
+  display: flex; flex-direction: column; gap: var(--space-3); height: 100%; min-height: 0;
+  padding: var(--space-4) var(--space-5); overflow: auto;
+}
+
+/* toolbar: parameter filter + "Nur auffällige" first, then the view switches; wraps instead of growing tall */
+.lab-matrix-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+.lab-toolbar-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.search.lab-search { width: 15rem; max-width: 100%; padding: 4px 8px; }
+.status-chip.lab-abnormal-toggle { height: 30px; padding: 0 12px; font-size: var(--fs-md); font-weight: 600; color: var(--fg); }
+.lab-matrix-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.lab-filter-control { display: flex; align-items: center; gap: var(--space-3); }
+.lab-group-filter.field { flex-direction: row; align-items: center; margin: 0; max-width: 100%; gap: var(--space-3); }
+.lab-group-filter label { color: var(--muted); font: inherit; font-size: var(--fs-sm); }
+.lab-group-filter select { width: auto; min-width: 0; max-width: 16rem; padding: 4px 8px; }
+.lab-matrix-filters .inline-check { min-height: 28px; font-size: var(--fs-sm); }
+.btn.lab-filter-toggle { display: none; }
+@container frame (max-width: 900px) {
+  .btn.lab-filter-toggle { display: inline-flex; }
+  .lab-toolbar-main:has(.lab-filter-toggle[aria-expanded="false"]) + .lab-matrix-filters { display: none; }
+}
+
+/* legend + expand/collapse all, one quiet line above the table */
+.lab-matrix-meta { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); }
+.lab-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.lab-legend .lab-mark { width: auto; }
+.lab-legend-latest {
+  display: inline-block; width: 10px; height: 10px; border: 1px solid var(--line-strong); border-radius: 2px;
+  background: var(--accent-soft); vertical-align: -1px;
+}
+.lab-matrix-meta .text-btn { padding: 2px 0; font-size: var(--fs-sm); }
+.lab-matrix-meta .text-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+
+/* --- dense matrix ---------------------------------------------------------
+   One line per parameter; header row, parameter column and the optional reference column stick while the
+   table scrolls in both directions (.lab-matrix-wrap is the scroll container). */
+.lab-matrix-wrap { width: max-content; max-width: 100%; min-height: min(12rem, 100%); overscroll-behavior: contain; }
+.lab-matrix {
+  --lab-pad-y: 3px;
+  --lab-pad-x: 6px;
+  --lab-name-w: 13.5rem;
+  --lab-ref-w: 6.5rem;
+  --lab-mark-w: 0.9em;
+  width: max-content;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.lab-matrix[data-density="comfort"] {
+  --lab-pad-y: 6px;
+  --lab-pad-x: 10px;
+  --lab-name-w: 15.5rem;
+  --lab-ref-w: 7.5rem;
+  font-size: var(--fs-base);
+}
+.table.lab-matrix :is(thead th, tbody th, tbody td) { padding: var(--lab-pad-y) var(--lab-pad-x); }
+.table.lab-matrix tbody :is(th, td) { border-bottom: 1px solid var(--line2); }
+
+.lab-matrix thead th { z-index: 3; padding-block: 5px; vertical-align: bottom; color: var(--fg2); font-size: var(--fs-sm); font-weight: 600; line-height: 1.25; }
+.table.lab-matrix thead th.num { padding-right: calc(var(--lab-pad-x) + var(--lab-mark-w)); }
+.lab-matrix thead time { display: block; }
+.lab-matrix .lab-col-lab { max-width: 6rem; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.lab-matrix abbr[title] { text-decoration: none; }
+
+.lab-matrix.sticky-first thead th:first-child,
+.lab-matrix thead th.lab-col-ref { z-index: 4; background: var(--panel2); }
+.lab-matrix.sticky-first tbody th[scope="row"] {
+  position: sticky; top: auto; left: 0; z-index: 1;
+  background: var(--panel); color: var(--fg); font-weight: 500; text-align: left;
+}
+.lab-matrix :is(thead th.lab-col-ref, tbody td.lab-ref) {
+  position: sticky; left: calc(var(--lab-name-w) + 2 * var(--lab-pad-x)); box-shadow: 1px 0 var(--line);
+}
+.lab-matrix tbody td.lab-ref { z-index: 1; background: var(--panel); }
+.lab-matrix tbody tr:hover :is(th[scope="row"], td) { background: var(--panel2); }
+.lab-matrix tbody tr[aria-selected="true"] :is(th[scope="row"], td.lab-ref) { background: var(--accent-soft); }
+.lab-matrix tbody tr[aria-selected="true"] th[scope="row"] { box-shadow: inset 3px 0 var(--accent), 1px 0 var(--line2); }
+
+/* parameter: name (ellipsis, full text in the tooltip) + unit as a muted, right-aligned suffix */
+.lab-name { display: flex; align-items: baseline; gap: var(--space-3); width: var(--lab-name-w); min-width: 0; }
+.lab-name-text { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-unit { flex: none; margin-left: auto; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; }
+.lab-row-link { padding: 0; color: var(--fg); font: inherit; text-align: left; }
+.lab-row-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.lab-derived-row th .lab-row-link { font-style: italic; }
+.lab-unmapped-row th .lab-name-text { color: var(--fg2); }
+.lab-ref-text { width: var(--lab-ref-w); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg2); font-size: var(--fs-sm); }
+.lab-ref-varies { color: var(--muted); font-style: italic; }
+
+/* group rows: chevron · name · parameter count · flagged values in the newest column */
+.lab-matrix tbody tr.lab-group th {
+  position: static; padding: 0; box-shadow: none;
+  background: var(--panel2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.lab-matrix tbody:first-of-type tr.lab-group th { border-top: 0; }
+.lab-group-toggle {
+  position: sticky; left: var(--lab-pad-x); display: inline-flex; align-items: center; gap: var(--space-3);
+  min-height: 24px; padding: 2px var(--space-2); border-radius: var(--radius-xs);
+  color: var(--fg2); text-align: left; white-space: nowrap; font-size: var(--fs-md); font-weight: 600;
+}
+.lab-matrix[data-density="comfort"] .lab-group-toggle { min-height: 32px; }
+.lab-group-toggle:hover:not(:disabled) { color: var(--fg); }
+.lab-group-toggle:disabled { cursor: default; }
+.lab-group-toggle svg { width: 13px; height: 13px; flex: none; }
+.lab-group-toggle:disabled svg { opacity: 0.4; }
+.lab-group-count { color: var(--muted); font-size: var(--fs-xs); font-weight: 500; }
+.lab-group-out {
+  padding: 0 6px; border-radius: var(--radius-pill); background: var(--warn-bg); color: var(--warn);
+  font-size: var(--fs-xs); font-weight: 650; line-height: 16px;
+}
+
+/* columns: newest collection tinted, linked report/date highlighted */
+.lab-matrix .lab-col-latest { background: color-mix(in srgb, var(--accent-soft) 45%, var(--panel)); }
+.lab-matrix thead .lab-col-latest { color: var(--fg); background: var(--accent-soft); }
+.lab-matrix .lab-col-hl { color: var(--fg); background: var(--accent-soft); }
+.lab-matrix thead .lab-col-hl { box-shadow: inset 0 -2px var(--accent); }
+
+/* values: plain when in range; outside the printed reference = warn tone + ↑/↓/! (+ screen-reader text).
+   Every value cell reserves the marker slot so numbers stay right-aligned. */
+.lab-cell { cursor: pointer; color: var(--fg); }
+.lab-val { display: inline-block; max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.lab-cell-unit { color: var(--muted); font-size: var(--fs-xs); }
+.lab-mark { display: inline-block; width: var(--lab-mark-w, 0.9em); color: var(--warn); font-weight: 700; text-align: right; }
+.lab-cell:not(.lab-out)::after { content: ""; display: inline-block; width: var(--lab-mark-w); }
+.lab-matrix .lab-cell:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.lab-matrix tbody tr td.lab-out { background: var(--warn-bg); color: var(--warn); font-weight: 650; }
+.lab-matrix tbody tr td.lab-cell-active { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.lab-matrix tbody tr td.lab-out.lab-cell-active { background: var(--warn-bg); }
+
+@container frame (max-width: 720px) {
+  .lab-fill { padding: var(--space-3); }
+  .lab-matrix { --lab-name-w: 9rem; --lab-ref-w: 5rem; }
+  .search.lab-search { width: 100%; }
+}
+
+/* neutral position chip (compare, details, widget): weight + text chip, no status colour */
+.lab-out { font-weight: 650; color: var(--fg); }
+.lab-flag {
+  display: inline-block; margin-left: 4px; padding: 1px 4px; border-radius: var(--radius-xs);
+  font: 650 var(--fs-xs)/1.2 var(--font-mono); color: var(--fg); background: var(--panel2);
+  border: 1px solid var(--line-strong); vertical-align: 1px;
+}
+
+/* unverified (AI style: violet dashed) */
+.lab-unverified { flex: none; border: 1px dashed var(--ki); background: var(--ki-bg); border-radius: var(--radius-md); }
+.lab-unverified-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  width: 100%; min-height: 36px; padding: var(--space-3) var(--space-5);
+  border-radius: inherit; color: var(--fg); text-align: left; font-weight: 600;
+}
+.lab-unverified-toggle:hover { background: var(--accent-soft); }
+.lab-unverified-toggle svg { width: 16px; height: 16px; color: var(--ki); flex: none; }
+.lab-unverified-content { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) var(--space-5) var(--space-5); }
+.lab-unverified-list {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2);
+  max-height: min(10rem, 25vh); overflow: auto;
+}
+.lab-unverified-list li { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding: 4px 6px; border-radius: var(--radius-sm); }
+.lab-unverified-list .num { font-variant-numeric: tabular-nums; }
+.lab-ki { border: 1px dashed var(--ki); }
+li.lab-ki { background: var(--panel); }
+
+/* details / source */
+.lab-big-value { display: flex; align-items: baseline; gap: var(--space-3); font-size: var(--fs-xl); font-weight: 550; font-variant-numeric: tabular-nums; }
+.lab-source { min-height: 0; border-radius: var(--radius-md); }
+.lab-source .paper { max-width: 100%; }
+
+/* --- trend --------------------------------------------------------------- */
+.lab-history {
+  display: flex; flex-wrap: wrap; margin-bottom: var(--space-6); border: 1px solid var(--line);
+  border-radius: var(--radius-md); background: var(--panel); overflow: hidden;
+}
+.lab-history-item { flex: 1 1 15rem; min-width: 0; padding: var(--space-5) var(--space-6); }
+.lab-history-item + .lab-history-item { background: var(--panel2); }
+.lab-history-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4); color: var(--fg); font-weight: 600; }
+.lab-history-label time, .lab-history-range { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+.lab-history-value {
+  margin: var(--space-3) 0; font-size: var(--fs-xl); font-weight: 600; color: var(--fg);
+  font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px;
+}
+.lab-history-value:hover { text-decoration-color: currentColor; }
+.lab-history-range { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.lab-chart-wrap { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); padding: var(--space-4); margin-bottom: var(--space-6); }
+.lab-chart { min-height: 260px; }
+.lab-converted { margin-left: var(--space-3); }
+
+/* --- compare / entry / import ------------------------------------------- */
+.lab-compare-pick { justify-content: flex-start; align-items: flex-end; }
+.lab-compare-pick .field { min-width: 180px; margin: 0; }
+.lab-entry-table td { min-width: 120px; }
+.lab-entry-table td:first-child { min-width: 220px; }
+.lab-entry-table td:last-child { min-width: 0; width: 1%; }
+.lab-row-error td { box-shadow: inset 0 -1px var(--info); }
+.lab-import { max-width: 1200px; }
+.lab-mapping { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-5); background: var(--panel); }
+.lab-value-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); }
+
+/* --- reviewer ------------------------------------------------------------ */
+.lab-review-table td { min-width: 90px; vertical-align: top; }
+.lab-review-table td:nth-child(-n + 2) { min-width: 0; width: 1%; text-align: center; }
+.lab-review-table td:nth-child(4) { min-width: 180px; }
+.lab-review-table tr.lab-ki td { border-top: 1px dashed var(--ki); border-bottom: 1px dashed var(--ki); background: var(--ki-bg); }
+.lab-review-table tr.lab-ki { border: 0; }
+.lab-review-table tr.lab-confirmed td:first-child { box-shadow: inset 3px 0 var(--ok); }
+.lab-review-table tr.lab-excluded td { opacity: 0.55; }
+.lab-review-table tr.lab-excluded .lab-raw-name { text-decoration: line-through; }
+.lab-normalized { display: block; margin-top: 2px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.lab-checks { display: flex; flex-wrap: wrap; gap: 4px; max-width: 280px; }
+
+/* --- widget -------------------------------------------------------------- */
+.lab-widget .list-plain li { gap: var(--space-4); }
+.lab-widget .num { font-variant-numeric: tabular-nums; }

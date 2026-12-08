@@ -1,0 +1,92 @@
+{
+  "appName": "Health Record",
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "open": "Open",
+    "back": "Back",
+    "retry": "Try again",
+    "undo": "Undo",
+    "download": "Download",
+    "upload": "Upload",
+    "search": "Search",
+    "confirm": "Confirm"
+  },
+  "state": {
+    "loading": "Loading …",
+    "saved": "Saved.",
+    "deleted": "Deleted.",
+    "empty": "No entries yet."
+  },
+  "nav": {
+    "groups": {
+      "overview": "Overview",
+      "record": "Record",
+      "measurements": "Measurements",
+      "medication": "Medication",
+      "imaging": "Imaging",
+      "admin": "Administration"
+    }
+  },
+  "shell": {
+    "menu": "Menu",
+    "allAreas": "All sections",
+    "search": "Search …",
+    "capture": "Capture",
+    "theme": "Design",
+    "settings": "Settings",
+    "user": "Account",
+    "logout": "Sign out",
+    "noPerson": "No person",
+    "family": "Family",
+    "choosePerson": "Choose person",
+    "managePersons": "Manage persons",
+    "toggleLeft": "Toggle navigation",
+    "toggleRight": "Toggle side panel",
+    "sidePanel": "Context",
+    "tabs": {
+      "details": "Details",
+      "source": "Source",
+      "notes": "Notes"
+    },
+    "demoBanner": "Demo mode: the Beispiel family with made-up data. Do not enter real health data.",
+    "offline": "Offline",
+    "offlineTitle": "Server not reachable",
+    "offlineText": "Without a connection only the emergency summary is available – if an offline copy was saved on this device.",
+    "offlineEmergency": "Open emergency summary",
+    "retry": "Try again"
+  },
+  "fileDrop": {
+    "label": "Drop files here",
+    "hint": "or click to choose (PDF, PNG, JPEG, WebP, TIFF)"
+  },
+  "errors": {
+    "unknown": "Something went wrong.",
+    "network_error": "Server not reachable.",
+    "not_authenticated": "Please sign in.",
+    "invalid_credentials": "Wrong username or password.",
+    "too_many_attempts": "Too many attempts. Please wait a minute.",
+    "forbidden": "Not allowed.",
+    "admin_required": "Administrators only.",
+    "person_access_denied": "No access to this person.",
+    "not_found": "Not found.",
+    "validation_error": "Please check your input.",
+    "unsupported_file_type": "File type not supported (PDF, PNG, JPEG, WebP, TIFF).",
+    "payload_too_large": "The file is too large.",
+    "version_conflict": "Changed elsewhere in the meantime.",
+    "setup_done": "Setup is already complete.",
+    "username_taken": "Username is taken.",
+    "last_admin": "The last administrator cannot be removed.",
+    "origin_mismatch": "Request from a foreign origin blocked.",
+    "not_implemented": "Not available yet.",
+    "local_only": "“Local only” applies (for this person or globally) – cloud AI is blocked.",
+    "preview_required": "Please confirm the outgoing preview before sending to a cloud AI.",
+    "preview_stale": "The preview expired or no longer matches. Please create a new one.",
+    "ai_off": "No AI provider configured (Settings › AI)."
+  }
+}

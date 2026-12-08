@@ -1,0 +1,39 @@
+{
+  "category": {
+    "medication": "Medikament",
+    "food": "Lebensmittel",
+    "environment": "Umwelt",
+    "other": "Sonstiges"
+  },
+  "verification": {
+    "self_observed": "selbst beobachtet",
+    "physician_confirmed": "ärztlich bestätigt",
+    "allergy_pass": "Allergiepass"
+  },
+  "status": {
+    "active": "aktiv",
+    "inactive": "nicht mehr aktiv"
+  },
+  "thea": {
+    "counts": "Erfasst sind {count} aktive Allergien bzw. Unverträglichkeiten [Q1].",
+    "self_observed": "„{substance}“: „selbst beobachtet“, nicht ärztlich bestätigt [Q1].",
+    "source": "Quelle: {label} [Q1].",
+    "document": "Dokument",
+    "no_source": "Für „{substance}“ ist noch kein Quelldokument verknüpft.",
+    "reaction": "Reaktion: {reaction}",
+    "severity": "Schweregrad laut Eintrag: {severity}",
+    "since": "seit {date}"
+  },
+  "summary": {
+    "allergies": "Allergien und Unverträglichkeiten",
+    "empty": "Keine Allergien erfasst"
+  },
+  "capture": {
+    "verbatim_ok": "steht im Text",
+    "verbatim_missing": "nicht wörtlich im Text",
+    "date_future": "Datum liegt in der Zukunft",
+    "date_ok": "Datum plausibel",
+    "category_missing": "Kategorie nicht angegeben – bitte wählen",
+    "empty": "Keine Einträge gefunden"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "entity": { "insurance": "Insurance", "care_member": "Care provider", "pass": "Document" },
+  "insurance_kind": {
+    "gkv": "Statutory health insurance",
+    "pkv": "Private health insurance",
+    "zusatz": "Supplementary insurance",
+    "pflege": "Long-term care insurance",
+    "beihilfe": "Civil servant allowance (Beihilfe)",
+    "reise": "Travel health insurance",
+    "other": "Other"
+  },
+  "role": {
+    "hausarzt": "Family doctor",
+    "zahnarzt": "Dentist",
+    "facharzt": "Specialist",
+    "augenarzt": "Ophthalmologist",
+    "frauenarzt": "Gynaecologist",
+    "kinderarzt": "Paediatrician",
+    "psychotherapeut": "Psychotherapist",
+    "physiotherapie": "Physiotherapy",
+    "apotheke": "Pharmacy",
+    "klinik": "Hospital",
+    "other": "Other"
+  },
+  "pass_kind": {
+    "impfpass": "Vaccination record",
+    "allergiepass": "Allergy passport",
+    "organspendeausweis": "Organ donor card",
+    "implantatpass": "Implant passport",
+    "roentgenpass": "X-ray passport",
+    "blutspendeausweis": "Blood donor card",
+    "mutterpass": "Maternity record",
+    "patientenverfuegung": "Advance directive",
+    "vorsorgevollmacht": "Lasting power of attorney",
+    "medikationsplan": "Medication plan",
+    "brillenpass": "Glasses prescription card",
+    "other": "Other"
+  },
+  "thea": {
+    "no_insurance": "No health insurance entered yet.",
+    "no_primary": "Mark one insurance as primary to show it in the emergency overview.",
+    "no_family_doctor": "No family doctor in the care team yet.",
+    "card_expired": "The card of {company} expired on {date}.",
+    "card_expiring": "The card of {company} expires on {date}.",
+    "primary": "primary insurance",
+    "valid_until": "valid until {date}",
+    "since": "since {date}",
+    "location_unknown": "storage place not entered"
+  },
+  "summary": {
+    "title": "Insurance and family doctor",
+    "insurance": "Health insurance",
+    "member_number": "Member no. {number}",
+    "expired": "card expired on {date}"
+  }
+}

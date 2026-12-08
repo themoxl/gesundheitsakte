@@ -1,0 +1,56 @@
+{
+  "timeline": {
+    "start": "Medikament begonnen: {name}",
+    "end": "Medikament beendet: {name}",
+    "schedule": "{name}: Schema {schedule}"
+  },
+  "weekdays": {
+    "1": "montags",
+    "2": "dienstags",
+    "3": "mittwochs",
+    "4": "donnerstags",
+    "5": "freitags",
+    "6": "samstags",
+    "7": "sonntags"
+  },
+  "thea": {
+    "schedule": "{name}: Schema {schedule} seit {date} [Q1].",
+    "schedule_text": "{name}: „{schedule}“ laut Plan seit {date} [Q1].",
+    "as_needed": "{name} ist als Bedarfsmedikation erfasst [Q1].",
+    "status_paused": "{name} ist als pausiert erfasst [Q1].",
+    "status_stopped": "{name} ist als abgesetzt erfasst [Q1].",
+    "reach": "{name}: Reichweite laut Bestand bis {until}, Rezept holen bis {reorder} [{q}].",
+    "reach_formula": "Bestand {stock} am {date} ÷ {daily} pro Tag laut Schema",
+    "unit_mismatch": "{name}: Bestand und Schema haben verschiedene Einheiten, daher keine Reichweite.",
+    "count": "{count} aktive Medikamente erfasst.",
+    "plan_changed": "Plan zuletzt geändert am {date} [Q1].",
+    "unnamed": "{count} Einträge haben nur eine PZN als Namen.",
+    "count_one": "1 aktives Medikament erfasst.",
+    "count_with_as_needed": "{count} aktive Medikamente erfasst, davon {as_needed} bei Bedarf.",
+    "count_one_with_as_needed": "1 aktives Medikament erfasst, als Bedarfsmedikation.",
+    "unnamed_one": "1 Eintrag hat nur eine PZN als Namen."
+  },
+  "summary": {
+    "title": "Aktuelle Medikamente",
+    "paused": "Pausierte Medikamente",
+    "empty": "Keine Medikamente erfasst",
+    "as_needed": "bei Bedarf"
+  },
+  "checks": {
+    "pzn_ok": "PZN-Prüfziffer stimmt",
+    "pzn_bad": "PZN-Prüfziffer stimmt nicht",
+    "name_missing": "Name fehlt – einmal eingeben oder aus dem Foto des Plans bzw. der Packung lesen",
+    "name_from_cache": "Name aus dem lokalen PZN-Verzeichnis",
+    "verbatim_ok": "Name steht so im Dokument",
+    "verbatim_missing": "Name nicht wörtlich im Dokumenttext gefunden",
+    "dose_format": "Dosierangabe ist keine Zahl wie „1“, „1/2“ oder „0,5“",
+    "match_ok": "Wird mit dem vorhandenen Eintrag zusammengeführt",
+    "match_missing": "Vorhandener Eintrag nicht gefunden",
+    "no_items": "Keine Zeile ausgewählt",
+    "pages_ok": "Alle Seiten des Plans gescannt",
+    "pages_missing": "Es fehlen Seiten des Plans: {pages}",
+    "patient_ok": "Name bzw. Geburtsdatum passen zur Person",
+    "patient_other": "Der Plan scheint zu einer anderen Person zu gehören – bitte prüfen",
+    "date_future": "Datum liegt in der Zukunft"
+  }
+}

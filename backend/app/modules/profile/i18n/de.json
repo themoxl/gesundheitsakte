@@ -1,0 +1,56 @@
+{
+  "entity": { "insurance": "Versicherung", "care_member": "Behandler", "pass": "Ausweis" },
+  "insurance_kind": {
+    "gkv": "Gesetzliche Krankenversicherung",
+    "pkv": "Private Krankenversicherung",
+    "zusatz": "Zusatzversicherung",
+    "pflege": "Pflegeversicherung",
+    "beihilfe": "Beihilfe",
+    "reise": "Auslandsreise-KV",
+    "other": "Sonstige"
+  },
+  "role": {
+    "hausarzt": "Hausarzt",
+    "zahnarzt": "Zahnarzt",
+    "facharzt": "Facharzt",
+    "augenarzt": "Augenarzt",
+    "frauenarzt": "Frauenarzt",
+    "kinderarzt": "Kinderarzt",
+    "psychotherapeut": "Psychotherapeut",
+    "physiotherapie": "Physiotherapie",
+    "apotheke": "Apotheke",
+    "klinik": "Klinik",
+    "other": "Sonstige"
+  },
+  "pass_kind": {
+    "impfpass": "Impfpass",
+    "allergiepass": "Allergiepass",
+    "organspendeausweis": "Organspendeausweis",
+    "implantatpass": "Implantatpass",
+    "roentgenpass": "Röntgenpass",
+    "blutspendeausweis": "Blutspendeausweis",
+    "mutterpass": "Mutterpass",
+    "patientenverfuegung": "Patientenverfügung",
+    "vorsorgevollmacht": "Vorsorgevollmacht",
+    "medikationsplan": "Medikationsplan",
+    "brillenpass": "Brillenpass",
+    "other": "Sonstiges"
+  },
+  "thea": {
+    "no_insurance": "Noch keine Krankenversicherung eingetragen.",
+    "no_primary": "Markiere eine Versicherung als Hauptversicherung, dann steht sie in der Notfallübersicht.",
+    "no_family_doctor": "Kein Hausarzt im Behandlerteam eingetragen.",
+    "card_expired": "Die Karte von {company} ist seit {date} abgelaufen.",
+    "card_expiring": "Die Karte von {company} läuft am {date} ab.",
+    "primary": "Hauptversicherung",
+    "valid_until": "gültig bis {date}",
+    "since": "seit {date}",
+    "location_unknown": "Aufbewahrungsort nicht eingetragen"
+  },
+  "summary": {
+    "title": "Versicherung und Hausarzt",
+    "insurance": "Krankenversicherung",
+    "member_number": "Versichertennr. {number}",
+    "expired": "Karte abgelaufen seit {date}"
+  }
+}

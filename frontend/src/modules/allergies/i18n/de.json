@@ -1,0 +1,88 @@
+{
+  "nav": { "title": "Allergien" },
+  "title": "Allergien und Unverträglichkeiten",
+  "noPerson": "Bitte zuerst eine Person anlegen.",
+  "new": "Neu",
+  "search": "Substanz oder Reaktion suchen",
+  "all": "Alle",
+  "loading": "Allergien werden geladen …",
+  "loadError": "Allergien konnten nicht geladen werden.",
+  "empty": {
+    "title": "Noch keine Allergien erfasst",
+    "text": "Trage Allergien und Unverträglichkeiten so ein, wie sie im Allergiepass oder Arztbrief stehen.",
+    "action": "Erste Allergie erfassen",
+    "filtered": "Keine Einträge für diesen Filter."
+  },
+  "noSelection": "Wähle links eine Allergie, um Details zu sehen.",
+  "fields": {
+    "substance": "Substanz / Auslöser",
+    "category": "Kategorie",
+    "reaction": "Reaktion",
+    "severity": "Schweregrad (wie eingetragen)",
+    "verification": "Gesichert durch",
+    "status": "Status",
+    "since": "Seit",
+    "recordedOn": "Eingetragen am",
+    "provider": "Arzt / Einrichtung",
+    "providerText": "Arzt / Einrichtung (Freitext)",
+    "note": "Notiz",
+    "origin": "Herkunft",
+    "testText": "Test (wie gedruckt)",
+    "issuedOn": "Ausgestellt am",
+    "issuer": "Ausgestellt von",
+    "include": "übernehmen"
+  },
+  "hints": {
+    "since": "JJJJ, JJJJ-MM oder JJJJ-MM-TT (auch MM.JJJJ)",
+    "severity": "So übernehmen, wie es im Pass oder Brief steht.",
+    "noProvider": "– keine Auswahl –"
+  },
+  "category": {
+    "medication": "Medikament",
+    "food": "Lebensmittel",
+    "environment": "Umwelt",
+    "other": "Sonstiges"
+  },
+  "verification": {
+    "self_observed": "selbst beobachtet",
+    "physician_confirmed": "ärztlich bestätigt",
+    "allergy_pass": "Allergiepass"
+  },
+  "status": {
+    "active": "aktiv",
+    "inactive": "nicht mehr aktiv"
+  },
+  "origin": {
+    "manual": "von Hand erfasst",
+    "capture": "aus Dokument übernommen"
+  },
+  "severitySuggestions": ["leicht", "mittel", "schwer", "Anaphylaxie Grad I", "Anaphylaxie Grad II", "Anaphylaxie Grad III", "Anaphylaxie Grad IV"],
+  "form": {
+    "createTitle": "Allergie erfassen",
+    "editTitle": "Allergie bearbeiten",
+    "invalid": "Bitte prüfen"
+  },
+  "delete": {
+    "title": "Allergie löschen?",
+    "text": "„{{name}}“ wird mit seinen Verknüpfungen gelöscht. Notizen bleiben erhalten.",
+    "confirm": "Endgültig löschen"
+  },
+  "source": {
+    "title": "Quelldokumente",
+    "empty": "Kein Quelldokument verknüpft.",
+    "link": "Verknüpfen",
+    "choose": "Dokument wählen …",
+    "unlink": "Verknüpfung lösen",
+    "noDocuments": "Für diese Person gibt es noch keine Dokumente.",
+    "selectFirst": "Erst eine Allergie wählen."
+  },
+  "notes": { "selectFirst": "Erst eine Allergie wählen." },
+  "quick": { "label": "Allergie", "hint": "Allergie oder Unverträglichkeit eintragen" },
+  "reviewer": {
+    "pass": "Allergiepass",
+    "entries": "Einträge",
+    "entry": "Eintrag {{n}}",
+    "none": "Keine Einträge erkannt.",
+    "kiHint": "KI-Vorschlag – bitte mit dem Foto vergleichen."
+  }
+}

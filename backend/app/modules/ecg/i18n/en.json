@@ -1,0 +1,92 @@
+{
+  "kind": {
+    "resting": "Resting ECG",
+    "stress": "Stress ECG",
+    "holter": "Holter ECG",
+    "wearable": "Wearable ECG",
+    "other": "Other ECG"
+  },
+  "field": {
+    "type": "ECG type",
+    "heart_rate_bpm": "Heart rate",
+    "pr_ms": "PR interval",
+    "qrs_ms": "QRS duration",
+    "qt_ms": "QT interval",
+    "qtc_ms": "QTc interval",
+    "axis_deg": "QRS axis",
+    "duration_minutes": "Recording duration",
+    "qtc_method": "Reported QTc method",
+    "rhythm_text": "Reported rhythm",
+    "findings": "Recorded report text",
+    "trace": "Curve",
+    "analysis": "Signal analysis (calculated automatically, no diagnosis)",
+    "comment": "Own comment",
+    "device_classification": "Device classification as exported"
+  },
+  "source": {
+    "csv": "CSV import",
+    "digitized": "reconstructed from scan",
+    "pdf_vector": "vector curve from PDF",
+    "smartwatch": "smartwatch export"
+  },
+  "thea": {
+    "recorded": "An ECG ({kind}) dated {date} is recorded [Q1].",
+    "traces": "This ECG has {count} stored curves [Q1].",
+    "analysis": "The automatic signal analysis of the curve \"{trace}\" counts {beats} beats in lead {lead}; this is a calculation, not a diagnosis [Q1].",
+    "comments": "You noted {count} comments on this ECG [Q1].",
+    "traces_reconstructed": "This ECG has {count} stored curves, {reconstructed} of them reconstructed from a scan (not original data) [Q1].",
+    "traces_one": "This ECG has 1 stored curve [Q1].",
+    "traces_one_reconstructed": "This ECG has 1 stored curve, reconstructed from a scan (not original data) [Q1].",
+    "comments_questions": "You noted {count} comments on this ECG, {questions} of them as questions for the doctor [Q1].",
+    "comments_one": "You noted 1 comment on this ECG [Q1].",
+    "comments_one_question": "You noted 1 comment on this ECG, as a question for the doctor [Q1]."
+  },
+  "summary": {
+    "title": "Heart & ECG"
+  },
+  "timeline": {
+    "traces": "{kind} · {count} curves",
+    "traces_one": "{kind} · 1 curve"
+  },
+  "search": {
+    "comment": "ECG comment"
+  },
+  "plot": {
+    "reconstructed": "reconstructed from scan - not original data, not diagnostic"
+  },
+  "trace": {
+    "digitized_label": "Reconstructed from page {page}",
+    "vector_label": "Vector curve page {page}"
+  },
+  "comment": {
+    "level": {
+      "info": "Note",
+      "interesting": "Interesting",
+      "flagged": "Flagged",
+      "question": "Question for doctor"
+    }
+  },
+  "ai": {
+    "refusal": "I can't assess that - your doctor does. I can describe what is visible in the selection and which values were sent. Shall I note the question for your next appointment?",
+    "context_head": "Sources selected by the user for a {kind} dated {date}. Attached images: {count}. The images are downscaled; they do not replace a medical ECG.",
+    "page_item": "Region of original page {page} (scan, photo or PDF page)",
+    "trace_item": "Curve \"{trace}\" · lead {leads} · {start}-{end} s",
+    "source": {
+      "csv": "imported measurements (CSV)",
+      "digitized": "reconstructed from scan - not original data, not diagnostic",
+      "pdf_vector": "vector curve from a device PDF",
+      "smartwatch": "smartwatch export"
+    },
+    "paper": "drawn at 25 mm/s and 10 mm/mV on a 1 mm grid",
+    "beats_marked": "blue triangles = automatically detected beats (signal analysis)",
+    "marks": "Personal markers drawn in {marks}",
+    "measurements_head": "Measurements as reported (printed, not calculated by the app):",
+    "analysis_head": "Calculated automatically (signal analysis, no diagnosis):",
+    "analysis_line": "Curve \"{trace}\", lead {lead}: {beats} beats, mean heart rate {hr} /min (lowest {hr_min}, highest {hr_max}), SDNN {sdnn} ms, RMSSD {rmssd} ms, usable signal {coverage} %.",
+    "notes_head": "Personal comments (statements of the person, not medical findings):",
+    "where_exam": "whole ECG",
+    "where_page": "original page {page}",
+    "where_trace": "curve \"{trace}\"",
+    "where_trace_time": "curve \"{trace}\" · {start}-{end} s"
+  }
+}

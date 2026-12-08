@@ -1,0 +1,92 @@
+{
+  "appName": "Gesundheitsakte",
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Anlegen",
+    "add": "Hinzufügen",
+    "open": "Öffnen",
+    "back": "Zurück",
+    "retry": "Erneut versuchen",
+    "undo": "Rückgängig",
+    "download": "Herunterladen",
+    "upload": "Hochladen",
+    "search": "Suchen",
+    "confirm": "Bestätigen"
+  },
+  "state": {
+    "loading": "Lädt …",
+    "saved": "Gespeichert.",
+    "deleted": "Gelöscht.",
+    "empty": "Noch keine Einträge."
+  },
+  "nav": {
+    "groups": {
+      "overview": "Übersicht",
+      "record": "Akte",
+      "measurements": "Messwerte",
+      "medication": "Medikamente",
+      "imaging": "Bildgebung",
+      "admin": "Verwaltung"
+    }
+  },
+  "shell": {
+    "menu": "Menü",
+    "allAreas": "Alle Bereiche",
+    "search": "Suchen …",
+    "capture": "Erfassen",
+    "theme": "Design",
+    "settings": "Einstellungen",
+    "user": "Konto",
+    "logout": "Abmelden",
+    "noPerson": "Keine Person",
+    "family": "Familie",
+    "choosePerson": "Person wählen",
+    "managePersons": "Personen verwalten",
+    "toggleLeft": "Navigation ein-/ausblenden",
+    "toggleRight": "Seitenleiste ein-/ausblenden",
+    "sidePanel": "Kontext",
+    "tabs": {
+      "details": "Details",
+      "source": "Quelle",
+      "notes": "Notizen"
+    },
+    "demoBanner": "Demo-Modus: Familie Beispiel mit erfundenen Daten. Keine echten Gesundheitsdaten eintragen.",
+    "offline": "Offline",
+    "offlineTitle": "Server nicht erreichbar",
+    "offlineText": "Ohne Verbindung ist nur die Notfallübersicht verfügbar – sofern auf diesem Gerät eine Offline-Kopie gespeichert wurde.",
+    "offlineEmergency": "Notfallübersicht öffnen",
+    "retry": "Erneut versuchen"
+  },
+  "fileDrop": {
+    "label": "Dateien hierher ziehen",
+    "hint": "oder klicken, um auszuwählen (PDF, PNG, JPEG, WebP, TIFF)"
+  },
+  "errors": {
+    "unknown": "Etwas ist schiefgelaufen.",
+    "network_error": "Server nicht erreichbar.",
+    "not_authenticated": "Bitte anmelden.",
+    "invalid_credentials": "Benutzername oder Passwort falsch.",
+    "too_many_attempts": "Zu viele Versuche. Bitte eine Minute warten.",
+    "forbidden": "Keine Berechtigung.",
+    "admin_required": "Nur für Verwalter.",
+    "person_access_denied": "Kein Zugriff auf diese Person.",
+    "not_found": "Nicht gefunden.",
+    "validation_error": "Bitte die Eingaben prüfen.",
+    "unsupported_file_type": "Dateityp nicht unterstützt (PDF, PNG, JPEG, WebP, TIFF).",
+    "payload_too_large": "Die Datei ist zu groß.",
+    "version_conflict": "Wurde inzwischen woanders geändert.",
+    "setup_done": "Die Einrichtung ist bereits abgeschlossen.",
+    "username_taken": "Benutzername ist vergeben.",
+    "last_admin": "Der letzte Verwalter kann nicht entfernt werden.",
+    "origin_mismatch": "Anfrage von fremder Herkunft blockiert.",
+    "not_implemented": "Noch nicht verfügbar.",
+    "local_only": "Für diese Person oder global gilt „Nur lokal“ – Cloud-KI ist gesperrt.",
+    "preview_required": "Vor dem Senden an eine Cloud-KI bitte die Ausgangsvorschau bestätigen.",
+    "preview_stale": "Die Vorschau ist abgelaufen oder passt nicht mehr. Bitte neu erstellen.",
+    "ai_off": "Kein KI-Anbieter eingerichtet (Einstellungen › KI)."
+  }
+}

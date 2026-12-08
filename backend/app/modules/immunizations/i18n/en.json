@@ -1,0 +1,59 @@
+{
+  "status": {
+    "current": "up to date until",
+    "due_soon": "due soon from",
+    "due": "due since",
+    "no_entry": "no matching entry",
+    "complete": "recorded",
+    "open": "open per catalog",
+    "not_recorded": "not recorded"
+  },
+  "thea": {
+    "due_since": "{rule} due per catalog since {date} [Q1], last vaccination [Q2].",
+    "due_from": "{rule} due per catalog from {date} [Q1], last vaccination [Q2].",
+    "no_entry": "{rule}: provided for by the catalog, but no matching vaccination is recorded [Q1].",
+    "window_open": "{rule}: per catalog {age} (doses: {doses}), recorded: {counted} [Q1].",
+    "age_range": "at ages {min}–{max}",
+    "age_from": "from age {min}",
+    "unreviewed": " Rule not yet reviewed.",
+    "catalog_missing": "The immunization catalog is not loaded – I cannot evaluate boosters.",
+    "no_birth_date": "Without a date of birth I cannot evaluate the catalog rules.",
+    "empty": "No vaccinations recorded yet.",
+    "unassigned": "{count} vaccination(s) without a target disease – please assign them in the entry [Q1].",
+    "entry": "Vaccination on {date}: {vaccine}",
+    "batch": ", batch {batch}",
+    "no_targets": "“{vaccine}” has no target disease – please choose one in the entry [Q1].",
+    "source": "Source: {label} [Q2].",
+    "document": "Document"
+  },
+  "timeline": {
+    "dose": "dose {number}"
+  },
+  "summary": {
+    "tetanus": "Tetanus protection",
+    "last_tetanus": "Last tetanus vaccination",
+    "no_tetanus": "No tetanus vaccination recorded",
+    "status": "Immunization status",
+    "empty": "No vaccinations recorded"
+  },
+  "reminder": {
+    "title": "{rule} due per immunization catalog",
+    "details": "Last matching vaccination on {date} ({vaccine}); interval {interval} per {source}.",
+    "years": "{years} years",
+    "months": "{months} months",
+    "unreviewed": "Note: this catalog rule has not yet been checked against the original source."
+  },
+  "capture": {
+    "label": "Vaccination booklet page",
+    "mapped": "vaccine recognised in the catalog",
+    "not_mapped": "vaccine not in the catalog – please choose the target diseases",
+    "targets_from_print": "target diseases from the print",
+    "no_targets": "no target disease assigned",
+    "verbatim_ok": "found in the text",
+    "verbatim_missing": "not found verbatim in the text",
+    "date_missing": "date missing",
+    "date_future": "date is in the future",
+    "date_ok": "date plausible",
+    "empty": "No vaccinations found"
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "nav": {
+    "title": "Vitalwerte",
+    "types": "Messarten",
+    "chooseType": "Messart wählen",
+    "overview": "Übersicht",
+    "import": "Importieren",
+    "integrations": "Integrationen"
+  },
+  "noPerson": "Bitte zuerst eine Person anlegen oder wählen.",
+  "types": {
+    "bp": "Blutdruck",
+    "pulse": "Puls",
+    "resting_pulse": "Ruhepuls",
+    "temperature": "Temperatur",
+    "weight": "Gewicht",
+    "spo2": "SpO₂",
+    "respiratory_rate": "Atemfrequenz",
+    "height": "Größe",
+    "bmi": "BMI"
+  },
+  "components": {
+    "systolic": "Systolisch",
+    "diastolic": "Diastolisch",
+    "pulse": "Puls",
+    "pulseOptional": "Puls (1/min, optional)",
+    "sysShort": "SYS",
+    "diaShort": "DIA",
+    "value": "Wert"
+  },
+  "fields": {
+    "at": "Zeitpunkt",
+    "note": "Notiz",
+    "noteOptional": "Notiz (optional)",
+    "source": "Quelle",
+    "site": "Messort",
+    "siteOptional": "Messort (optional)",
+    "siteNone": "keine Angabe"
+  },
+  "sites": {
+    "ear": "Ohr",
+    "forehead": "Stirn",
+    "oral": "Mund",
+    "mouth": "Mund",
+    "axillary": "Achsel",
+    "armpit": "Achsel",
+    "rectal": "rektal",
+    "rectum": "rektal",
+    "temporal_artery": "Schläfe",
+    "finger": "Finger",
+    "toe": "Zeh",
+    "wrist": "Handgelenk",
+    "vagina": "vaginal"
+  },
+  "quick": {
+    "bp": "Blutdruck",
+    "bpHint": "SYS / DIA / Puls",
+    "weight": "Gewicht",
+    "weightHint": "kg",
+    "temperature": "Temperatur",
+    "temperatureHint": "°C, ohne Episode",
+    "spo2": "SpO₂",
+    "spo2Hint": "Sauerstoffsättigung",
+    "pulse": "Puls",
+    "pulseHint": "Schläge pro Minute",
+    "last": "Zuletzt: {{value}}, {{ago}}",
+    "now": "Jetzt",
+    "otherTime": "Andere Zeit",
+    "saved": "Gespeichert: {{value}}",
+    "bpRequired": "Bitte systolischen und diastolischen Wert eingeben.",
+    "valueRequired": "Bitte einen Wert eingeben.",
+    "invalidNumber": "Bitte nur Zahlen eingeben (Komma oder Punkt).",
+    "unit": "Einheit: {{unit}}",
+    "timeChoice": "Messzeitpunkt wählen"
+  },
+  "ago": {
+    "now": "gerade eben",
+    "minutes_one": "vor {{count}} Minute",
+    "minutes_other": "vor {{count}} Minuten",
+    "hours_one": "vor {{count}} Stunde",
+    "hours_other": "vor {{count}} Stunden",
+    "days_one": "vor {{count}} Tag",
+    "days_other": "vor {{count}} Tagen"
+  },
+  "source": {
+    "manual": "Von Hand erfasst",
+    "csv": "Tabellen-Import",
+    "document": "Aus Dokument",
+    "appleHealth": "Apple Health (Export)",
+    "integration": "Integration „{{name}}“",
+    "kind": "Herkunft",
+    "adapter": "Schnittstelle",
+    "file": "Datei",
+    "row": "Zeile {{row}}",
+    "device": "Gerät / App",
+    "raw": "Wert wie geliefert",
+    "recordedAt": "Erfasst am",
+    "hint": "Werte werden in der Standardeinheit angezeigt; der gelieferte Rohwert bleibt erhalten."
+  },
+  "details": {
+    "unverified": "Noch nicht bestätigt",
+    "deleteTitle": "Messung löschen?",
+    "deleteText": "{{value}} vom {{at}} wird gelöscht.",
+    "selectHint": "Wähle eine Messung in der Tabelle oder im Diagramm.",
+    "summary": "{{count}} Messungen ({{type}}).",
+    "latest": "Zuletzt",
+    "noThresholds": "Die App bewertet keine Werte – die Beurteilung trifft dein Arzt."
+  },
+  "actions": {
+    "capture": "Erfassen",
+    "captureFirst": "Erste Messung erfassen"
+  },
+  "chart": {
+    "compare": "Mit Person vergleichen",
+    "range": "Zeitraum",
+    "bucket": "Zusammenfassung",
+    "ranges": {
+      "30": "30 T",
+      "90": "90 T",
+      "365": "1 J",
+      "all": "Alle"
+    },
+    "buckets": {
+      "raw": "Einzelwerte",
+      "day": "Tag",
+      "week": "Woche",
+      "month": "Monat"
+    },
+    "bucketLabel": {
+      "raw": "",
+      "day": "Tag",
+      "week": "Woche ab",
+      "month": "Monat ab"
+    },
+    "truncated": "Es werden die letzten 10.000 Einzelwerte gezeigt – für längere Zeiträume eine Zusammenfassung wählen.",
+    "empty": "Keine bestätigten Werte im gewählten Zeitraum.",
+    "aria": "Verlauf {{type}}",
+    "count_one": "{{count}} Messung",
+    "count_other": "{{count}} Messungen"
+  },
+  "table": {
+    "title": "Messungen",
+    "count_one": "{{count}} Eintrag",
+    "count_other": "{{count}} Einträge",
+    "empty": "Noch keine Messung ({{type}}).",
+    "more": "{{count}} weitere laden"
+  },
+  "overview": {
+    "count_one": "{{count}} Messung",
+    "count_other": "{{count}} Messungen",
+    "none": "Noch keine Messung",
+    "emptyTitle": "Noch keine Vitalwerte",
+    "emptyText": "Erfasse eine Messung, importiere eine Tabelle oder verbinde eine App.",
+    "emptyAction": "Blutdruck erfassen",
+    "without": "Ohne Messungen:",
+    "captureTab": "Erfassen",
+    "readOnly": "Du kannst die Werte dieser Person nur lesen.",
+    "hint": "Messungen von Geräten und Apps kommen über die Integrationen automatisch dazu."
+  },
+  "widget": {
+    "title": "Vitalwerte",
+    "family": "Wähle eine Person, um ihre letzten Messungen zu sehen.",
+    "empty": "Noch keine Vitalwerte erfasst.",
+    "all": "Alle Vitalwerte"
+  },
+  "import": {
+    "title": "Vitalwerte importieren",
+    "tabTable": "Tabelle (XLSX/CSV)",
+    "tabApple": "Apple Health",
+    "dropLabel": "Tabelle hierher ziehen",
+    "dropHint": "oder klicken (XLSX, XLS, CSV)",
+    "reading": "Datei wird gelesen …",
+    "formatsHint": "Jede Tabelle mit Datum und Messwerten lässt sich zuordnen. Diese beiden Blutdruck-Formate werden automatisch erkannt:",
+    "layouts": {
+      "device": "Geräte-Export",
+      "diary": "Tagebuch (morgens/abends)",
+      "generic": "Allgemeine Tabelle"
+    },
+    "layoutHint": {
+      "device": "Eine Zeile je Messung mit Datum, Uhrzeit, SYS, DIA, Puls und Notiz erkannt.",
+      "diary": "Eine Zeile je Tag mit Spalten für Tageszeiten erkannt. Die Uhrzeiten der Tageszeiten kannst du unten einstellen.",
+      "generic": "Prüfe die Zuordnung der Spalten. Nicht zugeordnete Spalten werden ignoriert."
+    },
+    "otherFile": "Andere Datei",
+    "sheet": "Tabellenblatt",
+    "headerRow": "Kopfzeile",
+    "headerRowHint": "Zeilennummer mit den Spaltennamen",
+    "dateOrder": "Datumsformat",
+    "dateOrders": {
+      "dmy": "TT.MM.JJJJ",
+      "mdy": "MM/TT/JJJJ",
+      "ymd": "JJJJ-MM-TT"
+    },
+    "mapping": "Spaltenzuordnung",
+    "column": "Spalte",
+    "sample": "Beispielwerte",
+    "field": "Bedeutung",
+    "slot": "Tageszeit",
+    "unnamed": "Spalte {{n}}",
+    "fieldFor": "Bedeutung von {{column}}",
+    "slotFor": "Tageszeit von {{column}}",
+    "ignore": "ignorieren",
+    "noSlot": "–",
+    "fields": {
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "datetime": "Datum und Uhrzeit",
+      "systolic": "Blutdruck systolisch",
+      "diastolic": "Blutdruck diastolisch",
+      "pulse": "Puls",
+      "resting_pulse": "Ruhepuls",
+      "weight": "Gewicht",
+      "temperature": "Temperatur",
+      "spo2": "SpO₂",
+      "respiratory_rate": "Atemfrequenz",
+      "height": "Größe",
+      "bmi": "BMI",
+      "note": "Notiz",
+      "device": "Gerät"
+    },
+    "slots": {
+      "morning": "morgens",
+      "noon": "mittags",
+      "evening": "abends",
+      "night": "nachts"
+    },
+    "slotTime": "Uhrzeit {{slot}}",
+    "defaultTime": "Uhrzeit ohne Angabe",
+    "defaultTimeHint": "für Zeilen ohne Uhrzeit-Spalte",
+    "refresh": "Vorschau aktualisieren",
+    "dirty": "Zuordnung geändert – bitte Vorschau aktualisieren.",
+    "counts": "{{new}} neu · {{duplicate}} schon vorhanden · {{error}} mit Fehlern",
+    "previewTitle": "Vorschau",
+    "noRows": "Keine Messwerte gefunden. Prüfe Kopfzeile und Zuordnung.",
+    "previewLimited": "Vorschau zeigt {{shown}} von {{total}} Zeilen.",
+    "commit_one": "{{count}} Messung importieren",
+    "commit_other": "{{count}} Messungen importieren",
+    "doneTitle_one": "{{count}} Messung importiert",
+    "doneTitle_other": "{{count}} Messungen importiert",
+    "doneText": "{{created}} neu, {{duplicates}} waren schon vorhanden, {{rejected}} übersprungen.",
+    "toOverview": "Zu den Vitalwerten",
+    "another": "Weitere Datei",
+    "row": "Zeile",
+    "type": "Art",
+    "value": "Wert",
+    "statusLabel": "Status",
+    "info": "Hinweis",
+    "status": {
+      "new": "neu",
+      "duplicate": "vorhanden",
+      "error": "Fehler"
+    },
+    "errors": {
+      "implausible_value": "Wert unplausibel (Tippfehler?)",
+      "missing": "fehlt",
+      "invalid_number": "keine Zahl",
+      "invalid_value": "ungültiger Wert",
+      "invalid_date": "Datum nicht lesbar",
+      "invalid_time": "Uhrzeit nicht lesbar",
+      "missing_date": "kein Datum",
+      "unknown_code": "Messart fehlt im Katalog",
+      "unit_not_convertible": "Einheit passt nicht"
+    },
+    "jobStatus": {
+      "queued": "wartet",
+      "running": "läuft",
+      "done": "fertig",
+      "failed": "fehlgeschlagen"
+    }
+  },
+  "apple": {
+    "intro": "Exportiere auf dem iPhone in der Health-App „Alle Gesundheitsdaten exportieren“ und lade die ZIP-Datei (oder export.xml) hier hoch. Große Exporte werden im Hintergrund eingelesen; doppelte Werte werden übersprungen.",
+    "types": "Was importieren?",
+    "heartRateHint": "Uhren liefern sehr viele Puls-Einzelwerte – wer nur Blutdruck und Gewicht braucht, wählt Puls ab.",
+    "dropLabel": "export.zip hierher ziehen",
+    "dropHint": "oder klicken (ZIP oder XML)",
+    "uploading": "Wird hochgeladen …",
+    "progress": "Fortschritt",
+    "percent": "{{percent}} % gelesen ({{read}} von {{total}})",
+    "waiting": "Wartet auf den Start …",
+    "counts": "{{created}} neu · {{duplicates}} schon vorhanden · {{rejected}} übersprungen",
+    "failed": "Die Datei konnte nicht gelesen werden ({{error}}).",
+    "another": "Weitere Datei"
+  },
+  "history": {
+    "title": "Importe",
+    "empty": "Noch keine Importe.",
+    "undo": "Rückgängig",
+    "undone": "Import rückgängig gemacht.",
+    "undoTitle": "Import rückgängig machen?",
+    "undoText": "Die {{count}} Messungen aus „{{file}}“ werden gelöscht.",
+    "undoConfirm": "Messungen löschen",
+    "kind": {
+      "table": "Tabelle",
+      "apple_health": "Apple Health"
+    }
+  },
+  "integrations": {
+    "title": "Integrationen",
+    "intro": "Geräte und Apps schicken Messungen an die Eingangs-Schnittstelle. Mehrfaches Senden ist harmlos: doppelte Werte werden erkannt.",
+    "tokenHint": "Lege dafür ein API-Token mit dem Bereich „ingest“ an und binde es an die Person, deren Werte gesendet werden.",
+    "tokenLink": "Einstellungen › API-Tokens",
+    "endpoint": "Adresse",
+    "copy": "{{what}} kopieren",
+    "copied": "In die Zwischenablage kopiert.",
+    "adapters": {
+      "home-assistant": "Home Assistant",
+      "health-auto-export": "Health Auto Export (iPhone)",
+      "health-connect": "Health Connect (Android)",
+      "generic": "Eigene Skripte (JSON)",
+      "apple-health": "Apple Health"
+    },
+    "ha": {
+      "nativeTitle": "Home Assistant – native Integration",
+      "nativeHint": "Verbinde beide Anwendungen mit freigegebenen Sensoren, Aktionen und optionaler lokaler KI. Der Einrichtungsassistent erstellt einen persönlich gebundenen Schlüssel und lädt die Integration herunter.",
+      "nativeOpen": "Home Assistant einrichten",
+      "legacyTitle": "Alternativ: bisheriger YAML-Push",
+      "intro": "Home Assistant schickt jede neue Messung per rest_command (Push). Bluetooth-Geräte wie Blutdruckmessgeräte und Waagen kommen so über Home Assistant dazu.",
+      "dedupe": "Doppelte werden nach dem Messzeitpunkt erkannt (Attribut measured_at bzw. timestamp, sonst last_changed).",
+      "adminOnly": "Die Zuordnung der Sensoren können nur Verwalter ändern.",
+      "mappingHint": "Ordne jeden Sensor einer Messart zu. Sensoren mit derselben Gruppe (z. B. „blutdruck“) und demselben Zeitpunkt werden zu einer Blutdruckmessung zusammengefasst.",
+      "mappingTitle": "Sensor-Zuordnung",
+      "mappingEmpty": "Noch keine Sensoren zugeordnet.",
+      "entity": "Entität",
+      "entityHint": "z. B. sensor.blutdruck_systolisch",
+      "code": "Messart",
+      "person": "Person",
+      "group": "Gruppe",
+      "groupHint": "für Blutdruck-Sensoren",
+      "enabled": "aktiv",
+      "tokenPerson": "Person des Tokens",
+      "choose": "wählen …",
+      "add": "Sensor zuordnen"
+    },
+    "hae": {
+      "intro": "Die iOS-App „Health Auto Export“ schickt Werte aus Apple Health regelmäßig an die Akte.",
+      "step1": "In der App unter „Automations“ eine neue Automation vom Typ „REST API“ anlegen.",
+      "step2": "URL:",
+      "step3": "Header hinzufügen:",
+      "step4": "Datentyp „Health Metrics“, Format JSON; Metriken z. B. Blood Pressure, Heart Rate, Resting Heart Rate, Weight & Body Mass, Body Temperature, Blood Oxygen Saturation, Respiratory Rate, Height, Body Mass Index.",
+      "step5": "Intervall wählen (z. B. stündlich) und speichern.",
+      "note": "Die App sendet nur bei entsperrtem iPhone. Nicht unterstützte Metriken (z. B. Schritte) werden ignoriert."
+    },
+    "hc": {
+      "intro": "Health Connect hat keine Server-Schnittstelle. Eine Begleit-App auf dem Android-Telefon schickt die Daten als Webhook. Erwartet wird JSON in dieser Form (Namen wie in Health Connect, Einheiten als Health-Connect-Objekte oder Zahlen):",
+      "note": "Auch eine vereinfachte Form wird angenommen: Listen unter blood_pressure (time, systolic, diastolic), heart_rate (time, bpm), weight (time, kilograms) usw."
+    },
+    "generic": {
+      "intro": "Für eigene Skripte: eine Liste von Messungen. Ohne an die Person gebundenes Token als Objekt mit person_id und measurements senden."
+    },
+    "appleExport": {
+      "title": "Apple Health (einmaliger Export)",
+      "text": "Für die vollständige Historie den Export aus der Health-App hochladen:"
+    },
+    "cloud": {
+      "title": "Withings, Garmin, Omron, Beurer",
+      "text": "Direkte Cloud-Anbindungen sind noch nicht eingebaut. Die CSV-Exporte dieser Hersteller lassen sich über den Tabellen-Import einlesen; Bluetooth-Geräte gelangen auch über Home Assistant in die Akte."
+    }
+  },
+  "errors": {
+    "implausible_value": "Der Wert liegt außerhalb des plausiblen Bereichs – bitte auf Tippfehler prüfen.",
+    "missing_component": "Bitte alle Pflichtwerte eingeben.",
+    "unknown_type": "Unbekannte Messart.",
+    "unknown_code": "Diese Messart fehlt im Katalog.",
+    "unit_not_convertible": "Die Einheit passt nicht zu dieser Messart.",
+    "invalid_value": "Ungültiger Wert.",
+    "unknown_component": "Unbekannter Teilwert.",
+    "empty_file": "Die Datei ist leer.",
+    "unreadable_file": "Die Datei lässt sich nicht als Tabelle lesen.",
+    "file_too_large": "Die Tabelle ist zu groß (höchstens 20 MB).",
+    "invalid_options": "Die Zuordnung ist ungültig.",
+    "not_apple_health_export": "Das ist kein Apple-Health-Export (export.zip oder export.xml erwartet).",
+    "import_running": "Der Import läuft noch.",
+    "mapping_exists": "Dieser Sensor ist schon zugeordnet.",
+    "too_many_items": "Zu viele Einträge in einer Anfrage."
+  }
+}

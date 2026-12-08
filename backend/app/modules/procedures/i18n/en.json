@@ -1,0 +1,35 @@
+{
+  "kind": {
+    "mri": "MRI",
+    "ct": "CT",
+    "xray": "X-ray",
+    "ultrasound": "Ultrasound",
+    "endoscopy": "Endoscopy",
+    "surgery": "Surgery",
+    "function_test": "Functional diagnostics",
+    "other": "Other"
+  },
+  "thea": {
+    "counts": "{count} examinations are recorded, the latest “{title}” on {date} [Q1].",
+    "no_summary": "“{title}”: report of {date} without summary [Q1].",
+    "report": "Report: {label} [Q1].",
+    "document": "Document",
+    "no_report": "No report document is linked for “{title}” yet.",
+    "notes": "There are {count} notes on this examination [Q1].",
+    "imaging": "{count} imaging studies are linked to this examination [Q1].",
+    "summary_fact": "assessment per report: {summary}"
+  },
+  "summary": {
+    "procedures_recent": "Examinations of the last 24 months",
+    "empty": "No examinations in the last 24 months"
+  },
+  "capture": {
+    "verbatim_ok": "found in the text",
+    "verbatim_missing": "not found verbatim in the text",
+    "date_future": "date is in the future",
+    "date_ok": "date plausible",
+    "title_missing": "name of the examination missing",
+    "date_missing": "examination date missing",
+    "kind_missing": "type of examination not stated – please choose"
+  }
+}

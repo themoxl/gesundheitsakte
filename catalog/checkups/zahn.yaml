@@ -1,0 +1,47 @@
+schema: checkups/v1
+source: "§55 SGB V (Festzuschüsse, Bonus); §22 SGB V (Individualprophylaxe); BSG B 1 KR 22/25 R vom 28.05.2026"
+authority: SGB V
+valid_from: 2026-01-01
+rules:
+  - id: dental_adult
+    names: {de: "Zahnärztliche Kontrolle", en: "Dental check-up"}
+    group: dental
+    sex: any
+    age: {min: 18, max: null}
+    interval: {type: per_calendar_year}
+    source_url: "https://www.gesetze-im-internet.de/sgb_5/__55.html"
+    needs_review: false
+    notes:
+      de: "Ab 18 eine Kontrolle pro Kalenderjahr – Grundlage für den Bonus im Zahn-Bonusheft (§55 SGB V)."
+      en: "From 18 one check-up per calendar year – basis for the bonus in the dental bonus booklet (§55 SGB V)."
+
+  - id: dental_child
+    names: {de: "Zahnärztliche Kontrolle (Individualprophylaxe)", en: "Dental check-up (individual prophylaxis)"}
+    group: dental
+    sex: any
+    age: {min: 6, max: 17}
+    interval: {type: per_half_year}
+    source_url: "https://www.gesetze-im-internet.de/sgb_5/__22.html"
+    needs_review: true
+    notes:
+      de: "Unter 18 einmal pro Kalenderhalbjahr (Bonusheft, §55 SGB V). [ungeprüft] Altersbeginn 6 Jahre nach §22 SGB V nicht an der Originalquelle gegengeprüft."
+      en: "Under 18 once per calendar half-year (bonus booklet, §55 SGB V). [unverified] Starting age 6 according to §22 SGB V not checked against the original source."
+
+bonus:
+  rules: [dental_adult, dental_child]
+  adult_age: 18
+  levels:
+    - {years: 0, percent: 60}
+    - {years: 5, percent: 70}
+    - {years: 10, percent: 75}
+  exempt_years: [2020]
+  tolerated_gaps: 1
+  sources:
+    - {label: "§55 SGB V", url: "https://www.gesetze-im-internet.de/sgb_5/__55.html"}
+    - {label: "BSG B 1 KR 22/25 R (28.05.2026)", url: "https://www.bsg.bund.de/SharedDocs/Entscheidungen/DE/2026/2026_05_28_B_01_KR_22_25_R.html"}
+  notes:
+    de: "Festzuschuss für Zahnersatz 60 %, nach 5 lückenlosen Jahren 70 %, nach 10 Jahren 75 %. Ein fehlendes Jahr 2020 gilt nicht als Lücke; eine weitere Lücke wird toleriert (BSG 28.05.2026). Berechnung ohne Gewähr – maßgeblich ist die Krankenkasse."
+    en: "Fixed subsidy for dentures 60 %, after 5 years without a gap 70 %, after 10 years 75 %. A missing year 2020 is not a gap; one further gap is tolerated (BSG 28 May 2026). No guarantee – the health insurer decides."
+  unverified_notes:
+    - de: "Ab 01.01.2027 soll der Zuschuss um 10 Prozentpunkte niedriger sein [ungeprüft]."
+      en: "From 01 Jan 2027 the subsidy is said to be 10 percentage points lower [unverified]."

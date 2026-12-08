@@ -1,0 +1,63 @@
+{
+  "thea": {
+    "due_last": "{name} last {last} [Q2], due according to the catalog since {due} ({authority}) [Q1].",
+    "soon_last": "{name} last {last} [Q2], due according to the catalog from {due} ({authority}) [Q1].",
+    "due_never": "{name}: no entry recorded, due according to the catalog since {due} ({authority}) [Q1].",
+    "soon_never": "{name}: due according to the catalog from {due} ({authority}) [Q1].",
+    "child_due": "{name}: catalog window until {until} ({authority}), no entry yet [Q1].",
+    "child_soon": "{name}: catalog window starts {due} ({authority}) [Q1].",
+    "entry": "{name} recorded for {date} [Q1].",
+    "birth_date_missing": "Date of birth is missing – checkup due dates cannot be calculated without it.",
+    "bonus": "Dental bonus booklet: {years} years without a gap [Q1].",
+    "bonus_tolerated": "Dental bonus booklet: {years} years without a gap, gap {gap} tolerated [Q1].",
+    "bonus_label": "Dental bonus booklet",
+    "bonus_unit": "years without a gap"
+  },
+  "state_text": {
+    "due": "due according to the catalog",
+    "due_since": "due according to the catalog since {date}",
+    "due_until": "due according to the catalog, window until {date}",
+    "due_from": "due according to the catalog from {date}",
+    "due_soon": "due soon",
+    "ok": "done",
+    "ok_next": "done, next from {date}",
+    "not_yet": "from {date}",
+    "not_yet_plain": "not yet",
+    "done_once": "done"
+  },
+  "reason": {
+    "birth_date_missing": "Date of birth missing",
+    "sex_missing": "Sex for reference values missing",
+    "sex_mismatch": "does not apply",
+    "not_valid_yet": "Rule not valid yet",
+    "expired": "Rule no longer valid",
+    "start_unknown": "decided, start date still open",
+    "age_not_reached": "Age not reached yet",
+    "window_passed": "Window has passed",
+    "never_done": "no entry",
+    "interval_elapsed": "Interval elapsed",
+    "interval_running": "Interval running",
+    "window_ends": "Age range ends before",
+    "max_count_reached": "Maximum count reached",
+    "done_in_window": "done",
+    "done_this_period": "done in the current period",
+    "due_this_period": "still open in the current period",
+    "window_open": "Window open",
+    "tolerance_open": "Tolerance window open",
+    "tolerance_early": "Tolerance window has started"
+  },
+  "reminder": {
+    "source": "Source: {authority}",
+    "needs_review": "Catalog rule not verified"
+  },
+  "summary": {
+    "title": "Checkups",
+    "empty": "No applicable checkup rules",
+    "last": "last {date}",
+    "needs_review": "Catalog rule not verified",
+    "birth_date_missing": "Date of birth missing",
+    "birth_date_missing_value": "Due dates cannot be calculated",
+    "bonus_value": "{years} years without a gap",
+    "bonus_detail": "Fixed subsidy according to §55 SGB V: {percent} %"
+  }
+}

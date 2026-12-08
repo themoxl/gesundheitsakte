@@ -1,0 +1,163 @@
+/* Immunizations module (prefix imm-): tokens only, no hex values (docs/design.md). */
+
+/* Recorded vaccinations */
+.imm-toolbar .search { flex: 1 1 220px; }
+.imm-toolbar .seg button { min-height: 34px; }
+.imm-record {
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+.imm-record-cover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-7);
+  border-inline-start: var(--space-2) solid var(--accent);
+  border-block-end: 1px solid var(--line);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--accent-soft);
+}
+.imm-record-mark {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+}
+.imm-record-mark svg { width: 24px; height: 24px; }
+.imm-record-cover h2 { margin: 0; font-size: var(--fs-2xl); font-weight: 600; }
+.imm-record-count { flex: 1 1 auto; color: var(--fg2); text-align: end; font-variant-numeric: tabular-nums; }
+.imm-record-year-title {
+  margin: 0;
+  padding: var(--space-3) var(--space-7);
+  border-block: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--fg2);
+  font: 600 var(--fs-base)/1.5 var(--font-mono);
+}
+.imm-record-cover + .imm-record-year .imm-record-year-title { border-block-start: 0; }
+.imm-record-list { list-style: none; margin: 0; padding: 0; }
+.imm-record-list > li + li { border-block-start: 1px solid var(--line); }
+.imm-record-entry {
+  display: grid;
+  grid-template-columns: max-content minmax(0, .9fr) minmax(0, 1fr) 16px;
+  gap: var(--space-6);
+  align-items: start;
+  width: 100%;
+  padding: var(--space-5) var(--space-7);
+  color: var(--fg);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.imm-record-year:last-child li:last-child .imm-record-entry {
+  border-end-start-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+.imm-record-entry:hover { background: var(--panel2); }
+.imm-record-entry[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.imm-record-entry:focus-visible { outline-offset: -2px; }
+.imm-record-date, .imm-record-sticker, .imm-record-meta { display: flex; flex-direction: column; gap: var(--space-2); }
+.imm-record-date, .imm-record-meta { padding-block-start: var(--space-3); }
+.imm-record-date time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.imm-record-label { color: var(--muted); font-size: var(--fs-sm); }
+.imm-record-sticker {
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.imm-record-sticker strong { font-size: var(--fs-lg); line-height: 1.25; }
+.imm-record-batch { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--fg2); font-size: var(--fs-sm); }
+.imm-record-extra { display: flex; gap: var(--space-2); align-items: center; color: var(--fg2); }
+.imm-record-extra svg, .imm-record-chevron { width: 15px; height: 15px; flex: none; }
+.imm-record-chevron { align-self: center; color: var(--muted); }
+.imm-record-entry:hover .imm-record-chevron { color: var(--fg); }
+
+@container (max-width: 500px) {
+  .imm-record-cover, .imm-record-year-title, .imm-record-entry { padding-inline: var(--space-5); }
+  .imm-record-entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 16px; gap: var(--space-4); }
+  .imm-record-date { grid-column: 1 / 3; flex-direction: row; align-items: baseline; gap: var(--space-3); padding: 0; }
+  .imm-record-chevron { grid-area: 1 / 3; }
+  .imm-record-meta { padding-inline-start: var(--space-2); }
+}
+@container (max-width: 325px) {
+  .imm-record-entry { grid-template-columns: minmax(0, 1fr) 16px; }
+  .imm-record-date { grid-column: 1; }
+  .imm-record-chevron { grid-column: 2; }
+  .imm-record-sticker, .imm-record-meta { grid-column: 1 / -1; }
+}
+
+/* Rules and recorded doses by disease */
+.imm-explain { margin: 0; }
+.imm-diseases { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); }
+.imm-disease {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+.imm-disease + .imm-disease { border-top: 1px solid var(--line); }
+.imm-disease p { margin: 0; }
+.imm-disease[data-selected] { border-color: var(--line-strong); box-shadow: inset 2px 0 0 var(--accent); }
+.imm-disease-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.imm-disease-name { font-size: var(--fs-lg); font-weight: 600; color: var(--fg); text-align: left; padding: 0; }
+.imm-disease-meta { font-variant-numeric: tabular-nums; }
+.imm-rules { display: flex; flex-direction: column; gap: var(--space-3); }
+.imm-rule { display: flex; flex-direction: column; gap: 2px; }
+.imm-rule-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.imm-rule-name { color: var(--fg2); }
+.imm-source a { color: var(--fg2); overflow-wrap: anywhere; }
+.imm-toggle { display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start; }
+.imm-toggle svg { width: 13px; height: 13px; }
+.imm-doses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.imm-doses[hidden] { display: none; }
+.imm-dose {
+  display: grid; grid-template-columns: 88px 1fr auto; gap: var(--space-4); align-items: baseline; width: 100%;
+  padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--fg2); text-align: left; cursor: pointer;
+}
+.imm-dose:hover { background: var(--panel2); color: var(--fg); }
+.imm-dose[aria-pressed="true"] { border-color: var(--line-strong); background: var(--panel2); color: var(--fg); }
+
+/* Details */
+.imm-details h3 { margin: 0; }
+.imm-details h4 { margin: var(--space-4) 0 var(--space-2); }
+.imm-rule-detail { border-top: 1px solid var(--line); padding-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.imm-rule-detail h4 { margin: 0; }
+.imm-source-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.imm-source-item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel2);
+}
+.imm-source-item a { color: var(--fg); overflow-wrap: anywhere; }
+.imm-source-add { display: flex; align-items: flex-end; gap: var(--space-4); }
+.imm-source-add .field { flex: 1; margin-bottom: 0; min-width: 0; }
+
+/* Form */
+.imm-form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+.imm-form-head h3 { margin: 0; }
+.imm-form-actions { margin-top: var(--space-4); }
+.imm-targets { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-4); margin: 0 0 var(--space-5); min-width: 0; }
+.imm-targets legend { padding: 0 var(--space-2); font-size: var(--fs-md); color: var(--fg2); }
+.imm-targets.is-ki { border-style: dashed; border-color: var(--ki); background: var(--ki-bg); }
+.imm-target-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2) var(--space-4); }
+
+/* Reviewer */
+.imm-review-card[data-excluded] { opacity: .6; }
+.imm-review-head { margin-bottom: var(--space-4); }
+.imm-review-head h3 { margin: 0; }
+.imm-review-field { margin-bottom: var(--space-4); }
+.imm-review-field .field { margin-bottom: var(--space-2); }
+.imm-checks { gap: var(--space-2); }
+
+/* Widget */
+.imm-widget { gap: var(--space-3); }
+.imm-widget p { margin: 0; }

@@ -1,0 +1,67 @@
+{
+  "title": "Links",
+  "empty": "Nothing linked yet.",
+  "add": "Link",
+  "remove": "Remove link to “{{label}}”",
+  "removed": "Link removed.",
+  "created": "Linked.",
+  "missing": "no longer exists",
+  "loadError": "Could not load links",
+  "direction": {
+    "out": "from here to this entry",
+    "in": "from this entry to here"
+  },
+  "relations": {
+    "related": "Related",
+    "source": "Source",
+    "evidence": "Evidence",
+    "follow_up": "Follow-up"
+  },
+  "types": {
+    "document": "Document",
+    "document_page": "Document page",
+    "note": "Note",
+    "reminder": "Reminder",
+    "observation": "Measurement",
+    "observation_code": "Measured quantity",
+    "person": "Person",
+    "provider": "Provider",
+    "capture": "Capture"
+  },
+  "modules": {
+    "documents": "Documents",
+    "notes": "Notes",
+    "persons": "Persons",
+    "providers": "Providers",
+    "reminders": "Reminders",
+    "labs": "Labs",
+    "vitals": "Vital signs",
+    "episodes": "Illness episodes",
+    "conditions": "Conditions",
+    "allergies": "Allergies",
+    "procedures": "Procedures",
+    "immunizations": "Immunizations",
+    "medications": "Medications",
+    "pharmacy": "Home pharmacy",
+    "checkups": "Check-ups",
+    "imaging": "Imaging"
+  },
+  "dialog": {
+    "title": "Link",
+    "search": "Search entry …",
+    "hint": "Type at least two characters – documents, notes and all areas are searched.",
+    "none": "Nothing found for “{{q}}”.",
+    "relation": "Relation",
+    "direction": "Direction",
+    "forward": "This entry → target",
+    "backward": "Target → this entry",
+    "selected": "Selected",
+    "submit": "Link"
+  },
+  "errors": {
+    "cross_person_link": "Entries of different persons cannot be linked.",
+    "self_link": "An entry cannot be linked to itself.",
+    "unknown_target_type": "This kind of entry cannot be linked.",
+    "not_found": "The entry was not found."
+  }
+}

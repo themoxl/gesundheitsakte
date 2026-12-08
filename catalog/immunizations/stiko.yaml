@@ -1,0 +1,108 @@
+# Impfziele und Regeln nach den STIKO-Empfehlungen 2026 (Epidemiologisches Bulletin 4/2026).
+# Jede Regel vor dem Eintragen an der Originalquelle gegenprüfen. needs_review: true = noch nicht gegen
+# den Originaltext geprüft; die App zeigt solche Regeln mit dem Hinweis "Regel ungeprüft".
+# Die Regeln beschreiben Standardimpfungen nach Alter; Indikations- und Berufsimpfungen sind nicht enthalten.
+schema: immunizations/v1
+source: "STIKO-Empfehlungen 2026, Epidemiologisches Bulletin 4/2026 (RKI)"
+source_url: "https://www.rki.de/DE/Aktuelles/Publikationen/Epidemiologisches-Bulletin/2026/04_26.pdf?__blob=publicationFile&v=6"
+valid_from: 2026-01-01
+due_soon_days: 60 # Anzeige "bald fällig" (Erinnerungsfenster der App, keine medizinische Schwelle)
+targets:
+  - {id: tetanus, names: {de: Tetanus, en: Tetanus}, aliases: [Wundstarrkrampf]}
+  - {id: diphtheria, names: {de: Diphtherie, en: Diphtheria}}
+  - {id: pertussis, names: {de: Pertussis (Keuchhusten), en: Pertussis (whooping cough)}, aliases: [Keuchhusten]}
+  - {id: polio, names: {de: Poliomyelitis, en: Poliomyelitis}, aliases: [Polio, Kinderlähmung]}
+  - {id: hib, names: {de: Haemophilus influenzae Typ b, en: Haemophilus influenzae type b}, aliases: [Hib]}
+  - {id: hepatitis_b, names: {de: Hepatitis B, en: Hepatitis B}, aliases: [HepB]}
+  - {id: hepatitis_a, names: {de: Hepatitis A, en: Hepatitis A}, aliases: [HepA]}
+  - {id: measles, names: {de: Masern, en: Measles}}
+  - {id: mumps, names: {de: Mumps, en: Mumps}}
+  - {id: rubella, names: {de: Röteln, en: Rubella}}
+  - {id: varicella, names: {de: Varizellen (Windpocken), en: Varicella (chickenpox)}, aliases: [Windpocken, Varizellen]}
+  - {id: pneumococcal, names: {de: Pneumokokken, en: Pneumococcal disease}}
+  - {id: meningococcal_c, names: {de: Meningokokken C, en: Meningococcal C}, aliases: [MenC]}
+  - {id: meningococcal_b, names: {de: Meningokokken B, en: Meningococcal B}, aliases: [MenB]}
+  - {id: meningococcal_acwy, names: {de: Meningokokken ACWY, en: Meningococcal ACWY}, aliases: [MenACWY]}
+  - {id: rotavirus, names: {de: Rotaviren, en: Rotavirus}, aliases: [Rota]}
+  - {id: hpv, names: {de: Humane Papillomviren (HPV), en: Human papillomavirus (HPV)}, aliases: [HPV]}
+  - {id: influenza, names: {de: Influenza (Grippe), en: Influenza (flu)}, aliases: [Grippe, Influenza]}
+  - {id: covid19, names: {de: COVID-19, en: COVID-19}, aliases: [Corona, SARS-CoV-2]}
+  - {id: herpes_zoster, names: {de: Herpes zoster (Gürtelrose), en: Herpes zoster (shingles)}, aliases: [Gürtelrose, Zoster]}
+  - {id: tbe, names: {de: FSME, en: Tick-borne encephalitis (TBE)}, aliases: [Frühsommer-Meningoenzephalitis]}
+  - {id: rsv, names: {de: RSV, en: RSV}, aliases: [Respiratorisches Synzytial-Virus]}
+rules:
+  # --- Auffrischungen mit Intervall (erzeugen Erinnerungen) -------------------------------------------
+  - id: td_booster
+    names: {de: Td-Auffrischung, en: Td booster}
+    kind: booster
+    targets: [tetanus, diphtheria]
+    age: {min: 18, max: null}
+    interval: {years: 10}
+    notes:
+      de: "Auffrischung alle 10 Jahre; die nächste fällige Td-Impfung einmalig als Tdap- bzw. Tdap-IPV-Kombinationsimpfung."
+      en: "Booster every 10 years; give the next due Td dose once as a Tdap or Tdap-IPV combination."
+    needs_review: false
+  - id: influenza_60
+    names: {de: Influenza ab 60, en: Influenza 60+}
+    kind: booster
+    targets: [influenza]
+    age: {min: 60, max: null}
+    interval: {years: 1}
+    notes: {de: "Jährlich im Herbst mit dem aktuellen Impfstoff.", en: "Every autumn with the current vaccine."}
+    needs_review: true
+  - id: covid19_60
+    names: {de: COVID-19-Auffrischung ab 60, en: COVID-19 booster 60+}
+    kind: booster
+    targets: [covid19]
+    age: {min: 60, max: null}
+    interval: {years: 1}
+    notes: {de: "Jährliche Auffrischung, bevorzugt im Herbst.", en: "Annual booster, preferably in autumn."}
+    needs_review: true
+    # Seit Bulletin 28/2026 ist die Standardimpfung saisonal ab 75 vorgesehen.
+    # Die Regel-Engine kann Saisons und Abstände zu Infektionen nicht abbilden.
+    valid_until: 2026-07-08
+  # --- Impfungen in einem Altersfenster (Status im Impfbuch, keine Intervall-Erinnerung) ---------------
+  - id: tdap_ipv_child_1
+    names: {de: Auffrischung im Vorschulalter (Tdap), en: Pre-school booster (Tdap)}
+    kind: window
+    targets: [tetanus, diphtheria, pertussis]
+    age: {min: 5, max: 6}
+    doses: 1
+    needs_review: true
+  - id: tdap_ipv_child_2
+    names: {de: Auffrischung im Jugendalter (Tdap-IPV), en: Adolescent booster (Tdap-IPV)}
+    kind: window
+    targets: [tetanus, diphtheria, pertussis, polio]
+    age: {min: 9, max: 16}
+    doses: 1
+    needs_review: true
+  - id: hpv_9_14
+    names: {de: HPV-Impfung, en: HPV vaccination}
+    kind: window
+    targets: [hpv]
+    age: {min: 9, max: 14}
+    doses: 2
+    notes: {de: "Versäumte Impfungen bis zum Alter von 17 Jahren nachholen.", en: "Catch up missed doses until age 17."}
+    needs_review: true
+  - id: pneumococcal_60
+    names: {de: Pneumokokken ab 60, en: Pneumococcal 60+}
+    kind: window
+    targets: [pneumococcal]
+    age: {min: 60, max: null}
+    doses: 1
+    needs_review: true
+  - id: zoster_60
+    names: {de: Herpes zoster ab 60, en: Herpes zoster 60+}
+    kind: window
+    targets: [herpes_zoster]
+    age: {min: 60, max: null}
+    doses: 2
+    notes: {de: "Zwei Dosen mit dem Totimpfstoff im Abstand von 2–6 Monaten.", en: "Two doses of the inactivated vaccine 2–6 months apart."}
+    needs_review: true
+  - id: rsv_75
+    names: {de: RSV ab 75, en: RSV 75+}
+    kind: window
+    targets: [rsv]
+    age: {min: 75, max: null}
+    doses: 1
+    needs_review: true

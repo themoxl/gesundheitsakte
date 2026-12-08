@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "title": "Emergency overview"
+  },
+  "noPerson": "Please create a person first.",
+  "loadError": "The emergency overview could not be loaded.",
+  "generatedAt": "As of {{date}}",
+  "notesAfterSave": "Notes become available once the emergency data has been saved.",
+  "summary": {
+    "profile": "Emergency data",
+    "implants": "Implants",
+    "organ_donation": "Organ donation",
+    "directives": "Advance directive / power of attorney",
+    "notes": "Notes",
+    "blood_group_source": "Blood group – evidence",
+    "emptySection": "No entries",
+    "emphasis": "note"
+  },
+  "organDonation": {
+    "yes": "Yes, organ and tissue donation permitted",
+    "yes_except": "Yes, with exceptions",
+    "yes_only": "Yes, only for certain organs/tissues",
+    "no": "No organ or tissue donation",
+    "person_decides": "A named person decides",
+    "not_documented": "No decision documented"
+  },
+  "form": {
+    "title": "Edit emergency data",
+    "readOnly": "You can only view the emergency data of this person.",
+    "bloodGroup": "Blood group",
+    "contacts": "Emergency contacts",
+    "noContacts": "No emergency contact yet.",
+    "addContact": "Add contact",
+    "removeContact": "Remove contact",
+    "organDonation": "Organ donation",
+    "implants": "Implants",
+    "noImplants": "No implants recorded.",
+    "addImplant": "Add implant",
+    "removeImplant": "Remove implant",
+    "more": "Directives and notes"
+  },
+  "fields": {
+    "bloodGroup": "Blood group (as recorded)",
+    "bloodGroupHint": "As written on the card, e.g. “A Rh+”. Also stored with the person.",
+    "bloodGroupSource": "Evidence",
+    "bloodGroupSourceHint": "Where is it recorded? e.g. blood donor card, maternity record, lab report",
+    "contactName": "Name",
+    "contactRelation": "Relation",
+    "contactPhone": "Phone",
+    "contactNote": "Note",
+    "organDonation": "Declaration",
+    "organDonationHint": "As stated on the organ donor card or in the organ donation register",
+    "notStated": "Not stated",
+    "organDonationDetail": "Exceptions / only / deciding person",
+    "organDonationDetailHint": "Wording from the card",
+    "organDonationLocation": "Where deposited",
+    "organDonationLocationHint": "e.g. card in the wallet, organ donation register",
+    "implantName": "Implant",
+    "implantSite": "Body site",
+    "implantDate": "Implanted",
+    "partialDateHint": "YYYY, YYYY-MM or YYYY-MM-DD (also MM.YYYY)",
+    "implantMri": "MRI information",
+    "implantMriHint": "Verbatim from the implant card",
+    "implantPassport": "Implant card available",
+    "implantNote": "Note",
+    "directives": "Advance directive / power of attorney",
+    "directivesHint": "Where are the documents, who has a copy?",
+    "notes": "Further notes for emergencies",
+    "notesHint": "Shown in the emergency overview and the printout."
+  },
+  "offline": {
+    "title": "Offline on this device",
+    "toggle": "Save offline on this device",
+    "explainWhat": "Only the latest emergency overview of this person is stored – exactly what you see here.",
+    "explainWhere": "The copy is kept unencrypted in the storage of this browser (IndexedDB), only on this device, not on the server.",
+    "explainWhen": "It is refreshed every time you open this page while connected. Without a connection the app shows this copy with its date.",
+    "explainDelete": "Switching off deletes the copy immediately. Logging out deletes all copies on this device.",
+    "savedAt": "Saved on this device, as of {{date}}",
+    "notSavedYet": "No copy stored yet – it is created on the next load with a connection.",
+    "enabledToast": "The emergency overview is now saved on this device.",
+    "disabledToast": "Offline copy on this device deleted.",
+    "storageError": "This browser does not allow offline storage here.",
+    "banner": "No connection to the server – showing the offline copy of this device, as of {{date}}.",
+    "noneTitle": "No offline copy on this device",
+    "noneText": "The server is not reachable. An offline copy is created when you switch on “Save offline on this device” and open the emergency summary once while connected.",
+    "choosePerson": "Choose person"
+  },
+  "print": {
+    "open": "Print view",
+    "title": "Emergency overview › Print",
+    "heading": "Emergency overview – {{name}}",
+    "button": "Print",
+    "stand": "As of {{date}}",
+    "footer": "Created from the health record. Data as recorded; the original documents are authoritative."
+  },
+  "quick": {
+    "label": "Emergency data",
+    "hint": "Show the emergency overview"
+  }
+}

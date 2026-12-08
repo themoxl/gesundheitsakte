@@ -1,0 +1,61 @@
+# --- Niemals echte Gesundheitsdaten committen ---
+*.dcm
+*.DCM
+*.ima
+*.IMA
+DICOMDIR
+*.pdf
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.zip
+*.zip.partial
+*.csv
+*.xls
+*.xlsx
+data/
+/demo/documents/
+/demo/imports/
+/demo/golden/
+/demo/manifest.json
+
+# --- Lokale Konfiguration und Schlüssel ---
+.env
+.env.*
+secrets/
+*.key
+*.pem
+*.pfx
+*.p12
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# --- Node / Frontend ---
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+frontend/src/core/api/schema.d.ts
+openapi.json
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

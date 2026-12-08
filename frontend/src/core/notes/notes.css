@@ -1,0 +1,41 @@
+/* Notes (core/notes): panel, editor, conflict box, global page. Tokens only, docs/design.md. */
+.notes-panel { display: flex; flex-direction: column; gap: var(--space-5); }
+.notes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.notes-item {
+  border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5);
+  background: var(--panel); display: flex; flex-direction: column; gap: var(--space-3);
+}
+.notes-item[data-level="flagged"] { border-left: 3px solid var(--warn); }
+.notes-item[data-level="interesting"] { border-left: 3px solid var(--accent-2); }
+.notes-item.is-highlighted { box-shadow: 0 0 0 2px var(--focus); }
+.notes-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.notes-badges { gap: var(--space-2); min-width: 0; }
+.notes-actions { gap: var(--space-1); flex: none; }
+.notes-tag { max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-anchor { align-self: flex-start; font-size: var(--fs-sm); }
+.notes-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
+.notes-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.notes-target { margin-left: auto; }
+.notes-editor { display: flex; flex-direction: column; gap: var(--space-3); }
+.notes-editor textarea { width: 100%; resize: vertical; }
+.notes-editor-row { display: grid; grid-template-columns: minmax(8em, 11em) minmax(0, 1fr); gap: var(--space-4); }
+.notes-editor.compact .notes-editor-row { grid-template-columns: 1fr; }
+.notes-editor .field { margin: 0; }
+.notes-conflict {
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: var(--space-4);
+  background: var(--warn-bg); display: flex; flex-direction: column; gap: var(--space-4);
+}
+.notes-conflict-title { margin: 0; color: var(--fg); font-weight: 600; }
+.notes-conflict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: var(--space-4); }
+.notes-version {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-3);
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0;
+}
+.notes-filters { display: flex; flex-direction: column; gap: var(--space-3); }
+.notes-toolbar { flex-wrap: wrap; gap: var(--space-4); }
+.notes-page-list { max-width: 56em; }
+.notes-scope { width: 100%; }
+.notes-scope button { flex: 1; }
+@container frame (max-width: 720px) {
+  .notes-editor-row { grid-template-columns: 1fr; }
+}

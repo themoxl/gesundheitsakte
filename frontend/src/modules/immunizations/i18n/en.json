@@ -1,0 +1,156 @@
+{
+  "nav": { "title": "Immunizations" },
+  "noPerson": "Please add a person first.",
+  "managePersons": "Manage persons",
+  "search": "Search vaccine, batch or disease",
+  "actions": {
+    "new": "Add vaccination",
+    "first": "Add first vaccination"
+  },
+  "view": {
+    "label": "View",
+    "diseases": "By disease",
+    "entries": "Vaccination record"
+  },
+  "record": {
+    "count_one": "{{count}} vaccination",
+    "count_other": "{{count}} vaccinations",
+    "filteredCount": "{{shown}} of {{total}} vaccinations",
+    "batch": "Batch",
+    "evidence_one": "1 document linked",
+    "evidence_other": "{{count}} documents linked",
+    "unassigned": "Disease not assigned"
+  },
+  "empty": {
+    "title": "No vaccinations recorded yet.",
+    "text": "Enter vaccinations as written in the vaccination booklet – with date, vaccine and batch.",
+    "noResults": "No entry matches the search."
+  },
+  "banner": {
+    "catalog": "The immunization catalog is not loaded. Rule evaluation is currently unavailable.",
+    "birthDate": "Add the date of birth in the person's details so the catalog rules can be evaluated.",
+    "explain": "This overview evaluates selected STIKO rules using the vaccinations on record."
+  },
+  "disease": {
+    "doses_one": "{{count}} vaccination",
+    "doses_other": "{{count}} vaccinations",
+    "last": "last {{date}}",
+    "showDoses_one": "Show {{count}} vaccination",
+    "showDoses_other": "Show {{count}} vaccinations",
+    "hideDoses": "Hide vaccinations",
+    "dosesTitle": "Vaccinations",
+    "noDoses": "No vaccination against this disease recorded.",
+    "noEntry": "No entry",
+    "noRule": "No rule evaluated.",
+    "none": "There are no recorded vaccinations or evaluated rules.",
+    "showCatalog": "All catalog targets",
+    "unassignedHint": "These vaccinations have no target disease. You can assign diseases in each entry."
+  },
+  "status": {
+    "current": "up to date until {{date}}",
+    "due_soon": "due soon from {{date}}",
+    "due": "due since {{date}}",
+    "no_entry": "no matching entry",
+    "complete": "recorded ({{counted}}/{{required}})",
+    "open": "open ({{counted}}/{{required}}, {{age}})",
+    "not_recorded": "not recorded ({{age}})"
+  },
+  "age": {
+    "range": "age {{min}}–{{max}}",
+    "from": "from age {{min}}"
+  },
+  "interval": {
+    "years_one": "every {{count}} year",
+    "years_other": "every {{count}} years",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months"
+  },
+  "rule": {
+    "perCatalog": "{{rule}} per catalog",
+    "needsReview": "Rule not reviewed",
+    "needsReviewHint": "This catalog rule has not yet been checked against the original source text.",
+    "source": "Source",
+    "kind": "Type",
+    "kinds": { "booster": "Booster after interval", "window": "Vaccination in an age window" },
+    "interval": "Interval",
+    "doses": "Recorded doses",
+    "age": "Age per catalog",
+    "dueOn": "Due from"
+  },
+  "fields": {
+    "administeredOn": "Date",
+    "vaccineName": "Vaccine",
+    "product": "Recognised as",
+    "targets": "Target diseases",
+    "batch": "Batch",
+    "doseNumber": "Dose",
+    "doseShort": "dose {{n}}",
+    "provider": "Doctor / practice",
+    "providerText": "Doctor / practice (free text)",
+    "note": "Note",
+    "origin": "Origin",
+    "source": "Source",
+    "sourceDocument": "Source document"
+  },
+  "hints": {
+    "vaccineName": "Trade name as in the booklet, e.g. “Boostrix”",
+    "targets": "Pre-filled from the vaccine catalog, editable.",
+    "noCatalog": "Without the immunization catalog no target diseases can be chosen.",
+    "batch": "Batch number from the sticker",
+    "providerText": "Only if the practice is not in the list"
+  },
+  "origin": { "manual": "manual", "capture": "from capture" },
+  "details": {
+    "empty": "Select a disease or a vaccination, or add a new one.",
+    "noProduct": "not in the catalog",
+    "noTargets": "no target disease"
+  },
+  "form": {
+    "createTitle": "Add vaccination",
+    "editTitle": "Edit vaccination",
+    "matched": "In the catalog: {{name}}",
+    "invalid": "Invalid value – please check.",
+    "noProvider": "– none selected –",
+    "noDocument": "– no document –"
+  },
+  "source": {
+    "none": "No source document linked.",
+    "emptyText": "Link the photo of the booklet page or the vaccination certificate.",
+    "count_one": "{{count}} document",
+    "count_other": "{{count}} documents",
+    "document": "Document",
+    "choose": "Link document",
+    "link": "Link",
+    "unlink": "Remove link",
+    "linked": "Document linked.",
+    "unlinked": "Link removed.",
+    "noDocuments": "There are no documents for this person yet."
+  },
+  "delete": {
+    "title": "Delete vaccination?",
+    "text": "“{{name}}” from {{date}} and its links will be deleted. This cannot be undone."
+  },
+  "toast": {
+    "created": "Vaccination added.",
+    "saved": "Vaccination saved.",
+    "deleted": "Vaccination deleted."
+  },
+  "reviewer": {
+    "entry": "Vaccination {{n}}",
+    "include": "apply",
+    "empty": "No vaccinations were found on this page.",
+    "printed": "Printed: “{{text}}”"
+  },
+  "quick": {
+    "label": "Vaccination",
+    "hint": "Enter from the booklet"
+  },
+  "widget": {
+    "title": "Immunizations",
+    "noPerson": "Select a person to see the immunization status.",
+    "due_one": "{{count}} catalog rule due or open",
+    "due_other": "{{count}} catalog rules due or open",
+    "none": "Nothing due per catalog.",
+    "open": "Open the booklet"
+  }
+}

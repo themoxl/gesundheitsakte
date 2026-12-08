@@ -1,0 +1,15 @@
+{
+  "thea": {
+    "off": "KI ist aus: Es ist noch kein Anbieter eingerichtet. Die Regel-Aussagen funktionieren trotzdem.",
+    "default_local": "Standard-KI: {name} (lokal), Modell {model}.",
+    "default_cloud": "Standard-KI: {name} (Cloud), Modell {model}. Vor jedem Aufruf siehst du die Ausgangsvorschau.",
+    "local_only_global": "„Nur lokal“ ist für alle aktiv: Cloud-Anbieter werden serverseitig gesperrt.",
+    "local_only_persons": {
+      "one": "Für 1 Person gilt „Nur lokal“.",
+      "other": "Für {count} Personen gilt „Nur lokal“."
+    },
+    "blocked": "Der Standard-Anbieter ist ein Cloud-Dienst, aber „Nur lokal“ ist aktiv – KI-Funktionen bleiben gesperrt.",
+    "no_key": "Für {name} ist kein API-Schlüssel hinterlegt.",
+    "test_failed": "Der letzte Verbindungstest zu {name} ist fehlgeschlagen."
+  }
+}

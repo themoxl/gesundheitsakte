@@ -1,0 +1,20 @@
+{
+  "setup": {
+    "title": "Setup",
+    "subtitle": "Create the first account. It becomes administrator and sees all persons.",
+    "submit": "Create account"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Your health data stays on this server.",
+    "submit": "Sign in"
+  },
+  "fields": {
+    "username": "Username",
+    "displayName": "Display name",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "repeat": "Repeat password",
+    "mismatch": "The passwords do not match."
+  }
+}

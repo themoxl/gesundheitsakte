@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "required": "Required field “{field}” is empty.",
+    "in_text": "Appears verbatim in the text (p. {page}).",
+    "not_in_text": "“{value}” does not appear verbatim in the text."
+  },
+  "thea": {
+    "review": {
+      "one": "1 entry is waiting for review.",
+      "other": "{count} entries are waiting for review."
+    },
+    "extracting": {
+      "one": "1 document is being read.",
+      "other": "{count} documents are being read."
+    },
+    "errors": {
+      "one": "1 extraction failed – you can enter the values by hand there.",
+      "other": "{count} extractions failed – you can enter the values by hand there."
+    },
+    "open_checks": {
+      "one": "1 field needs your attention before you apply.",
+      "other": "{count} fields need your attention before you apply."
+    },
+    "all_ok": "All automatic checks are green. You still confirm the values yourself.",
+    "not_in_text": "“{value}” does not appear verbatim in the text [{source}].",
+    "required": "Required field “{field}” is empty [{source}].",
+    "check": "{message} [{source}]",
+    "unverified": "These values come from a language model and only count once you confirm them.",
+    "point_hint": "Check here",
+    "source_page": "Page {page}"
+  },
+  "errors": {
+    "ai_off": "No AI provider configured.",
+    "no_usable_text": "The document has no readable text and no vision model is available."
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "open": "Thea öffnen",
+  "collapse": "Thea einklappen",
+  "here": "Hier",
+  "family": "Familie",
+  "noContext": "Keine Ansicht gewählt",
+  "nothing": "Zu dieser Ansicht gibt es gerade nichts zu sagen.",
+  "loading": "Ich schau in die Akte.",
+  "error": "Die Aussagen konnten nicht geladen werden.",
+  "dismiss": "Ausblenden",
+  "askPlaceholder": "Frag Thea …",
+  "aiOff": "Fragen beantworte ich, sobald unter Einstellungen › KI ein Anbieter eingerichtet ist.",
+  "localOnlyPerson": "Für {{name}} gilt „Nur lokal“.",
+  "localOnlyGlobal": "„Nur lokal“ ist aktiv – der eingestellte Cloud-Anbieter ist gesperrt.",
+  "disclaimer": "Thea ordnet und erklärt. Die Beurteilung trifft dein Arzt.",
+  "states": { "ready": "Bereit", "thinking": "Arbeitet", "speaking": "Schreibt", "waiting": "Wartet", "listening": "Hört zu" },
+  "pointer": { "close": "Zeigen beenden", "here": "Hier", "announce": "Thea zeigt: {{hint}}" },
+  "kinds": {
+    "fakt": "Fakt",
+    "verlauf": "Verlauf",
+    "erklaerung": "Erklärung",
+    "erinnerung": "Erinnerung",
+    "arztfrage": "Arztfrage",
+    "pruefhinweis": "Prüfhinweis",
+    "hinweis": "Hinweis"
+  },
+  "kiBadge": "KI",
+  "showTarget": "Zeigen",
+  "actions": {
+    "zeigen": "Zeigen",
+    "oeffnen": "Öffnen",
+    "erinnerung_vorschlagen": "Erinnerung vorschlagen",
+    "arztfrage_vorschlagen": "Frage für den Arzt notieren"
+  },
+  "askMore": {
+    "button": "Thea genauer fragen",
+    "running": "Thea denkt nach …",
+    "cloudHint": "Cloud: du siehst vorher die Ausgangsvorschau.",
+    "failed": "Die KI-Aussagen konnten nicht erstellt werden ({{code}})."
+  },
+  "newThread": "Neues Gespräch",
+  "dock": "Andocken",
+  "undock": "Lösen",
+  "resize": "Breite ändern (←/→, Pos1 = Standard)",
+  "chat": {
+    "title": "Gespräch",
+    "greeting": "Hallo, ich bin Thea. Woran arbeiten wir?",
+    "send": "Senden",
+    "stop": "Abbrechen",
+    "retry": "Erneut versuchen",
+    "failed": "Thea konnte nicht antworten.",
+    "unreachable": "{{provider}} antwortet nicht.",
+    "theModel": "Das Modell",
+    "cloudHint": "Cloud-Anbieter: Vor jeder Nachricht siehst du das exakte Paket.",
+    "states": { "done": "Fertig", "refused": "Fertig", "cancelled": "Abgebrochen", "error": "Fehler", "streaming": "Schreibt …" }
+  },
+  "card": {
+    "kinds": { "arztfrage": "Frage für den Arzt", "erinnerung": "Erinnerung" },
+    "states": { "offen": "Vorschlag", "uebernommen": "Übernommen", "verworfen": "Verworfen", "veraltet": "Veraltet" },
+    "apply": "Übernehmen",
+    "discard": "Verwerfen",
+    "hide": "Ausblenden",
+    "due": "Fällig am {{date}}",
+    "staleText": "Die Person wurde gewechselt. Dieser Vorschlag gilt nicht mehr.",
+    "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+  },
+  "pill": {
+    "off": "Thea · Aus – Zum Einschalten klicken",
+    "offTitle": "Thea ist ausgeschaltet"
+  },
+  "settings": {
+    "title": "Thea",
+    "intro": "Thea ordnet, nennt Fakten mit Quelle und erklärt Begriffe. Sie stellt keine Diagnosen, nennt keine Dosierungen und prüft keine Wechselwirkungen.",
+    "enabled": "Thea anzeigen",
+    "concept": "Gestalt",
+    "concepts": {
+      "prisma": "Drei schwebende Platten, ein offener Glaswürfel.",
+      "orbit": "Offene Bögen halten einen Lichtkern in Balance.",
+      "vektor": "Schlanke Flügel geben dem Licht eine Richtung.",
+      "pulsar": "Zwei Keramikarme halten eine dunkle Linse in einem Messingring."
+    },
+    "palette": "Farbwelt",
+    "motion": "Gestalt bewegen",
+    "float": "Schwebend statt angedockt",
+    "deviceHint": "Gestalt, Farbwelt, Bewegung und Lage gelten für dieses Gerät.",
+    "modules": "Aussagen je Bereich",
+    "modulesHint": "Abgeschaltete Bereiche zeigen keine Regel-Aussagen.",
+    "ai": "KI-Aussagen",
+    "aiStatements": "KI-Aussagen erlauben („Thea genauer fragen“)",
+    "aiStatementsHint": "Standardmäßig aus. Lokaler Anbieter: auf Klick, automatisch nur mit der Option darunter. Cloud-Anbieter: nur auf Klick und immer mit Ausgangsvorschau.",
+    "proactiveAi": "Lokale KI-Aussagen automatisch erstellen",
+    "proactiveAiHint": "Nur mit einem lokalen Anbieter. Cloud-Aufrufe starten nie automatisch.",
+    "dismissed": "Ausgeblendete Aussagen",
+    "dismissedHint": "{{count}} Aussagen sind auf diesem Gerät ausgeblendet.",
+    "resetDismissed": "Ausgeblendete Aussagen zurücksetzen",
+    "dismissedReset": "Ausgeblendete Aussagen werden wieder gezeigt.",
+    "saveFailed": "Speichern fehlgeschlagen."
+  }
+}

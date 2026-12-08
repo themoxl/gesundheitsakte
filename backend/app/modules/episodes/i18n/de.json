@@ -1,0 +1,36 @@
+{
+  "thea": {
+    "running": "Episode „{title}“ läuft seit {duration}, {count} Messungen [Q1].",
+    "running_one": "Episode „{title}“ läuft seit {duration}, 1 Messung [Q1].",
+    "ended": "Episode „{title}“ vom {start} bis {end} ({duration}), {count} Messungen [Q1].",
+    "ended_one": "Episode „{title}“ vom {start} bis {end} ({duration}), 1 Messung [Q1].",
+    "max": "Höchster Wert {value} °C am {at} [Q2].",
+    "last_admin_ago": "Letzte Gabe {what} vor {ago} [Q3].",
+    "last_admin_at": "Letzte Gabe {what} am {at} [Q3].",
+    "symptoms": "{count} Symptom-Einträge, zuletzt {symptom} am {at} [Q4].",
+    "worry": "Bei Sorgen: Arzt, Bereitschaftsdienst 116 117, Notruf 112."
+  },
+  "fact": {
+    "episode": "Episode",
+    "running": "läuft",
+    "ended": "beendet",
+    "reading": "Körpertemperatur",
+    "administration": "Gabe",
+    "symptom": "Symptom"
+  },
+  "summary": {
+    "title": "Krankheitsepisode",
+    "episode": "Episode",
+    "since": "seit {start} (läuft, {duration})",
+    "range": "{start} bis {end} ({duration})",
+    "readings": "Temperaturmessungen",
+    "max": "höchster Wert {value} °C am {at}",
+    "symptoms": "Symptome",
+    "administrations": "Gaben",
+    "last_admin": "zuletzt {what} am {at}"
+  },
+  "timeline": {
+    "administration": "Gabe: {label}",
+    "episode_summary": "{readings} Messungen · {administrations} Gaben"
+  }
+}

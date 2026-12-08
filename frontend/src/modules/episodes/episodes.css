@@ -1,0 +1,56 @@
+/* Episodes module (prefix epi-), tokens only. */
+
+/* Bottom sheet for quick capture: docked to the bottom on phones, centred card elsewhere */
+dialog.epi-sheet {
+  width: min(520px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
+}
+dialog.epi-sheet::backdrop { background: var(--overlay); }
+.epi-sheet-form { display: flex; flex-direction: column; max-height: inherit; }
+.epi-sheet-form .dialog-body { overflow: auto; }
+.epi-sheet-episode { margin: 0; color: var(--fg2); }
+.epi-sheet .badge.person { align-self: flex-start; }
+.epi-save { width: 100%; justify-content: center; }
+.epi-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.epi-intensity { margin-top: var(--space-2); }
+.epi-intensity button { min-width: 44px; min-height: 36px; font-size: var(--fs-lg); }
+
+@media (max-width: 720px) {
+  dialog.epi-sheet {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+  }
+  .epi-intensity button { min-height: 44px; }
+}
+
+/* Detail page */
+.epi-detail { max-width: 1200px; }
+.epi-status { margin: 0; color: var(--fg2); }
+.epi-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.epi-toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+/* long episode titles wrap onto a second line instead of being cut off ("Krankheitsepisode Fi…");
+   breadcrumb and the (short) actions keep their size, the title takes the rest */
+.page-head:has(+ .page-body .epi-detail) { padding-block: 6px; }
+.page-head:has(+ .page-body .epi-detail) :is(.breadcrumb, .page-actions) { flex: none; }
+.page-head:has(+ .page-body .epi-detail) h1 {
+  flex: 1 1 0; min-width: 8rem; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.3;
+}
+@media (max-width: 640px) {
+  .page-head:has(+ .page-body .epi-detail) { flex-wrap: wrap; row-gap: 4px; }
+}
+.epi-last { margin: 0; font-variant-numeric: tabular-nums; }
+.epi-chart { min-height: 200px; }
+.epi-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-5); align-items: start; }
+.epi-form { max-width: 440px; }
+.epi-log li { gap: var(--space-4); }
+.epi-notes { white-space: pre-wrap; color: var(--fg2); }
+.epi-widget p { margin: 0; }

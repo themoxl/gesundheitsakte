@@ -1,0 +1,59 @@
+{
+  "status": {
+    "current": "aktuell bis",
+    "due_soon": "bald fällig ab",
+    "due": "fällig seit",
+    "no_entry": "kein passender Eintrag",
+    "complete": "eingetragen",
+    "open": "laut Katalog offen",
+    "not_recorded": "nicht eingetragen"
+  },
+  "thea": {
+    "due_since": "{rule} laut Katalog fällig seit {date} [Q1], letzte Impfung [Q2].",
+    "due_from": "{rule} laut Katalog fällig ab {date} [Q1], letzte Impfung [Q2].",
+    "no_entry": "{rule}: laut Katalog vorgesehen, aber keine passende Impfung eingetragen [Q1].",
+    "window_open": "{rule}: laut Katalog {age} vorgesehen (Dosen: {doses}), eingetragen: {counted} [Q1].",
+    "age_range": "im Alter von {min}–{max} Jahren",
+    "age_from": "ab {min} Jahren",
+    "unreviewed": " Regel noch ungeprüft.",
+    "catalog_missing": "Der Impfkatalog ist nicht geladen – Auffrischungen kann ich nicht auswerten.",
+    "no_birth_date": "Ohne Geburtsdatum kann ich die Katalogregeln nicht auswerten.",
+    "empty": "Noch keine Impfungen eingetragen.",
+    "unassigned": "{count} Impfung(en) ohne Zielkrankheit – bitte im Eintrag zuordnen [Q1].",
+    "entry": "Impfung am {date}: {vaccine}",
+    "batch": ", Ch.-B. {batch}",
+    "no_targets": "„{vaccine}“ ist keiner Zielkrankheit zugeordnet – bitte im Eintrag wählen [Q1].",
+    "source": "Quelle: {label} [Q2].",
+    "document": "Dokument"
+  },
+  "timeline": {
+    "dose": "{number}. Dosis"
+  },
+  "summary": {
+    "tetanus": "Tetanus-Schutz",
+    "last_tetanus": "Letzte Tetanus-Impfung",
+    "no_tetanus": "Keine Tetanus-Impfung eingetragen",
+    "status": "Impfstatus",
+    "empty": "Keine Impfungen eingetragen"
+  },
+  "reminder": {
+    "title": "{rule} laut Impfkatalog fällig",
+    "details": "Letzte passende Impfung am {date} ({vaccine}); Intervall {interval} laut {source}.",
+    "years": "{years} Jahre",
+    "months": "{months} Monate",
+    "unreviewed": "Hinweis: Diese Katalogregel ist noch nicht an der Originalquelle gegengeprüft."
+  },
+  "capture": {
+    "label": "Impfbuch-Seite",
+    "mapped": "Impfstoff im Katalog erkannt",
+    "not_mapped": "Impfstoff nicht im Katalog – Zielkrankheiten bitte wählen",
+    "targets_from_print": "Zielkrankheiten aus dem Aufdruck",
+    "no_targets": "keine Zielkrankheit zugeordnet",
+    "verbatim_ok": "steht im Text",
+    "verbatim_missing": "nicht wörtlich im Text",
+    "date_missing": "Datum fehlt",
+    "date_future": "Datum liegt in der Zukunft",
+    "date_ok": "Datum plausibel",
+    "empty": "Keine Impfungen gefunden"
+  }
+}

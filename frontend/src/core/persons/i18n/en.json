@@ -1,0 +1,46 @@
+{
+  "nav": { "title": "Persons" },
+  "empty": "No persons yet",
+  "emptyText": "Add the family members whose health data you want to manage.",
+  "emptyMember": "No person has been shared with you yet. Please ask the administrator.",
+  "readOnly": "You can only view this person.",
+  "create": { "button": "Add person", "title": "New person" },
+  "badges": { "localOnly": "Local only", "readOnly": "Read only" },
+  "fields": {
+    "displayName": "Name",
+    "birthDate": "Date of birth",
+    "bloodGroup": "Blood group",
+    "bloodGroupHint": "e.g. A Rh+ or 0 Rh−",
+    "sexForReference": "Sex for reference ranges",
+    "sexHint": "Only used to pick matching lab reference ranges.",
+    "notSet": "Not specified",
+    "color": "Colour",
+    "emergencyContacts": "Emergency contacts",
+    "notes": "Notes",
+    "localOnly": "Local only",
+    "localOnlyHint": "AI requests about this person never go to cloud providers (enforced by the server)."
+  },
+  "sex": { "female": "female", "male": "male", "unspecified": "not specified" },
+  "contacts": {
+    "none": "No emergency contact yet.",
+    "name": "Name",
+    "relation": "Relation",
+    "phone": "Phone",
+    "add": "Add contact",
+    "remove": "Remove contact"
+  },
+  "access": {
+    "title": "Access for members",
+    "hint": "Administrators see all persons. Members only see shared ones.",
+    "noMembers": "There are no members yet. Create them under Settings › Users.",
+    "levelFor": "Access for {{name}}",
+    "levels": { "none": "No access", "read": "Read", "write": "Read and write" }
+  },
+  "delete": {
+    "button": "Delete person",
+    "title": "Delete {{name}}?",
+    "warning": "All data of this person is deleted, including the original documents in the data folder. This cannot be undone.",
+    "typeSlug": "Type “{{slug}}” to confirm",
+    "confirmButton": "Delete permanently"
+  }
+}

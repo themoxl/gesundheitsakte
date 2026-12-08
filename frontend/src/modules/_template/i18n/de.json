@@ -1,0 +1,10 @@
+{
+  "nav": { "title": "Vorlage" },
+  "noPerson": "Bitte zuerst eine Person anlegen.",
+  "empty": "Noch keine Einträge.",
+  "notesHint": "Notizen zum Eintrag (Kern-Notizen, Agent A).",
+  "fields": { "title": "Titel", "date": "Datum", "value": "Wert" },
+  "quick": { "label": "Vorlage-Eintrag", "hint": "Schnell erfassen" },
+  "widget": { "title": "Vorlage", "count_one": "{{count}} Eintrag", "count_other": "{{count}} Einträge" },
+  "settings": { "title": "Vorlage", "hint": "Einstellungen des Moduls stehen hier." }
+}

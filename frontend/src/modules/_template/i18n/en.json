@@ -1,0 +1,10 @@
+{
+  "nav": { "title": "Template" },
+  "noPerson": "Please add a person first.",
+  "empty": "No entries yet.",
+  "notesHint": "Notes on the entry (core notes, agent A).",
+  "fields": { "title": "Title", "date": "Date", "value": "Value" },
+  "quick": { "label": "Template entry", "hint": "Quick capture" },
+  "widget": { "title": "Template", "count_one": "{{count}} entry", "count_other": "{{count}} entries" },
+  "settings": { "title": "Template", "hint": "Module settings go here." }
+}

@@ -1,0 +1,85 @@
+{
+  "nav": { "title": "Examinations" },
+  "title": "Examinations and reports",
+  "noPerson": "Please create a person first.",
+  "new": "New",
+  "search": "Search examination, region or report text",
+  "all": "All",
+  "loading": "Loading examinations …",
+  "loadError": "Examinations could not be loaded.",
+  "empty": {
+    "title": "No examinations recorded yet",
+    "text": "Record MRI, CT, X-ray, ultrasound and other examinations with date and report text.",
+    "action": "Record first examination",
+    "filtered": "No examinations for this filter."
+  },
+  "noSelection": "Select an examination on the left to see details.",
+  "fields": {
+    "kind": "Type",
+    "title": "Examination",
+    "bodyRegion": "Body region",
+    "performedOn": "Date",
+    "provider": "Facility",
+    "providerText": "Facility (free text)",
+    "indication": "Clinical question",
+    "findingsSummary": "Assessment (verbatim from the report)",
+    "note": "Note",
+    "origin": "Origin"
+  },
+  "hints": {
+    "findingsSummary": "Copy it word for word – do not shorten or rephrase.",
+    "noProvider": "– none –"
+  },
+  "kind": {
+    "mri": "MRI",
+    "ct": "CT",
+    "xray": "X-ray",
+    "ultrasound": "Ultrasound",
+    "endoscopy": "Endoscopy",
+    "surgery": "Surgery",
+    "function_test": "Functional diagnostics",
+    "other": "Other"
+  },
+  "kindHint": {
+    "function_test": "not lab-based, e.g. ECG, lung function, 24 h blood pressure"
+  },
+  "origin": {
+    "manual": "entered manually",
+    "capture": "taken from a document"
+  },
+  "noSummary": "without summary",
+  "form": {
+    "createTitle": "Record examination",
+    "editTitle": "Edit examination",
+    "invalid": "Please check"
+  },
+  "delete": {
+    "title": "Delete examination?",
+    "text": "“{{name}}” will be deleted with its links. Documents and notes are kept.",
+    "confirm": "Delete permanently"
+  },
+  "source": {
+    "title": "Reports",
+    "empty": "No report linked.",
+    "link": "Link",
+    "choose": "Choose document …",
+    "unlink": "Remove link",
+    "noDocuments": "There are no documents for this person yet.",
+    "selectFirst": "Select an examination first."
+  },
+  "imaging": {
+    "title": "Imaging",
+    "empty": "No imaging study linked.",
+    "choose": "Choose study …",
+    "link": "Link",
+    "unlink": "Remove link",
+    "unavailable": "not available",
+    "open": "Open in viewer",
+    "none": "No imaging studies have been imported for this person."
+  },
+  "notes": { "selectFirst": "Select an examination first." },
+  "quick": { "label": "Examination", "hint": "Record an examination with its report" },
+  "reviewer": {
+    "kiHint": "AI suggestion – please compare with the report. The assessment must match word for word."
+  }
+}

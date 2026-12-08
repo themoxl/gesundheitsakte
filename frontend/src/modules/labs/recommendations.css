@@ -1,0 +1,32 @@
+.lab-recommendations {
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, 56rem);
+}
+.lab-recommendation-target {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 var(--space-5);
+}
+.lab-recommendation-target .field { min-width: 0; }
+.lab-recommendations .panel-head { justify-content: space-between; flex-wrap: wrap; }
+.lab-recommendation-list {
+  margin: var(--space-4) 0;
+  padding: 0 var(--space-5);
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.lab-recommendation { padding: var(--space-5) 0; }
+.lab-recommendation + .lab-recommendation { border-top: 1px solid var(--line); }
+.lab-recommendation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.lab-recommendation-head a { font-weight: 600; }
+.lab-recommendation .badge.person { align-self: flex-start; }

@@ -1,0 +1,89 @@
+# Berechnete Labor-Marker (Schema derived/v1, siehe catalog/README.md).
+#
+# Werden nie gespeichert, sondern aus bestätigten Messungen desselben Tages berechnet und zeigen Formel und
+# Quelle. Bewusst ohne Zielwerte, Schwellen oder Bewertungen: die Akte rechnet nur, sie beurteilt nicht.
+#
+# Felder zusätzlich zu derived/v1 (optional, vom Labor-Modul ausgewertet):
+#   fallback_inputs  Eingang -> Ersatz-Codes, falls der Eingang an dem Tag fehlt (z. B. Glukose statt nüchtern)
+#   source_url       Link zur Quelle der Formel
+schema: derived/v1
+source: "Formeln aus der eigenen Labor-CSV-Auswertung; Literatur je Marker (reference)"
+markers:
+  - id: tg_hdl_ratio
+    names: {de: TG/HDL-Quotient, en: TG/HDL ratio}
+    inputs: [triglycerides, hdl]
+    input_units: {triglycerides: mg/dL, hdl: mg/dL}
+    formula: "triglycerides / hdl"
+    unit: "1"
+    decimals: 2
+    window: same_day
+    description:
+      de: "Triglyzeride geteilt durch HDL-Cholesterin, beide in mg/dl."
+      en: "Triglycerides divided by HDL cholesterol, both in mg/dL."
+    reference: "McLaughlin T, Abbasi F, Cheal K, Chu J, Lamendola C, Reaven G. Use of metabolic markers to identify overweight individuals who are insulin resistant. Ann Intern Med. 2003;139(10):802-809."
+
+  - id: tyg_index
+    names: {de: TyG-Index, en: TyG index}
+    inputs: [triglycerides, glucose_fasting]
+    fallback_inputs: {glucose_fasting: [glucose]}
+    input_units: {triglycerides: mg/dL, glucose_fasting: mg/dL, glucose: mg/dL}
+    formula: "ln(triglycerides * glucose_fasting / 2)"
+    unit: "1"
+    decimals: 2
+    window: same_day
+    description:
+      de: "Natürlicher Logarithmus von Triglyzeride × Glukose / 2 (mg/dl). Die Formel ist für Nüchternwerte beschrieben."
+      en: "Natural logarithm of triglycerides × glucose / 2 (mg/dL). The formula is described for fasting values."
+    reference: "Simental-Mendía LE, Rodríguez-Morán M, Guerrero-Romero F. The product of fasting glucose and triglycerides as surrogate for identifying insulin resistance in apparently healthy subjects. Metab Syndr Relat Disord. 2008;6(4):299-304."
+
+  - id: ldl_hdl_ratio
+    names: {de: LDL/HDL-Quotient, en: LDL/HDL ratio}
+    inputs: [ldl, hdl]
+    input_units: {ldl: mg/dL, hdl: mg/dL}
+    formula: "ldl / hdl"
+    unit: "1"
+    decimals: 2
+    window: same_day
+    description:
+      de: "LDL-Cholesterin geteilt durch HDL-Cholesterin."
+      en: "LDL cholesterol divided by HDL cholesterol."
+    reference: "Millán J, Pintó X, Muñoz A, Zúñiga M, Rubiés-Prat J, Pallardo LF, et al. Lipoprotein ratios: physiological significance and clinical usefulness in cardiovascular prevention. Vasc Health Risk Manag. 2009;5:757-765."
+
+  - id: nlr
+    names: {de: Neutrophilen-Lymphozyten-Quotient (NLR), en: Neutrophil-to-lymphocyte ratio (NLR)}
+    inputs: [neut_abs, lymph_abs]
+    input_units: {neut_abs: 10*3/uL, lymph_abs: 10*3/uL}
+    formula: "neut_abs / lymph_abs"
+    unit: "1"
+    decimals: 2
+    window: same_day
+    description:
+      de: "Neutrophile absolut geteilt durch Lymphozyten absolut."
+      en: "Absolute neutrophils divided by absolute lymphocytes."
+    reference: "Zahorec R. Ratio of neutrophil to lymphocyte counts – rapid and simple parameter of systemic inflammation and stress in critically ill. Bratisl Lek Listy. 2001;102(1):5-14."
+
+  - id: de_ritis
+    names: {de: De-Ritis-Quotient (GOT/GPT), en: De Ritis ratio (AST/ALT)}
+    inputs: [ast, alt]
+    input_units: {ast: U/L, alt: U/L}
+    formula: "ast / alt"
+    unit: "1"
+    decimals: 2
+    window: same_day
+    description:
+      de: "GOT (AST) geteilt durch GPT (ALT)."
+      en: "AST (GOT) divided by ALT (GPT)."
+    reference: "De Ritis F, Coltorti M, Giusti G. An enzymic test for the diagnosis of viral hepatitis: the transaminase serum activities. Clin Chim Acta. 1957;2(1):70-74."
+
+  - id: non_hdl_calc
+    names: {de: Non-HDL-Cholesterin (berechnet), en: Non-HDL cholesterol (calculated)}
+    inputs: [cholesterol_total, hdl]
+    input_units: {cholesterol_total: mg/dL, hdl: mg/dL}
+    formula: "cholesterol_total - hdl"
+    unit: mg/dL
+    decimals: 0
+    window: same_day
+    description:
+      de: "Gesamtcholesterin minus HDL-Cholesterin."
+      en: "Total cholesterol minus HDL cholesterol."
+    reference: "Mach F, Baigent C, Catapano AL, et al. 2019 ESC/EAS Guidelines for the management of dyslipidaemias: lipid modification to reduce cardiovascular risk. Eur Heart J. 2020;41(1):111-188."

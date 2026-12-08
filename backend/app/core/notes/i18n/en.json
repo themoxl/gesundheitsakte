@@ -1,0 +1,15 @@
+{
+  "search": { "untitled": "Note" },
+  "thea": {
+    "note": "Note",
+    "flagged": {
+      "one": "1 note is marked “flagged”.",
+      "other": "{count} notes are marked “flagged”."
+    },
+    "questions": {
+      "one": "1 question for the doctor is noted.",
+      "other": "{count} questions for the doctor are noted."
+    },
+    "empty": "No notes yet. Write notes in the “Notes” tab on the right of every page."
+  }
+}

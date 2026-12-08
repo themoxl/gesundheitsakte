@@ -1,0 +1,27 @@
+{
+  "thea": {
+    "family": "Familienansicht: {count} Einträge von {persons} Personen.",
+    "empty": "Noch keine Einträge in der Zeitleiste.",
+    "range": "Im Zeitraum: {count} Einträge.",
+    "total": "In der Zeitleiste stehen {count} Einträge.",
+    "top": "Die meisten ({count}) aus „{module}“.",
+    "span": "Die Einträge reichen vom {first} bis {last}.",
+    "selected": "Ausgewählt: „{title}“ vom {date}."
+  },
+  "modules": {
+    "documents": "Dokumente",
+    "labs": "Labor",
+    "vitals": "Vitalwerte",
+    "episodes": "Krankheitsepisoden",
+    "conditions": "Diagnosen",
+    "allergies": "Allergien",
+    "procedures": "Untersuchungen",
+    "immunizations": "Impfungen",
+    "medications": "Medikamente",
+    "pharmacy": "Hausapotheke",
+    "checkups": "Vorsorge",
+    "imaging": "Bildgebung",
+    "reminders": "Erinnerungen",
+    "notes": "Notizen"
+  }
+}

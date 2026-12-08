@@ -1,0 +1,5 @@
+{
+  "synth-chat:8b": {"capabilities": ["completion", "tools", "thinking"], "model_info": {"general.architecture": "qwen3", "qwen3.context_length": 40960}},
+  "synth-vision:7b": {"capabilities": ["completion", "vision"], "model_info": {"general.architecture": "llama", "llama.context_length": 32768}},
+  "synth-embed:latest": {"capabilities": ["embedding"], "model_info": {"general.architecture": "nomic-bert", "nomic-bert.context_length": 2048}}
+}

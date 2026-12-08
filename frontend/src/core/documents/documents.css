@@ -1,0 +1,85 @@
+/* Documents (core/documents): list, upload, text search, settings panels. Tokens only (docs/design.md).
+   Base classes .doc-stage/.doc-thumbs/.doc-text/.doc-upload live in src/styles/app.css. */
+
+/* list */
+.doc-thumb-col { width: 56px; }
+.doc-thumb-cell { display: block; width: 40px; height: 52px; border-radius: var(--radius-xs); overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
+.doc-thumb-cell.is-empty { background: var(--panel2); }
+.doc-thumb-cell img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.doc-filters .field { margin: 0; }
+.doc-filters .input { width: 100%; }
+.doc-upload-side { gap: var(--space-3); }
+
+/* upload dialog */
+.doc-upload-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.doc-upload-files { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.doc-upload-files li { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.doc-upload-files .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* text panel: search within the text */
+.doc-text-panel { display: flex; flex-direction: column; gap: var(--space-5); }
+.doc-text-find { display: flex; flex-direction: column; gap: var(--space-2); position: sticky; top: 0; background: var(--panel); padding-bottom: var(--space-3); z-index: var(--z-sticky); }
+.doc-text-find .search { width: 100%; }
+.doc-text[aria-current="page"] .eyebrow { color: var(--fg); }
+.doc-mark { background: var(--mark-fill); color: inherit; outline: 1px solid var(--mark-line); border-radius: var(--radius-xs); padding: 0 1px; }
+.doc-jump { font-size: var(--fs-sm); }
+
+/* settings panels */
+.doc-settings { display: flex; flex-direction: column; gap: var(--space-8); max-width: 880px; }
+.doc-settings section { display: flex; flex-direction: column; gap: var(--space-4); }
+.doc-settings h3 { margin: 0; }
+.doc-settings .field-row .field { flex: 1; }
+.doc-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.doc-inline .field { margin: 0; min-width: 160px; }
+.doc-path { font-family: var(--font-mono); font-size: var(--fs-md); overflow-wrap: anywhere; color: var(--fg2); }
+.doc-sources { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* document tree (detail page): folder column next to the viewer, scrolls on its own */
+.doc-workspace { display: flex; height: 100%; min-height: 0; }
+.doc-workspace-main { flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; }
+.doc-tree { flex: 0 0 264px; width: 264px; min-height: 0; display: flex; flex-direction: column; background: var(--rail); border-right: 1px solid var(--line); }
+.doc-tree-head { flex: none; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); border-bottom: 1px solid var(--line2); }
+.doc-tree-title { display: flex; align-items: center; gap: var(--space-3); min-height: 24px; }
+.doc-tree-title > svg { width: 15px; height: 15px; flex: none; color: var(--accent); }
+.doc-tree-title strong { flex: 1; min-width: 0; font-size: var(--fs-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-tree-head .search { max-width: none; padding: 5px 8px; }
+.doc-tree-head .seg { align-self: flex-start; }
+.doc-tree-body { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-4) var(--space-6); }
+.doc-tree-list, .doc-tree-docs { list-style: none; margin: 0; padding: 0; }
+.doc-tree-folder {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 30px; padding: 5px 6px;
+  border-radius: var(--radius); color: var(--fg2); font-size: var(--fs-md); font-weight: 600; text-align: left;
+}
+.doc-tree-folder:hover { background: var(--panel2); color: var(--fg); }
+.doc-tree-folder svg { width: 13px; height: 13px; flex: none; color: var(--muted); }
+.doc-tree-folder .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-tree-count { flex: none; font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.doc-tree-docs { margin: 0 0 var(--space-3) 12px; padding-left: var(--space-4); border-left: 1px solid var(--line2); }
+.doc-tree-item { display: block; min-width: 0; padding: 4px 8px; border-radius: var(--radius); color: var(--fg2); text-decoration: none; }
+.doc-tree-item:hover { background: var(--panel2); color: var(--fg); }
+.doc-tree-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.doc-tree-item.is-processing { opacity: .55; }
+.doc-tree-name { display: block; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-tree-meta { display: block; margin-top: 1px; font-size: var(--fs-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-tree-item[aria-current="page"] .doc-tree-meta { color: inherit; opacity: .8; }
+/* narrow frames: the viewer needs the room (the tree toggle disappears with it) */
+@container frame (max-width: 900px) { .doc-tree, .doc-tree-toggle { display: none; } }
+
+/* AI summary (notes tab): AI content is dashed --ki (docs/design.md §1.4) */
+.doc-notes-tab { display: flex; flex-direction: column; gap: var(--space-5); }
+.doc-summary {
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-5);
+  border: 1px dashed var(--ki); border-radius: var(--radius-md); background: var(--panel);
+}
+.doc-summary-head { display: flex; align-items: center; gap: var(--space-2); }
+.doc-summary-head > svg { width: 14px; height: 14px; color: var(--ki); flex: none; }
+.doc-summary-head h4 { margin: 0; flex: 1; min-width: 0; font-size: var(--fs-md); }
+.doc-summary-text { margin: 0; color: var(--fg); line-height: 1.5; overflow-wrap: anywhere; }
+.doc-summary-points { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: var(--space-3); color: var(--fg); }
+.doc-summary-points li { overflow-wrap: anywhere; }
+.doc-summary-quote {
+  margin: var(--space-1) 0 0; padding-left: var(--space-3); border-left: 2px solid var(--line);
+  font-size: var(--fs-sm); color: var(--fg2); display: flex; flex-wrap: wrap; gap: 0 var(--space-2); align-items: baseline;
+}
+.doc-summary-quote .text-btn { font-size: var(--fs-sm); }
+.doc-summary-meta { margin: 0; }

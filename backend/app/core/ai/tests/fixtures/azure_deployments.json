@@ -1,0 +1,8 @@
+{
+  "object": "list",
+  "data": [
+    {"id": "chat-prod", "model": "gpt-synthetic-1", "owner": "organization-owner", "status": "succeeded", "object": "deployment"},
+    {"id": "embed", "model": "text-embedding-3-small", "owner": "organization-owner", "status": "succeeded", "object": "deployment"},
+    {"id": "chat-new", "model": "gpt-synthetic-1-mini", "owner": "organization-owner", "status": "creating", "object": "deployment"}
+  ]
+}

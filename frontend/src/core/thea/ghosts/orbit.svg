@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="thea-ghost ghost-orbit" data-state="ready" data-motion="on" data-detail="full" role="img" aria-labelledby="orbit-title orbit-desc">
+  <title id="orbit-title">Thea Orbit</title>
+  <desc id="orbit-desc">Drei schwebende Keramiksegmente schützen einen warm leuchtenden Glaskern. Ein ruhiger Begleiter für die Datenanalyse.</desc>
+  <style>
+    /* State poses remain visible when animation is switched off. */
+    .ghost-orbit { overflow:visible; }
+    .ghost-orbit .orbit-float,.ghost-orbit .orbit-shell,.ghost-orbit .orbit-lens { transform-origin:201px 200px; }
+    .ghost-orbit .orbit-shell { transition:transform .65s ease; }
+    .ghost-orbit .orbit-lens { transition:transform .45s ease,filter .45s ease; }
+    .ghost-orbit[data-state="ready"] .orbit-float { animation:orbit-ready 3.6s ease-in-out infinite; }
+    .ghost-orbit[data-state="listening"] .orbit-lens { transform:scale(1.08); filter:brightness(1.2); }
+    .ghost-orbit[data-state="thinking"] .orbit-shell { transform:rotate(22deg); animation:orbit-process 5.6s linear infinite; }
+    .ghost-orbit[data-state="speaking"] .orbit-lens { transform:scale(1.1); animation:orbit-voice 1.09s ease-in-out infinite; }
+    .ghost-orbit[data-state="speaking"] .orbit-shell { animation:orbit-response 1.43s ease-in-out infinite; }
+    .ghost-orbit[data-state="waiting"] .orbit-float { transform:translateY(6px) rotate(8deg); animation:orbit-ask 3.8s ease-in-out infinite; }
+    .ghost-orbit[data-state="waiting"] .orbit-lens { transform:scale(.92); opacity:.78; animation:orbit-double-pulse 3.8s ease-in-out infinite; }
+    .orbit-listening-signal,.orbit-thinking-signal,.orbit-speaking-signal { display:none; }
+    .ghost-orbit[data-state="listening"] .orbit-listening-signal,
+    .ghost-orbit[data-state="thinking"] .orbit-thinking-signal,
+    .ghost-orbit[data-state="speaking"] .orbit-speaking-signal { display:block; }
+    .orbit-ripple,.orbit-outgoing { transform-origin:201px 200px; opacity:.65; }
+    .ghost-orbit[data-state="listening"] .orbit-ripple { animation:orbit-receive 2s ease-in-out infinite; }
+    .ghost-orbit[data-state="listening"] .orbit-ripple-two { animation-delay:-1s; }
+    .ghost-orbit[data-state="speaking"] .orbit-outgoing { animation:orbit-emit 1.3s ease-out infinite; }
+    .orbit-scan { opacity:.7; }
+    .ghost-orbit[data-state="thinking"] .orbit-scan { animation:orbit-scan 1.35s ease-in-out infinite; }
+    .ghost-orbit[data-state="thinking"] .orbit-scan-two { animation-delay:-.45s; }
+    .ghost-orbit[data-state="thinking"] .orbit-scan-three { animation-delay:-.9s; }
+    .orbit-bar { transform-box:fill-box; transform-origin:center; }
+    .ghost-orbit[data-state="speaking"] .orbit-bar-one { animation:orbit-bar-one .63s ease-in-out infinite; }
+    .ghost-orbit[data-state="speaking"] .orbit-bar-two { animation:orbit-bar-two .91s -.17s ease-in-out infinite; }
+    .ghost-orbit[data-state="speaking"] .orbit-bar-three { animation:orbit-bar-three .77s -.38s ease-in-out infinite; }
+
+    .ghost-orbit .orbit-top { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-orbit[data-state="listening"] .orbit-top { transform:translate(0px,-27px) rotate(-4deg); }
+    .ghost-orbit[data-state="waiting"] .orbit-top { transform:translate(0px,14px) rotate(3deg); }
+
+    .ghost-orbit .orbit-left { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-orbit[data-state="listening"] .orbit-left { transform:translate(-24px,12px) rotate(-8deg); }
+    .ghost-orbit[data-state="waiting"] .orbit-left { transform:translate(12px,-6px) rotate(5deg); }
+
+    .ghost-orbit .orbit-right { transform-origin:201px 200px; transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+    .ghost-orbit[data-state="listening"] .orbit-right { transform:translate(24px,14px) rotate(8deg); }
+    .ghost-orbit[data-state="waiting"] .orbit-right { transform:translate(-12px,-7px) rotate(-5deg); }
+
+    .orbit-trace { fill:none; stroke:var(--ghost-trace,#b89cff); stroke-linecap:round; stroke-linejoin:round; }
+    .orbit-edge { fill:none; stroke:var(--ghost-edge,#ff9565); stroke-linecap:round; stroke-linejoin:round; }
+    .orbit-surface-line { fill:none; stroke:var(--ghost-shell-light,#625082); stroke-linecap:round; }
+    .orbit-halo { opacity:.3; }
+
+    @keyframes orbit-ready { 0%,100% { transform:translateY(8px) rotate(-2deg); } 50% { transform:translateY(-8px) rotate(2deg); } }
+    @keyframes orbit-process { from { transform:rotate(22deg); } to { transform:rotate(382deg); } }
+    @keyframes orbit-receive { 0% { transform:scale(1.3); opacity:0; } 25% { opacity:.85; } 85%,100% { transform:scale(.62); opacity:0; } }
+    @keyframes orbit-voice { 0%,100% { transform:scale(.88); filter:brightness(.95); } 18% { transform:scale(1.16); filter:brightness(1.35); } 38% { transform:scale(.98); filter:brightness(1.05); } 54% { transform:scale(1.18); filter:brightness(1.3); } 72% { transform:scale(.93); filter:brightness(1); } 86% { transform:scale(1.08); filter:brightness(1.2); } }
+    @keyframes orbit-response { 0%,100% { transform:scale(1); } 35% { transform:scale(1.045); } 68% { transform:scale(1.01); } }
+    @keyframes orbit-emit { 0% { transform:scale(.72); opacity:0; } 22% { opacity:.7; } 100% { transform:scale(1.25); opacity:0; } }
+    @keyframes orbit-scan { 0%,100% { opacity:.15; } 40% { opacity:1; } }
+    @keyframes orbit-bar-one { 0%,100% { transform:scaleY(.3); } 35% { transform:scaleY(1.4); } 65% { transform:scaleY(.65); } }
+    @keyframes orbit-bar-two { 0%,100% { transform:scaleY(.45); } 25% { transform:scaleY(1.35); } 54% { transform:scaleY(.65); } 78% { transform:scaleY(1.05); } }
+    @keyframes orbit-bar-three { 0%,100% { transform:scaleY(.25); } 47% { transform:scaleY(1.5); } 72% { transform:scaleY(.55); } }
+    @keyframes orbit-ask { 0%,65%,100% { transform:translateY(6px) rotate(8deg); } 74% { transform:translateY(3px) rotate(13deg); } 86% { transform:translateY(6px) rotate(7deg); } 94% { transform:translateY(5px) rotate(10deg); } }
+    @keyframes orbit-double-pulse { 0%,56%,100% { transform:scale(.92); opacity:.72; } 14% { transform:scale(1.09); opacity:1; } 25% { transform:scale(.94); opacity:.78; } 39% { transform:scale(1.13); opacity:1; } }
+    .ghost-orbit[data-detail="compact"] .orbit-detail { display:none; }
+    .ghost-orbit[data-motion="off"],.ghost-orbit[data-motion="off"] * { animation:none!important; transition:none!important; }
+  </style>
+  <defs>
+    <linearGradient id="orbit-top-face" x1="131" y1="83" x2="238" y2="157" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--ghost-shell-light, #625082)" />
+      <stop offset=".38" stop-color="var(--ghost-shell-mid, #34263f)" />
+      <stop offset="1" stop-color="var(--ghost-shell-dark, #17121e)" />
+    </linearGradient>
+    <linearGradient id="orbit-left-face" x1="89" y1="177" x2="154" y2="314" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--ghost-shell-light, #625082)" />
+      <stop offset=".38" stop-color="var(--ghost-shell-mid, #34263f)" />
+      <stop offset="1" stop-color="var(--ghost-shell-dark, #17121e)" />
+    </linearGradient>
+    <linearGradient id="orbit-right-face" x1="285" y1="198" x2="224" y2="318" gradientUnits="userSpaceOnUse">
+      <stop stop-color="var(--ghost-shell-light, #625082)" />
+      <stop offset=".48" stop-color="var(--ghost-shell-mid, #34263f)" />
+      <stop offset="1" stop-color="var(--ghost-shell-dark, #17121e)" />
+    </linearGradient>
+    <linearGradient id="orbit-bevel" x1=".15" y1="0" x2=".8" y2="1">
+      <stop stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity=".74" />
+      <stop offset=".32" stop-color="var(--ghost-edge, #ff9565)" stop-opacity=".85" />
+      <stop offset="1" stop-color="var(--ghost-shell-mid, #34263f)" />
+    </linearGradient>
+    <linearGradient id="orbit-lip" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--ghost-shell-dark, #17121e)" />
+      <stop offset=".6" stop-color="var(--ghost-shell-mid, #34263f)" />
+      <stop offset="1" stop-color="var(--ghost-edge, #ff9565)" stop-opacity=".65" />
+    </linearGradient>
+    <radialGradient id="orbit-glass" cx=".32" cy=".28" r=".75">
+      <stop stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity=".83" />
+      <stop offset=".13" stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity=".35" />
+      <stop offset=".34" stop-color="var(--ghost-core, #ff9565)" stop-opacity=".36" />
+      <stop offset=".68" stop-color="var(--ghost-shell-dark, #17121e)" stop-opacity=".92" />
+      <stop offset=".91" stop-color="var(--ghost-core, #ff9565)" stop-opacity=".5" />
+      <stop offset="1" stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity=".75" />
+    </radialGradient>
+    <radialGradient id="orbit-light">
+      <stop stop-color="var(--ghost-core-light, #fff1dc)" />
+      <stop offset=".21" stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity=".98" />
+      <stop offset=".42" stop-color="var(--ghost-core, #ff9565)" stop-opacity=".9" />
+      <stop offset="1" stop-color="var(--ghost-core, #ff9565)" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="orbit-aura">
+      <stop stop-color="var(--ghost-core, #ff9565)" stop-opacity=".5" />
+      <stop offset=".46" stop-color="var(--ghost-core, #ff9565)" stop-opacity=".19" />
+      <stop offset="1" stop-color="var(--ghost-core, #ff9565)" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="orbit-glint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity=".9" />
+      <stop offset="1" stop-color="var(--ghost-core-light, #fff1dc)" stop-opacity="0" />
+    </linearGradient>
+    <filter id="orbit-soft-shadow" x="-40%" y="-40%" width="180%" height="200%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="var(--ghost-shadow, #090611)" flood-opacity=".7" />
+    </filter>
+    <filter id="orbit-core-glow" x="-90%" y="-90%" width="280%" height="280%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+  </defs>
+  <g class="orbit-float">
+    <circle class="orbit-halo" cx="201" cy="200" r="108" fill="url(#orbit-aura)" />
+    <g class="orbit-shell">
+      <g class="orbit-top" filter="url(#orbit-soft-shadow)">
+        <!-- Rounded top ceramic canopy: broad face, inset chamfer, visible inner thickness. -->
+        <path d="M111 119 Q108 114 115 108 L190 54 Q199 48 209 54 L242 70 Q249 74 254 82 L284 140 Q288 150 280 157 L270 162 Q237 136 214 129 Q198 127 182 139 L156 155 Q149 159 141 155 Z" fill="url(#orbit-lip)" />
+        <path d="M112 109 L190 53 Q199 48 209 53 L242 69 Q249 73 253 81 L284 139 Q288 148 279 152 L261 141 L222 117 Q204 107 189 112 L150 126 L118 122 Q108 119 112 109 Z" fill="url(#orbit-bevel)" />
+        <path d="M118 109 L193 57 Q199 53 207 57 L239 73 Q245 77 249 84 L277 138 L259 134 L221 111 Q203 101 188 107 L151 120 L120 116 Q114 115 118 109 Z" fill="url(#orbit-top-face)" />
+        <path d="M194 57 L178 91 L151 120 L188 107 Q203 101 221 111 L259 134 L249 84 L239 73 L207 57 Q199 53 194 57 Z" fill="var(--ghost-shell-light, #625082)" opacity=".1" />
+        <path d="M116 119 L151 130 L188 117 Q206 110 221 121 L272 152 L264 158 L217 133 Q201 126 184 139 L155 151 Z" fill="var(--ghost-shell-dark, #17121e)" />
+        <path class="orbit-edge" d="M119 122 L150 128 L187 114 Q203 107 220 117 L278 151" stroke-width="1.9" opacity=".9" />
+        <path d="M120 108 L194 57 Q199 53 206 57" stroke="var(--ghost-core-light, #fff1dc)" fill="none" stroke-width="1.15" stroke-linecap="round" opacity=".52" />
+        <path class="orbit-detail orbit-surface-line" d="M180 91 L202 78 L224 89" stroke-width="1" opacity=".36" />
+        <path class="orbit-detail orbit-trace orbit-data" d="M235 86 L245 103 L253 118" stroke-width="2" opacity=".72" />
+        <path class="orbit-detail orbit-trace" d="M238 89 L250 111" stroke-width="5" opacity=".07" />
+        <path class="orbit-detail orbit-surface-line" d="M141 106 L151 100 M146 112 L159 103" stroke-width=".8" opacity=".48" />
+      </g>
+      <g class="orbit-left" filter="url(#orbit-soft-shadow)">
+        <!-- Lower-left shell, tilted towards the core. -->
+        <path d="M105 158 Q112 155 119 164 L147 202 Q155 214 156 231 L173 324 Q175 335 166 333 L127 312 Q120 308 114 301 L79 254 Q75 248 78 238 L91 177 Q95 164 105 158 Z" fill="url(#orbit-lip)" />
+        <path d="M104 156 Q111 154 117 163 L144 202 Q150 212 153 229 L169 320 Q171 330 162 326 L124 306 Q117 302 112 295 L78 251 Q74 245 77 235 L91 176 Q95 163 104 156 Z" fill="url(#orbit-bevel)" />
+        <path d="M103 163 Q108 160 112 167 L137 204 Q143 214 146 230 L161 315 L126 297 Q119 293 115 287 L84 247 Q81 243 83 236 L97 177 Q99 168 103 163 Z" fill="url(#orbit-left-face)" />
+        <path d="M103 163 L110 208 L100 249 L115 287 L126 297 L161 315 L146 230 Q143 214 137 204 L112 167 Q108 160 103 163 Z" fill="var(--ghost-shell-light, #625082)" opacity=".11" />
+        <path d="M113 166 L142 204 Q149 215 152 231 L169 320 L173 324 L161 231 Q158 211 150 201 L122 167 Q117 160 113 166 Z" fill="var(--ghost-shell-dark, #17121e)" opacity=".95" />
+        <path class="orbit-edge" d="M113 164 L140 203 Q147 214 150 231 L166 324" stroke-width="1.65" opacity=".82" />
+        <path d="M97 177 Q99 168 103 163 L110 174" stroke="var(--ghost-core-light, #fff1dc)" stroke-width="1.15" fill="none" opacity=".55" stroke-linecap="round" />
+        <path class="orbit-detail orbit-trace orbit-data" d="M105 188 L120 213 L123 236" stroke-width="2" opacity=".75" />
+        <path class="orbit-detail orbit-surface-line" d="M111 259 L128 282 L138 287" stroke-width=".9" opacity=".37" />
+        <path class="orbit-detail orbit-surface-line" d="M93 227 L95 216 M97 230 L99 219" stroke-width=".8" opacity=".5" />
+      </g>
+      <g class="orbit-right" filter="url(#orbit-soft-shadow)">
+        <!-- Broad lower-right shell, with a warm inner machined lip. -->
+        <path d="M280 190 Q285 185 293 190 L321 200 Q327 203 325 211 L311 251 Q308 262 299 271 L230 322 Q222 328 216 320 L208 309 Q220 279 234 259 L263 233 Q273 220 274 205 Z" fill="url(#orbit-lip)" />
+        <path d="M279 187 Q284 182 292 187 L319 197 Q326 200 323 207 L308 248 Q305 258 297 266 L228 317 Q221 322 214 313 L212 305 L247 255 L267 226 L271 205 Q273 193 279 187 Z" fill="url(#orbit-bevel)" />
+        <path d="M280 193 Q284 189 291 193 L316 202 L302 246 Q299 255 292 261 L225 310 L221 304 L252 258 L272 229 L278 206 Q279 199 280 193 Z" fill="url(#orbit-right-face)" />
+        <path d="M316 202 L283 224 L252 258 L225 310 L292 261 Q299 255 302 246 Z" fill="var(--ghost-shell-dark, #17121e)" opacity=".24" />
+        <path d="M273 203 L266 226 L246 254 L213 304 L210 309 L219 319 L235 280 L263 249 L279 229 L288 200 Z" fill="var(--ghost-shell-dark, #17121e)" />
+        <path class="orbit-edge" d="M274 199 L269 225 L249 255 L216 309" stroke-width="1.85" opacity=".9" />
+        <path class="orbit-edge" d="M319 206 L305 247 Q302 257 295 264 L227 315" stroke-width="1.2" opacity=".46" />
+        <path d="M283 191 L312 202" stroke="var(--ghost-core-light, #fff1dc)" stroke-width="1.2" fill="none" opacity=".52" stroke-linecap="round" />
+        <path class="orbit-detail orbit-trace orbit-data" d="M299 223 L291 244 L268 263" stroke-width="2" opacity=".78" />
+        <path class="orbit-detail orbit-surface-line" d="M245 279 L254 270 M249 283 L259 274" stroke-width=".8" opacity=".5" />
+      </g>
+    </g>
+    <g class="orbit-lens">
+      <!-- Transparent lens; the bright centre is suspended light, not an eye. -->
+      <circle cx="201" cy="200" r="49" fill="var(--ghost-shell-dark, #17121e)" fill-opacity=".76" />
+      <circle cx="201" cy="200" r="47.5" fill="url(#orbit-glass)" stroke="var(--ghost-core, #ff9565)" stroke-opacity=".65" stroke-width="1.2" />
+      <circle class="orbit-detail" cx="201" cy="200" r="41.5" fill="none" stroke="var(--ghost-core-light, #fff1dc)" stroke-opacity=".16" stroke-width=".7" />
+      <circle class="orbit-lens-light" cx="201" cy="200" r="32" fill="url(#orbit-light)" />
+      <circle cx="201" cy="200" r="7" fill="var(--ghost-core, #ff9565)" opacity=".6" filter="url(#orbit-core-glow)" />
+      <path class="orbit-detail" d="M201 167 L201 234 M175 200 L229 200" stroke="var(--ghost-core-light, #fff1dc)" stroke-width=".55" stroke-opacity=".19" />
+      <path d="M167 190 Q169 171 186 164" fill="none" stroke="var(--ghost-core-light, #fff1dc)" stroke-width="2.7" stroke-linecap="round" opacity=".57" />
+      <path class="orbit-detail" d="M219 238 Q235 230 242 214" fill="none" stroke="var(--ghost-core, #ff9565)" stroke-width="1.5" stroke-linecap="round" opacity=".74" />
+      <path d="M170 180 Q179 166 193 164 Q189 180 172 189 Z" fill="url(#orbit-glint)" opacity=".42" />
+      <path class="orbit-detail" d="M184 235 Q171 229 165 215" fill="none" stroke="var(--ghost-trace, #b89cff)" stroke-width=".65" opacity=".47" />
+      <circle class="orbit-detail" cx="216" cy="174" r="1.25" fill="var(--ghost-core-light, #fff1dc)" opacity=".56" />
+      <circle class="orbit-detail" cx="226" cy="218" r=".8" fill="var(--ghost-core-light, #fff1dc)" opacity=".56" />
+      <g class="orbit-speaking-signal" stroke="var(--ghost-core-light,#fff1dc)" fill="none" stroke-width="3.1" stroke-linecap="round">
+        <path class="orbit-bar orbit-bar-one" d="M189 187v26" />
+        <path class="orbit-bar orbit-bar-two" d="M201 181v38" />
+        <path class="orbit-bar orbit-bar-three" d="M213 190v20" />
+      </g>
+    </g>
+    <g class="orbit-listening-signal" fill="none" stroke="var(--ghost-trace,#b89cff)" stroke-width="2.8" stroke-linecap="round">
+      <g class="orbit-ripple orbit-ripple-one">
+        <path d="M143 171Q124 200 143 229 M259 171Q278 200 259 229" />
+      </g>
+      <g class="orbit-ripple orbit-ripple-two">
+        <path d="M143 171Q124 200 143 229 M259 171Q278 200 259 229" />
+      </g>
+    </g>
+    <g class="orbit-thinking-signal" stroke="var(--ghost-trace,#b89cff)" stroke-width="3" stroke-linecap="round">
+      <path class="orbit-scan orbit-scan-one" d="M183 257h6" />
+      <path class="orbit-scan orbit-scan-two" d="M198 257h6" />
+      <path class="orbit-scan orbit-scan-three" d="M213 257h6" />
+    </g>
+    <g class="orbit-speaking-signal orbit-outgoing" fill="none" stroke="var(--ghost-edge,#ff9565)" stroke-width="2.4" stroke-linecap="round">
+      <path d="M139 177Q125 200 139 223 M263 177Q277 200 263 223" />
+    </g>
+  </g>
+</svg>

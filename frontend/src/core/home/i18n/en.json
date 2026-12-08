@@ -1,0 +1,17 @@
+{
+  "nav": { "title": "Home" },
+  "noPerson": {
+    "title": "No person yet",
+    "text": "First add the family members whose health data you want to manage.",
+    "action": "Add first person"
+  },
+  "review": {
+    "title": "Review queue",
+    "empty": "Nothing to review.",
+    "count_one": "{{count}} entry is waiting for review.",
+    "count_other": "{{count}} entries are waiting for review."
+  },
+  "recent": { "title": "Recently added", "all": "All documents", "empty": "No documents yet." },
+  "emergency": { "title": "Emergency data" },
+  "quick": { "title": "Quick capture", "empty": "No quick capture available yet." }
+}
