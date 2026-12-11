@@ -23,6 +23,7 @@ from app.errors import bad_request, not_found
 from app.modules.procedures import service
 from app.modules.procedures.models import Procedure
 from app.modules.procedures.schemas import (
+    HearingMeasurements,
     ImagingLinkCreate,
     ImagingStudyOptions,
     ProcedureCreate,
@@ -125,6 +126,22 @@ def create_procedure(body: ProcedureCreate, user: CurrentUser, session: SessionD
 @router.get("/{procedure_id}", response_model=ProcedureRead)
 def get_procedure(procedure_id: str, user: CurrentUser, session: SessionDep) -> ProcedureRead:
     return service.to_read(session, [_get(session, user, procedure_id)])[0]
+
+
+@router.get("/{procedure_id}/hearing", response_model=HearingMeasurements)
+def get_hearing_measurements(procedure_id: str, user: CurrentUser, session: SessionDep) -> HearingMeasurements:
+    procedure = _get(session, user, procedure_id)
+    return HearingMeasurements.model_validate(procedure.hearing_measurements or {})
+
+
+@router.put("/{procedure_id}/hearing", response_model=HearingMeasurements)
+def save_hearing_measurements(
+    procedure_id: str, body: HearingMeasurements, user: CurrentUser, session: SessionDep
+) -> HearingMeasurements:
+    procedure = _get(session, user, procedure_id, write=True)
+    procedure.hearing_measurements = None if body.is_empty() else body.model_dump(mode="json", by_alias=False)
+    session.commit()
+    return body
 
 
 @router.patch("/{procedure_id}", response_model=ProcedureRead)

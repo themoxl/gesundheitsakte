@@ -53,5 +53,11 @@ export const allSettingsPanels = (list: FrontendModule[] = modules) =>
   list.flatMap((m) => m.settingsPanels ?? []).sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
 export const allDashboardWidgets = (list: FrontendModule[] = modules) =>
   list.flatMap((m) => m.dashboardWidgets ?? []).sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
+/** Actions of the modules for a selection on the body page that covers these area IDs. */
+export const bodyActionsFor = (areas: readonly string[], list: FrontendModule[] = modules) =>
+  list
+    .flatMap((m) => m.bodyActions ?? [])
+    .filter((action) => action.areas.some((area) => areas.includes(area)))
+    .sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
 export const captureReviewerFor = (kind: string, list: FrontendModule[] = modules) =>
   list.flatMap((m) => m.captureReviewers ?? []).find((r) => r.kind === kind)

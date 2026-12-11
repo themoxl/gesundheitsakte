@@ -6,6 +6,9 @@
 .ai-preview-message { padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel2); }
 .ai-preview-message + .ai-preview-message { margin-top: 6px; }
 .ai-preview-message[data-role="assistant"] { border-style: dashed; }
+.ai-preview-history { margin-bottom: 6px; }
+.ai-preview-history > summary { cursor: pointer; color: var(--muted); font-size: var(--fs-sm); margin-bottom: 6px; }
+.ai-preview-history .ai-preview-message { opacity: 0.75; }
 .ai-pre {
   margin: 4px 0 0; max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
   font: var(--fs-sm)/1.55 var(--font-mono); color: var(--fg2);

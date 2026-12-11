@@ -164,6 +164,7 @@ function makeSingleSheet(config: SingleConfig): ComponentType<QuickCaptureSheetP
     const { t } = useTranslation('vitals')
     const [value, setValue] = useState('')
     const [site, setSite] = useState('')
+    const [note, setNote] = useState('')
     const [custom, setCustom] = useState(false)
     const [at, setAt] = useState(toLocalInput())
     const [error, setError] = useState<string | null>(null)
@@ -179,6 +180,7 @@ function makeSingleSheet(config: SingleConfig): ComponentType<QuickCaptureSheetP
         at: custom ? fromLocalInput(at) : new Date().toISOString(),
         values: { value: number },
         context: config.sites && site ? { site } : null,
+        note: note.trim() || null,
       })
     }
     return (
@@ -208,6 +210,9 @@ function makeSingleSheet(config: SingleConfig): ComponentType<QuickCaptureSheetP
           </Field>
         )}
         <TimeChoice custom={custom} value={at} onCustom={setCustom} onValue={setAt} />
+        <Field label={t('fields.noteOptional')}>
+          <Input value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
+        </Field>
         {(error || save.error) && (
           <p className="field-error" role="alert">
             {error ?? vitalsError(save.error, t)}

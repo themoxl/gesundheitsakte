@@ -22,10 +22,9 @@ import { DerivedDetails, ValueDetails, type LabSelection } from './components/De
 import LabMatrixTable from './components/LabMatrixTable'
 import { UnverifiedPanel } from './components/UnverifiedPanel'
 import { useLabContextPanel } from './components/useLabContextPanel'
-import { useLabMatrixObservation } from './LabNav'
 import { readMatrixPrefs, writeMatrixPrefs, type MatrixDensity } from './matrixPrefs'
 import { hasOut, rowMatcher } from './matrixRows'
-import Recommendations from './Recommendations'
+import ReportPage from './ReportPage'
 import { yearsAgoIso } from './units'
 import './labs.css'
 
@@ -97,16 +96,19 @@ export default function LabsPage() {
 function LabWorkspace({ person }: { person: Person }) {
   const { t } = useTranslation('labs')
   const [params] = useSearchParams()
-  const recommendations = params.get('tab') === 'recommendations'
+  const legacyNotes = params.get('tab') === 'recommendations'
+  const report = params.get('tab') === 'report' || legacyNotes
 
   return (
     <Page
-      title={t(recommendations ? 'recommendations.tab' : 'nav.title')}
+      title={t(report ? 'recommendations.tab' : 'nav.title')}
       fill
       actions={
         <>
           <PersonBadge name={person.displayName} color={person.color} />
           <div className="lab-report-actions">
+            <Link className="btn small" to="/labs/compare"><Icon name="activity" />{t('actions.compare')}</Link>
+            {!report && <Link className="btn small" to="/labs?tab=report"><Icon name="document" />{t('recommendations.tab')}</Link>}
             {person.canWrite && (
               <>
                 <Link className="btn small" to="/labs/new">{t('actions.entry')}</Link>
@@ -121,7 +123,7 @@ function LabWorkspace({ person }: { person: Person }) {
       <div className="lab-workspace">
         <AreaNavButton>{t('nav.chooseView')}</AreaNavButton>
         <div className="lab-view">
-          {recommendations ? <Recommendations initialObservationId={params.get('observation') ?? undefined} /> : <LabMatrixView person={person} />}
+          {report ? <ReportPage initialObservationId={params.get('observation') ?? undefined} initialManualOpen={legacyNotes} /> : <LabMatrixView person={person} />}
         </div>
       </div>
     </Page>
@@ -206,7 +208,6 @@ function LabMatrixView({ person }: { person: Person }) {
   const selectedRow = selected && rows.find((row) => row.key === selected.key)
   const selectedCell = selectedRow?.cells.find((cell) => cell.date === selected?.date && (!onlyAbnormal || cell.out))
   const sel = selectedRow && selectedCell ? cellSelection(selectedRow, selectedCell) : null
-  useLabMatrixObservation(personId, selectedCell?.observationId)
   useEffect(() => {
     const saved = restore.current
     const fill = fillRef.current

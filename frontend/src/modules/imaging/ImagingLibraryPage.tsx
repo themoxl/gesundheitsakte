@@ -6,8 +6,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { BodyFilter, useBodyFilter } from '@/core/body/BodyFilter'
 import { formatBytes, formatDate, formatNumber } from '@/core/format'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
+import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
 import { Badge, Button, Dialog, EmptyState, Field, Input, KeyValue, LoadingLine, PersonBadge, useToast } from '@/core/ui'
@@ -115,6 +118,7 @@ function StudyDetails({ study, canWrite, onDeleted }: { study: Study; canWrite: 
 export default function ImagingLibraryPage() {
   const { t } = useTranslation('imaging')
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const navigate = useNavigate()
   const personId = person?.id ?? null
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -126,7 +130,13 @@ export default function ImagingLibraryPage() {
     enabled: personId !== null,
   })
   const items = studies.data?.items ?? []
+  const body = useBodyFilter('imaging_study', personId)
+  const shown = items.filter((s) => body.matches(s.id))
   const selected = items.find((s) => s.id === selectedId) ?? null
+  const selectStudy = (id: string) => {
+    setSelectedId(id)
+    openContext()
+  }
 
   useTheaContext({
     module: 'imaging',
@@ -163,13 +173,19 @@ export default function ImagingLibraryPage() {
           <EmptyState icon="scan" title={t('library.empty')} text={canWrite ? t('library.emptyHint') : t('library.emptyReadOnly')} />
         ) : null}
         {items.length > 0 ? (
+          <div className="toolbar">
+            <BodyFilter filter={body} />
+          </div>
+        ) : null}
+        {items.length > 0 && shown.length === 0 ? body.empty : null}
+        {shown.length > 0 ? (
           <ul className="img-study-grid" aria-label={t('library.studies')}>
-            {items.map((study) => (
+            {shown.map((study) => (
               <li key={study.id}>
                 <article
                   className="card img-study-card"
                   aria-current={study.id === selectedId ? 'true' : undefined}
-                  onClick={() => setSelectedId(study.id)}
+                  onClick={() => selectStudy(study.id)}
                   onDoubleClick={() => navigate(`/imaging/studies/${study.id}`)}
                 >
                   <div className="img-study-thumb">
@@ -198,7 +214,7 @@ export default function ImagingLibraryPage() {
                         className="text-btn"
                         onClick={(e) => {
                           e.stopPropagation()
-                          setSelectedId(study.id)
+                          selectStudy(study.id)
                         }}
                       >
                         {t('library.details')}
@@ -212,7 +228,8 @@ export default function ImagingLibraryPage() {
         ) : null}
       </div>
       <ContextPanel
-        openOnPhone={selected !== null}
+        initiallyOpen={false}
+        selectionKey={selected?.id ?? null}
         tabs={[
           {
             id: 'details',
@@ -222,6 +239,7 @@ export default function ImagingLibraryPage() {
               <p className="muted small img-tab">{t('library.selectHint')}</p>
             ),
           },
+          ...(selected ? [{ id: 'notes', content: <div className="stack img-tab"><h4>{selected.label}</h4><NotesPanel key={selected.id} targetType="imaging_study" targetId={selected.id} canWrite={canWrite} /></div> }] : []),
         ]}
       />
     </Page>

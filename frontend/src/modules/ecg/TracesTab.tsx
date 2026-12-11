@@ -5,13 +5,13 @@
  * scrolling. A drag selects a time window for a comment or the AI selection.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
 import { formatDateTime, formatNumber } from '@/core/format'
-import { Badge, Button, Checkbox, Dialog, EmptyState, Field, Input, LoadingLine, Select, useToast, type Tone } from '@/core/ui'
+import { Badge, Button, Checkbox, Dialog, EmptyState, Field, Input, LoadingLine, useToast, type Tone } from '@/core/ui'
 import { uploadWaveform, type EcgExam } from './api'
-import { clampWindow, DEFAULT_ZOOM, formatSeconds, msToMm, ZOOM_STEPS } from './paper'
+import { clampWindow, DEFAULT_ZOOM, formatSeconds, ZOOM_STEPS } from './paper'
 import {
   deleteTrace,
   getAnalysis,
@@ -19,13 +19,13 @@ import {
   importSmartwatch,
   MAX_WINDOW_MS,
   studioKeys,
-  traceOriginalUrl,
   updateTrace,
   type Comment,
   type Trace,
   type TraceSource,
 } from './studio'
 import { traceDuration, TraceView, type RangeMark, type TimeRange } from './TraceView'
+import { TraceViewport } from './TraceViewport'
 
 export const sourceTone = (source: TraceSource): Tone => (source === 'digitized' ? 'info' : 'neutral')
 
@@ -38,54 +38,6 @@ export interface TraceTarget {
 function SourceBadge({ trace }: { trace: Trace }) {
   const { t } = useTranslation('ecg')
   return <Badge tone={sourceTone(trace.source)}>{t(`source.${trace.source}`)}</Badge>
-}
-
-/** Original crop and reconstruction, time-aligned; one scroll position, one zoom. */
-function SideBySide({ trace, children, width, layout }: { trace: Trace; children: ReactNode; width: number; layout: 'stacked' | 'columns' }) {
-  const { t } = useTranslation('ecg')
-  const left = useRef<HTMLDivElement>(null)
-  const right = useRef<HTMLDivElement>(null)
-  const syncing = useRef(false)
-  const sync = (from: HTMLDivElement | null, to: HTMLDivElement | null) => {
-    if (!from || !to || syncing.current) return
-    syncing.current = true
-    to.scrollLeft = from.scrollLeft
-    requestAnimationFrame(() => {
-      syncing.current = false
-    })
-  }
-  const original = (
-    <figure className="ecg-figure">
-      <figcaption className="eyebrow">{t('sideBySide.original')}</figcaption>
-      <img className="ecg-original" src={traceOriginalUrl(trace.id)} alt={t('sideBySide.original')} style={{ width }} />
-    </figure>
-  )
-  const reconstructed = (
-    <figure className="ecg-figure">
-      <figcaption className="eyebrow">{t(trace.reconstructed ? 'sideBySide.reconstructed' : 'sideBySide.vector')}</figcaption>
-      {children}
-    </figure>
-  )
-  if (layout === 'stacked') {
-    return (
-      <div className="ecg-scroll" data-testid="ecg-sbs">
-        <div className="ecg-stack" style={{ width }}>
-          {original}
-          {reconstructed}
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="ecg-columns" data-testid="ecg-sbs">
-      <div className="ecg-scroll" ref={left} onScroll={() => sync(left.current, right.current)}>
-        <div style={{ width }}>{original}</div>
-      </div>
-      <div className="ecg-scroll" ref={right} onScroll={() => sync(right.current, left.current)}>
-        <div style={{ width }}>{reconstructed}</div>
-      </div>
-    </div>
-  )
 }
 
 function Provenance({ trace }: { trace: Trace }) {
@@ -175,6 +127,8 @@ export function TracesTab({
   const [showBeats, setShowBeats] = useState(true)
   const [lead, setLead] = useState('')
   const [selection, setSelection] = useState<TimeRange | null>(null)
+  const [keyboardRange, setKeyboardRange] = useState({ from: '', to: '' })
+  const [keyboardFocusAt, setKeyboardFocusAt] = useState<number | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const watchPicker = useRef<HTMLInputElement>(null)
@@ -184,10 +138,16 @@ export function TracesTab({
   useEffect(() => {
     setSelection(null)
     setLead('')
+    setKeyboardRange({ from: '', to: '' })
+    setKeyboardFocusAt(null)
   }, [trace?.id])
   const focused = comments.find((c) => c.id === focusComment && c.traceId === trace?.id)
   useEffect(() => {
-    if (focused && focused.fromMs !== null && focused.fromMs !== undefined) setSelection({ fromMs: focused.fromMs, toMs: focused.toMs ?? focused.fromMs })
+    if (focused) {
+      setKeyboardFocusAt(null)
+      setLead(focused.lead ?? '')
+      if (focused.fromMs !== null && focused.fromMs !== undefined) setSelection({ fromMs: focused.fromMs, toMs: focused.toMs ?? focused.fromMs })
+    }
   }, [focused])
   const invalidate = () => Promise.all([['ecg'], ['thea'], ['timeline']].map((queryKey) => client.invalidateQueries({ queryKey })))
   const importWatch = useMutation({
@@ -227,11 +187,10 @@ export function TracesTab({
         .map((c) => ({ id: c.id, fromMs: c.fromMs!, toMs: c.toMs ?? c.fromMs!, lead: c.lead ?? null, level: c.level })),
     [comments, trace?.id],
   )
-  const beats = useMemo(() => {
-    if (!showBeats || !analysis.data) return null
-    const primary = analysis.data.leads.find((l) => l.lead === (trace?.leads[0] ?? '')) ?? analysis.data.leads[0]
-    return primary?.rPeaksMs ?? null
-  }, [analysis.data, showBeats, trace?.leads])
+  const beatsByLead = useMemo(() => {
+    if (!showBeats || !analysis.data) return undefined
+    return Object.fromEntries(analysis.data.leads.map((result) => [result.lead, result.rPeaksMs]))
+  }, [analysis.data, showBeats])
 
   const imports = canWrite ? (
     <div className="row wrap ecg-imports">
@@ -266,13 +225,20 @@ export function TracesTab({
     )
   }
   const duration = trace.durationMs
+  const rangeDuration = data.data ? traceDuration(data.data) : duration
+  const rangeFrom = Number(keyboardRange.from)
+  const rangeTo = keyboardRange.to.trim() ? Number(keyboardRange.to) : rangeFrom
+  const validKeyboardRange = keyboardRange.from.trim() !== '' && Number.isInteger(rangeFrom) && Number.isInteger(rangeTo) && rangeFrom >= 0 && rangeTo >= rangeFrom && rangeTo <= rangeDuration
   const hasOriginal = !!trace.documentId && !!trace.crop && (trace.source === 'digitized' || trace.source === 'pdf_vector')
-  const width = Math.round(msToMm(data.data ? traceDuration(data.data) : duration) * zoom)
-  const zoomIndex = ZOOM_STEPS.indexOf(zoom as (typeof ZOOM_STEPS)[number])
-  const target = (): TraceTarget => ({ trace, lead: lead || null, range: selection })
+  const availableLeads = data.data ? Object.keys(data.data.leads) : trace.leads
+  const selectedLead = availableLeads.includes(lead) ? lead : ''
+  const visibleLeads = selectedLead ? [selectedLead] : availableLeads
+  const zoomOut = [...ZOOM_STEPS].reverse().find((step) => step < zoom - 0.01)
+  const zoomIn = ZOOM_STEPS.find((step) => step > zoom + 0.01)
+  const target = (): TraceTarget => ({ trace, lead: selectedLead || null, range: selection })
   const basketRange = selection && selection.toMs > selection.fromMs ? clampWindow(selection.fromMs, selection.toMs, duration, MAX_WINDOW_MS) : clampWindow(selection?.fromMs ?? 0, (selection?.fromMs ?? 0) + 10000, duration, MAX_WINDOW_MS)
   const viewer = data.data ? (
-    <TraceView data={data.data} label={trace.label} zoom={zoom} beats={beats} marks={marks} activeMark={focusComment} selection={selection} onSelect={setSelection} />
+    <TraceView data={data.data} label={trace.label} zoom={zoom} leads={visibleLeads} beatsByLead={beatsByLead} marks={marks} activeMark={focusComment} selection={selection} onSelect={setSelection} />
   ) : null
 
   return (
@@ -310,18 +276,32 @@ export function TracesTab({
             </>
           ) : null}
         </div>
+        <div className="ecg-trace-stats">
+          <div><span className="muted tiny">{t('traces.leadCount')}</span><strong>{formatNumber(availableLeads.length)}</strong></div>
+          <div><span className="muted tiny">{t('traces.recordingDuration')}</span><strong>{formatSeconds(duration, locale)}</strong></div>
+          <div><span className="muted tiny">{t('trace.samples')}</span><strong>{formatNumber(trace.sampleCount)}</strong></div>
+          <div><span className="muted tiny">{t('provenance.sampleRate')}</span><strong>{trace.sampleRateHz == null ? '-' : `${formatNumber(trace.sampleRateHz)} Hz`}</strong></div>
+        </div>
         {trace.reconstructed ? (
           <div className="note-strip info">
             <p>{t('reconstruct.label')}</p>
           </div>
-        ) : null}
+        ) : trace.source === 'pdf_vector' ? <p className="muted small">{t('traces.vectorNotice')}</p> : null}
+        <div className="ecg-lead-selector" role="group" aria-label={t('traces.visibleLeads')}>
+          <span className="eyebrow muted">{t('traces.visibleLeads')}</span>
+          <div className="row wrap">
+            <Button size="small" variant="ghost" aria-pressed={!selectedLead} onClick={() => setLead('')}>{t('traces.allLeads')}</Button>
+            {availableLeads.map((name) => <Button size="small" variant="ghost" key={name} title={`${t('trace.lead')} ${name}`} aria-label={`${t('trace.lead')} ${name}`} aria-pressed={selectedLead === name} onClick={() => setLead(name)}>{name}</Button>)}
+          </div>
+          <span className="muted tiny">{t('traces.leadsShown', { shown: visibleLeads.length, total: availableLeads.length })}</span>
+        </div>
         <div className="toolbar ecg-toolbar">
           <div className="row ecg-zoom" role="group" aria-label={t('traces.zoom')}>
-            <Button size="small" variant="ghost" aria-label={t('traces.zoomOut')} title={t('traces.zoomOut')} disabled={zoomIndex <= 0} onClick={() => setZoom(ZOOM_STEPS[Math.max(0, zoomIndex - 1)])}>
+            <Button size="small" variant="ghost" aria-label={t('traces.zoomOut')} title={t('traces.zoomOut')} disabled={zoomOut === undefined} onClick={() => zoomOut !== undefined && setZoom(zoomOut)}>
               −
             </Button>
-            <span className="tiny muted" data-testid="ecg-zoom">{t('traces.zoomValue', { value: formatNumber(zoom) })}</span>
-            <Button size="small" variant="ghost" aria-label={t('traces.zoomIn')} title={t('traces.zoomIn')} disabled={zoomIndex >= ZOOM_STEPS.length - 1} onClick={() => setZoom(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, zoomIndex + 1)])}>
+            <span className="tiny muted" data-testid="ecg-zoom">{t('traces.zoomValue', { value: formatNumber(Math.round(zoom * 100) / 100) })}</span>
+            <Button size="small" variant="ghost" aria-label={t('traces.zoomIn')} title={t('traces.zoomIn')} disabled={zoomIn === undefined} onClick={() => zoomIn !== undefined && setZoom(zoomIn)}>
               +
             </Button>
           </div>
@@ -336,13 +316,21 @@ export function TracesTab({
             </div>
           ) : null}
           <Checkbox label={t('traces.beats')} checked={showBeats} onChange={(e) => setShowBeats(e.target.checked)} />
-          <span className="spacer" />
-          <Select aria-label={t('trace.lead')} value={lead} onChange={(e) => setLead(e.target.value)} options={[{ value: '', label: t('traces.allLeads') }, ...trace.leads.map((value) => ({ value, label: `${t('trace.lead')} ${value}` }))]} />
         </div>
+        {selectedLead && hasOriginal ? <p className="muted tiny">{t('traces.originalLeadNotice')}</p> : null}
         {data.isPending ? <LoadingLine label={t('common:state.loading')} /> : null}
         {data.isError ? <p className="field-error">{errorMessage(data.error, t, 'ecg')}</p> : null}
-        {viewer ? (hasOriginal ? <SideBySide trace={trace} width={width} layout={layout}>{viewer}</SideBySide> : <div className="ecg-scroll">{viewer}</div>) : null}
-        <p className="muted tiny">{t('traces.paperHint')}</p>
+        {viewer && data.data ? <TraceViewport key={trace.id} trace={trace} duration={traceDuration(data.data)} zoom={zoom} layout={layout} hasOriginal={hasOriginal} focusAt={keyboardFocusAt ?? focused?.fromMs ?? null} onFit={setZoom}>{viewer}</TraceViewport> : null}
+        <div className="ecg-paper-legend"><span>{t('traces.paperScale')}</span><span className="muted tiny">{t('traces.paperHint')}</span></div>
+        {data.data && <details className="ecg-keyboard-selection">
+          <summary>{t('traces.selectByTime')}</summary>
+          <p className="muted small">{t('traces.selectByTimeHint', { max: formatNumber(rangeDuration) })}</p>
+          <div className="row wrap ecg-range-fields">
+            <Field label={t('traces.fromMs')}><Input type="number" min={0} max={rangeDuration} step={1} value={keyboardRange.from} onChange={(e) => setKeyboardRange((r) => ({ ...r, from: e.target.value }))} /></Field>
+            <Field label={t('traces.toMs')}><Input type="number" min={0} max={rangeDuration} step={1} value={keyboardRange.to} onChange={(e) => setKeyboardRange((r) => ({ ...r, to: e.target.value }))} /></Field>
+            <Button size="small" disabled={!validKeyboardRange} onClick={() => { setSelection({ fromMs: rangeFrom, toMs: rangeTo }); setKeyboardFocusAt(rangeFrom) }}>{t('traces.selectTime')}</Button>
+          </div>
+        </details>}
         <div className="row wrap ecg-selection-bar" aria-live="polite">
           <span className="small">
             {selection
@@ -360,7 +348,7 @@ export function TracesTab({
             {t('basket.add')}
           </Button>
           {selection ? (
-            <Button size="small" variant="ghost" onClick={() => setSelection(null)}>
+            <Button size="small" variant="ghost" onClick={() => { setSelection(null); setKeyboardFocusAt(null); setKeyboardRange({ from: '', to: '' }) }}>
               {t('original.clear')}
             </Button>
           ) : null}

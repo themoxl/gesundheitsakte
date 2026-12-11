@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.core.ai.schemas import AiPreviewRead
-from app.core.documents.contract import DocumentKind, DocumentStatus
+from app.core.documents.contract import DocumentKind, DocumentStatus, UploadKind
 from app.schemas import ApiModel
 
 
@@ -23,6 +23,7 @@ class DocumentRead(ApiModel):
     id: str
     person_id: str
     kind: DocumentKind
+    kind_auto: bool = False  # kind set by the text-based guess (upload "automatisch erkennen"), not yet confirmed
     title: str
     document_date: date | None
     provider_id: str | None
@@ -39,8 +40,16 @@ class DocumentRead(ApiModel):
     file_url: str = ""
 
 
+class DocumentKindSuggestion(ApiModel):
+    """Kind suggested by the recognised text (local rules) for a document still filed as "other"."""
+
+    kind: DocumentKind
+    cues: list[str]  # words it was recognised by, strongest first
+
+
 class DocumentDetail(DocumentRead):
     pages: list[DocumentPageRead] = Field(default_factory=list)
+    kind_suggestion: DocumentKindSuggestion | None = None
 
 
 class DocumentUpdate(ApiModel):
@@ -109,7 +118,7 @@ class InboxLastRun(ApiModel):
 class InboxStatus(ApiModel):
     enabled: bool
     interval: int
-    kind: DocumentKind
+    kind: UploadKind
     path: str
     folders: list[InboxFolder]
     unknown_files: int
@@ -122,7 +131,7 @@ class InboxStatus(ApiModel):
 class InboxSettingsUpdate(ApiModel):
     enabled: bool | None = None
     interval: int | None = Field(default=None, ge=15, le=86400)
-    kind: DocumentKind | None = None
+    kind: UploadKind | None = None
 
 
 class InboxScanResult(ApiModel):

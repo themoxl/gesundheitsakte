@@ -243,6 +243,7 @@ describe('immunizations module', () => {
     expect(within(details).getByText('Nächste einmalig als Tdap.')).toBeInTheDocument()
     expect(within(details).getByText('ab 18 J.')).toBeInTheDocument()
     // the selected disease shows its doses; clicking one opens the entry
+    expect(within(tetanus).getByRole('list', { name: 'Dokumentierte Impfungen, neueste zuerst' })).toBeVisible()
     const dose = within(tetanus).getByRole('button', { name: /Boostrix/ })
     await user.click(dose)
     expect(await screen.findByRole('heading', { name: 'Boostrix' })).toBeInTheDocument()

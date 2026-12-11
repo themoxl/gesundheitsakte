@@ -26,7 +26,12 @@ describe('vitals import wizard', { timeout: 30000 }, () => {
     renderApp('/vitals/import')
     expect(await screen.findByRole('heading', { name: 'Vitalwerte importieren' }, { timeout: 10000 })).toBeInTheDocument()
     expect(screen.getByText(/Morgens Sys \| Morgens Dia/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Importverlauf anzeigen' }))
     expect(await screen.findByText('alt.csv')).toBeInTheDocument() // history in the right sidebar
+    await userEvent.click(screen.getByRole('button', { name: 'Notizen zu alt.csv' }))
+    expect(await screen.findByRole('heading', { name: 'alt.csv' })).toBeInTheDocument()
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'vitals_import' && c.query.get('target_id') === 'old')).toBe(true))
+    await userEvent.click(screen.getByRole('tab', { name: 'Importe' }))
 
     chooseFile('tagebuch.xlsx')
     expect(await screen.findByText('Tagebuch (morgens/abends)')).toBeInTheDocument()

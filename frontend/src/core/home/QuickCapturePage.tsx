@@ -1,12 +1,12 @@
 /** Quick capture tiles (phone PWA, docs/design.md §3): tiles come from modules' `quickCapture`. */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '@/core/layout/Portals'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { allQuickCapture, type QuickCaptureTile } from '@/core/registry'
 import { useTheaContext } from '@/core/thea'
-import { EmptyState, Icon, PersonBadge } from '@/core/ui'
+import { EmptyState, Icon, LoadingLine, PersonBadge } from '@/core/ui'
 
 const noSubtitle = (): string | null => null
 
@@ -41,14 +41,16 @@ function Tile({ tile, personId, onOpen }: { tile: QuickCaptureTile; personId: st
 export default function QuickCapturePage() {
   const { t } = useTranslation('home')
   const navigate = useNavigate()
-  const { person } = useActivePerson()
+  const { person, loading } = useActivePerson()
   const [sheet, setSheet] = useState<QuickCaptureTile | null>(null)
   const tiles = allQuickCapture()
   useTheaContext({ module: 'home', screen: 'quick-entry', personId: person?.id ?? null, viewText: t('quick.title') })
 
   return (
     <Page title={t('quick.title')} actions={person ? <PersonBadge name={person.displayName} color={person.color} /> : null}>
-      {tiles.length === 0 ? (
+      {loading ? <LoadingLine label={t('common:state.loading')} /> : !person ? (
+        <EmptyState icon="users" title={t('noPerson.title')} text={t('noPerson.text')} action={<Link className="btn primary" to="/persons">{t('noPerson.action')}</Link>} />
+      ) : tiles.length === 0 ? (
         <EmptyState icon="plus" title={t('quick.empty')} />
       ) : (
         <div className="tiles">

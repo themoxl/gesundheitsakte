@@ -17,6 +17,7 @@ import {
   type VitalSlug,
 } from './api'
 import { displayUnit, formatValue, fromLocalInput, measurementText, sourceLabel, toLocalInput, TYPE_UNIT } from './format'
+import { journalCreateUrl, journalEventUrl, type JournalEvent } from './journal'
 
 function componentKeys(slug: VitalSlug): string[] {
   return slug === 'bp' ? ['systolic', 'diastolic', 'pulse'] : ['value']
@@ -90,7 +91,7 @@ function EditForm({ measurement, onDone }: { measurement: Measurement; onDone: (
   )
 }
 
-export function MeasurementDetails({ measurement, canWrite, onDeleted }: { measurement: Measurement; canWrite: boolean; onDeleted: () => void }) {
+export function MeasurementDetails({ measurement, canWrite, onDeleted, journalEvents = [] }: { measurement: Measurement; canWrite: boolean; onDeleted: () => void; journalEvents?: JournalEvent[] }) {
   const { t } = useTranslation('vitals')
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -124,6 +125,15 @@ export function MeasurementDetails({ measurement, canWrite, onDeleted }: { measu
     <div className="stack">
       <KeyValue items={items} />
       {!measurement.verified && <Badge tone="ki">{t('details.unverified')}</Badge>}
+      {(journalEvents.length > 0 || canWrite) && (
+        <div className="stack vit-journal-detail">
+          {journalEvents.length > 0 && <>
+            <h4 className="eyebrow">{t('journal.atMeasurement')}</h4>
+            {journalEvents.map((event) => <Link key={event.id} to={journalEventUrl(event.id)} className="small">{event.title}</Link>)}
+          </>}
+          {canWrite && <Link className="btn small" to={journalCreateUrl({ startAt: measurement.at, endAt: null })}>{t('journal.markMeasurement')}</Link>}
+        </div>
+      )}
       {canWrite && (
         <div className="row">
           <Button size="small" icon="pencil" onClick={() => setEditing(true)}>

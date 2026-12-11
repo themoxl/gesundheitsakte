@@ -79,7 +79,7 @@ class TheaCard(IdMixin, TimestampMixin, Base):
     user_id: Mapped[str] = mapped_column(String(32), ForeignKey("app_user.id", ondelete="CASCADE"), index=True)
     subject_person_id: Mapped[str] = mapped_column(String(32), ForeignKey("person.id", ondelete="CASCADE"), index=True)
     thread_id: Mapped[str | None] = mapped_column(String(32), ForeignKey("thea_thread.id", ondelete="SET NULL"))
-    kind: Mapped[str] = mapped_column(String(16))  # arztfrage | erinnerung
+    kind: Mapped[str] = mapped_column(String(16))  # arztfrage | erinnerung | erfassen
     title: Mapped[str] = mapped_column(String(300))
     details: Mapped[str | None] = mapped_column(Text)
     due_at: Mapped[datetime | None]
@@ -87,3 +87,9 @@ class TheaCard(IdMixin, TimestampMixin, Base):
     statement_id: Mapped[str | None] = mapped_column(String(64))
     result_type: Mapped[str | None] = mapped_column(String(32))
     result_id: Mapped[str | None] = mapped_column(String(32))
+    # The record the card is about (the open document, the selected examination): an "arztfrage" note is attached
+    # to it, an "erfassen" card leads to reading its values.
+    target_type: Mapped[str | None] = mapped_column(String(32))
+    target_id: Mapped[str | None] = mapped_column(String(64))
+    target_label: Mapped[str | None] = mapped_column(String(300))
+    target_url: Mapped[str | None] = mapped_column(String(300))

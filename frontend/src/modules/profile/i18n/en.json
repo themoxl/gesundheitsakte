@@ -7,7 +7,7 @@
   "noSelection": "Select an entry or create a new one with “Add”.",
   "readOnly": "You can only view the data of this person.",
   "add": "Add",
-  "notes": { "selectFirst": "Select an insurance, a care provider or a document first." },
+  "notes": { "selectFirst": "Select an insurance, a care provider or a document first.", "person": "General notes for {{name}}" },
   "form": { "invalid": "Please check." },
   "basics": {
     "title": "Personal details",

@@ -1,0 +1,28 @@
+{
+  "nav": {"title": "Health trends"},
+  "intro": "Vital signs, recorded ECG examinations and the health journal in chronological context for the selected person.",
+  "navigation": "Choose vital signs & heart",
+  "groups": {"label": "Measurement group", "all": "All", "circulation": "Heart & circulation", "respiration": "Respiration", "body": "Body", "empty": "No measurements in this group for the selected period"},
+  "period": {"label": "Period", "7": "7 days", "30": "30 days", "90": "90 days", "365": "1 year", "previous": "Previous period", "next": "Next period", "end": "Until", "today": "Today"},
+  "metrics": {"systolic": "Systolic", "diastolic": "Diastolic", "pulse": "Heart rate", "restingPulse": "Resting heart rate", "spo2": "Oxygen saturation", "respiratoryRate": "Respiratory rate", "temperature": "Temperature", "weight": "Weight", "height": "Height", "bmi": "BMI", "ecgHeartRate": "Reported ECG heart rate"},
+  "panels": {"bp": "Blood pressure", "pulse": "Heart rate and ECG", "spo2": "Oxygen saturation", "respiratoryRate": "Respiratory rate", "temperature": "Temperature", "weight": "Weight", "height": "Height", "bmi": "BMI", "ecg": "ECG dates", "journal": "Journal events"}, "ecgCard": "ECG examinations",
+  "chartTitle": "Shared timeline", "chartLabel": "Vital signs, ECG dates and journal events on a shared timeline", "chartHint": "Diamonds mark ECGs. Click a measurement or an event date for details, or choose a date. Days without data remain gaps.",
+  "mean": "Daily mean", "range": "Min–Max", "metric": "Measurement", "date": "Date", "days": "days", "measurements_one": "{{count}} measurement", "measurements_other": "{{count}} measurements", "examCount_one": "{{count}} examination", "examCount_other": "{{count}} examinations", "coverage": "Vital signs on {{measured}} of {{days}} days", "noValues": "No measurement", "unavailable": "Not loaded", "noPerson": "Select a person", "partialError": "Some data could not be loaded.", "retry": "Retry",
+  "day": {"title": "Selected day", "choose": "Choose day", "openDetails": "Open day details", "measurements": "Vital signs on this day", "ecgs": "ECG examinations on this day", "noEcg": "No recorded ECG.", "openArchive": "Open ECG archive", "disclaimer": "ECG data is assigned to the examination date. This view shows timing, not causation, diagnosis or medical assessment.", "sourceHint": "Open each record to see the individual measurements and their sources.", "noSources": "There are no linked records for this day.", "noteHint": "Notes belong to a specific record. To add a general note about the day, create a journal entry.", "noteTarget": "Note for", "chooseRecord": "Choose a record", "addDayNote": "Record a day note in the journal", "measurementNotes": "Measurement notes", "measurementNoteHint": "Select the measurement type and then the individual measurement to view or add notes."},
+  "window": {"title": "Vital signs around the ECG", "before": "Up to 7 days before", "after": "Up to 7 days after", "outside": "Outside the period", "hint": "Measurement means for the displayed intervals, excluding the ECG day. Only recorded measurements; shorter intervals use the visible window."},
+  "empty": {"title": "No measurements, ECGs or events in this period", "text": "Choose an earlier or longer period, or record new data in Vital signs, Heart & ECG or the health journal.", "expand": "Show one year", "error": "No data loaded for display", "errorText": "Retry or change the period."},
+  "method": "Daily means from verified vital measurements. The approximate period mean is weighted by the number of measurements in each daily mean. Min–max uses individual measurements. ECG heart rates are separately documented values and are not included in the heart rate statistics.",
+  "examTitle": "ECG examinations in this period", "limited": "Showing {{shown}} of {{total}} ECGs. Choose a shorter period.", "openVitals": "Open Vital signs",
+  "journal": {
+    "card": "Health journal", "count_one": "{{count}} event", "count_other": "{{count}} events",
+    "dayEvents": "Health journal on this day", "noEvents": "No recorded events.", "open": "Open health journal",
+    "marking": "Journal annotation", "createDay": "Mark day in journal", "markPeriod": "Mark period", "dayMarkHint": "The selection covers whole calendar days. You can set exact times in the journal.",
+    "from": "First day", "until": "Last day", "createPeriod": "Record period in journal",
+    "markHint": "Select both calendar dates in the date fields or click the last day in the chart. The selection covers whole days; you can adjust the exact times in the journal.",
+    "chartHint": "Circles mark days with journal events. Shaded areas show days touched by an event interval; they do not represent exact times of day.",
+    "limited": "Showing {{shown}} of {{total}} journal events. Choose a shorter period.",
+    "documents_one": "{{count}} linked document", "documents_other": "{{count}} linked documents",
+    "kinds": {"sport": "Activity / sport", "sleep": "Sleep", "stress": "Stress", "coffee": "Coffee", "meal": "Meal", "medication": "Medication", "illness": "Illness", "observation": "Observation", "other": "Other"},
+    "sources": {"manual": "Manual", "apple": "Apple Health", "healthConnect": "Health Connect", "homeAssistant": "Home Assistant", "other": "Other source"}
+  }
+}

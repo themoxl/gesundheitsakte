@@ -13,6 +13,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import re
 import threading
 from collections.abc import Coroutine, Iterator
 from dataclasses import dataclass
@@ -27,10 +28,12 @@ from app.core.ai.models import AiEgress, AiProviderConfig
 from app.core.ai.service import build_provider, ensure_allowed
 from app.core.thea import persona
 from app.core.thea.contract import TheaFact, TheaSource
+from app.core.thea.egress_cover import record_answer
 from app.core.thea.guard import correction_text, get_guard, referenced_ids
 from app.core.thea.models import TheaCard, TheaMessage, TheaThread
 from app.core.thea.schemas import TheaCardRead
 from app.db import Database, utcnow
+from app.entities import ResolvedEntity
 
 log = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -132,6 +135,91 @@ class AskRun:
     egress_id: str | None
     local: bool
     catalog_dir: Any = None
+    # The record a card is about (see ``card_target``).
+    target: ResolvedEntity | None = None
+
+
+# The persona asks for this line when someone wants values entered: the app answers with the way to read them.
+CAPTURE_MARKER = re.compile(r"\s*\[\[\s*AUSLESEN\s*\]\]\s*", re.IGNORECASE)
+_QUESTIONS_HEAD = re.compile(
+    r"^[\s*_#]*(?:fragen für (?:den|deinen|die|deine) (?:arzt|ärztin|arzttermin)|questions for (?:the|your) doctor)"
+    r"[\s*_]*:?[\s*_]*$",
+    re.IGNORECASE,
+)
+_QUESTION_ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(.+?)\s*$")
+_SOURCE_REF = re.compile(r"\s*\[Q\d+\]")
+QUESTIONS_TITLE = {"de": "Fragen für den Arzt", "en": "Questions for the doctor"}
+# What a reading can start from: an open document, or an examination with its photos (hearing test).
+CAPTURE_TARGETS = ("document", "procedure")
+CAPTURE_TITLE = {"de": "Werte auslesen", "en": "Read the values"}
+
+
+def split_capture_marker(answer: str) -> tuple[str, bool]:
+    """The answer without the marker line, and whether it asked for the way to read values."""
+    if not CAPTURE_MARKER.search(answer):
+        return answer, False
+    return CAPTURE_MARKER.sub("\n", answer).strip(), True
+
+
+def doctor_questions(answer: str) -> list[str]:
+    """The list under "Fragen für den Arzt:" (source ids dropped: the note stands on its own)."""
+    lines = answer.splitlines()
+    for index, line in enumerate(lines):
+        if not _QUESTIONS_HEAD.match(line):
+            continue
+        items: list[str] = []
+        for follow in lines[index + 1 :]:
+            item = _QUESTION_ITEM.match(follow)
+            if item:
+                items.append(_SOURCE_REF.sub("", item[1]).strip())
+            elif follow.strip() or items:
+                break
+        return [item for item in items if item]
+    return []
+
+
+def card_target(selection: ResolvedEntity | None, entities: list[ResolvedEntity]) -> ResolvedEntity | None:
+    """The record a card is about: the selection (a page stands for its document), else the only entity shown."""
+    chosen = selection or (entities[0] if len(entities) == 1 else None)
+    if chosen is not None and chosen.type == "document_page":
+        document_id = chosen.id.split(":", 1)[0]
+        chosen = next((e for e in entities if e.type == "document" and e.id == document_id), None)
+    if chosen is None or chosen.type in ("person", "observation_code"):
+        return None
+    return chosen
+
+
+def _proposal(run: AskRun, answer: str) -> TheaCard | None:
+    """A card for what the answer offers: reading the values of the open document or examination (the page starts
+    it in place; the person checks every value in the review), or the doctor's questions as a note attached to the
+    record in view. Nothing is stored before the human's click."""
+    if run.person_id is None:
+        return None
+    target = run.target
+    _text, wants_capture = split_capture_marker(answer)
+    lang = "en" if run.lang == "en" else "de"
+    if wants_capture and target is not None and target.type in CAPTURE_TARGETS:
+        kind, title, details = "erfassen", target.label or CAPTURE_TITLE[lang], None
+    else:
+        questions = doctor_questions(answer)
+        if not questions:
+            return None
+        head = QUESTIONS_TITLE[lang]
+        kind = "arztfrage"
+        title = f"{head} – {target.label}" if target is not None and target.label else head
+        details = "\n".join(f"- {question}" for question in questions)
+    return TheaCard(
+        user_id=run.user_id,
+        subject_person_id=run.person_id,
+        thread_id=run.thread_id,
+        kind=kind,
+        title=title[:300],
+        details=details[:4000] if details else None,
+        target_type=target.type if target is not None else None,
+        target_id=target.id if target is not None else None,
+        target_label=target.label[:300] if target is not None and target.label else None,
+        target_url=target.url[:300] if target is not None and target.url else None,
+    )
 
 
 def _store(
@@ -224,6 +312,11 @@ def stream(db: Database, run: AskRun, cancel: threading.Event) -> Iterator[str]:
             else:
                 warnings += [persona.NUMBER_WARNING[lang].format(number=i.detail) for i in outcome.numbers]
                 warnings += [persona.REF_WARNING[lang].format(ref=i.detail) for i in outcome.refs]
+                card = _proposal(run, answer)
+                if card is not None:
+                    session.add(card)
+                    session.flush()
+                answer = split_capture_marker(answer)[0]
             by_id = {f.id: f for f in run.facts}
             sources = [by_id[i].source for i in referenced_ids(answer) if i in by_id] if status == "done" else []
             message = _store(
@@ -236,6 +329,9 @@ def stream(db: Database, run: AskRun, cancel: threading.Event) -> Iterator[str]:
                 card_id=card.id if card else None,
                 model=model,
             )
+            sent = session.get(AiEgress, run.egress_id) if run.egress_id else None
+            if sent is not None:
+                record_answer(sent, answer)  # a follow-up may carry it without a new preview
             card_data = TheaCardRead.model_validate(card).model_dump(mode="json", by_alias=True) if card else None
             session.commit()
             message_id = message.id

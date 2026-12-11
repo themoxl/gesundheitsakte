@@ -118,9 +118,11 @@ button.thea-source:hover { color: var(--thea-ink); }
 .thea-card-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
 .thea-card-state { font-size: var(--fs-xs); color: var(--thea-muted); }
 .thea-card-title { font-size: var(--fs-md); color: var(--thea-ink); }
-.thea-card-details { font-size: var(--fs-sm); color: var(--thea-soft); margin-top: 2px; }
+.thea-card-details { font-size: var(--fs-sm); color: var(--thea-soft); margin-top: 2px; white-space: pre-line; }
 .thea-card-note { font-size: var(--fs-sm); color: var(--thea-tech); margin-top: 4px; }
 .thea-card-actions { display: flex; gap: 6px; margin-top: 8px; }
+.thea-card-extract { display: grid; gap: 6px; margin-top: 8px; }
+.thea-card-extract > .thea-btn { justify-self: start; }
 
 /* composer */
 .thea-foot { flex: none; padding: 10px 12px; border-top: 1px solid var(--thea-line); background: var(--thea-panel2); }
@@ -147,6 +149,15 @@ button.thea-source:hover { color: var(--thea-ink); }
 .thea-pill-count {
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center;
   background: var(--thea-lilac); color: var(--thea-bg); font-size: var(--fs-xs); font-weight: 700;
+}
+
+/* top bar: show/hide Thea; hidden in accent colour (like the hidden left panel), counter of new statements */
+.thea-topbar-toggle { position: relative; }
+.thea-topbar-toggle[aria-pressed="false"] { color: var(--accent); }
+.thea-topbar-count {
+  position: absolute; top: 6px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  display: inline-grid; place-items: center; background: var(--thea-lilac, #b89cff); color: var(--thea-bg, #17141c);
+  font-size: 10px; font-weight: 700; line-height: 1;
 }
 
 /* settings panel (app colours, outside the dark panel) */

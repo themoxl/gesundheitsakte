@@ -13,13 +13,16 @@ export const KINDS: ProcedureKind[] = ['mri', 'ct', 'xray', 'ultrasound', 'endos
 export const procedureKeys = {
   all: ['procedures'] as const,
   list: (personId: string) => ['procedures', 'list', personId] as const,
+  detail: (procedureId: string) => ['procedures', 'detail', procedureId] as const,
   imaging: (personId: string) => ['procedures', 'imaging-studies', personId] as const,
   documents: (personId: string) => ['procedures', 'documents', personId] as const,
-  providers: ['procedures', 'providers'] as const,
 }
 
 export const listProcedures = (personId: string) =>
   unwrap(api.GET('/api/v1/procedures', { params: { query: { person_id: personId, limit: 1000 } } }))
+
+export const getProcedure = (procedureId: string) =>
+  unwrap(api.GET('/api/v1/procedures/{procedure_id}', { params: { path: { procedure_id: procedureId } } }))
 
 export const createProcedure = (body: ProcedureCreate) => unwrap(api.POST('/api/v1/procedures', { body }))
 
@@ -69,8 +72,6 @@ export const removeImagingStudy = (procedureId: string, studyId: string) =>
 
 export const listDocuments = (personId: string) =>
   unwrap(api.GET('/api/v1/documents', { params: { query: { person_id: personId, limit: 500 } } }))
-
-export const listProviders = () => unwrap(api.GET('/api/v1/providers'))
 
 /** Field names of a 422 validation error (`loc: ['body', 'performedOn']`), to mark the matching inputs. */
 export function invalidFields(error: unknown): Set<string> {

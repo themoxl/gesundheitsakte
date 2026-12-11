@@ -22,5 +22,12 @@
     "radiologie": "Radiologie",
     "apotheke": "Apotheke",
     "sonstige": "Sonstige"
+  },
+  "picker": {
+    "placeholder": "Name eintippen oder wählen",
+    "list": "Einrichtungen",
+    "create": "„{{name}}“ als neue Einrichtung speichern",
+    "freeText": "Nur bei diesem Eintrag vermerkt.",
+    "saveFreeText": "Als Einrichtung speichern"
   }
 }

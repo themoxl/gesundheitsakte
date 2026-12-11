@@ -8,6 +8,7 @@ Sending goes through :func:`send_apprise` (tests replace it); errors are stored 
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -128,8 +129,18 @@ def enabled_urls(session: Session) -> list[str]:
     return [c.url for c in session.scalars(select(ReminderChannel).where(ReminderChannel.enabled.is_(True)))]
 
 
-def send_digest(session: Session, *, force: bool = False) -> dict[str, Any]:
-    """Send the digest to every enabled channel. ``force`` sends a note even when nothing is due."""
+@dataclass
+class PreparedDigest:
+    title: str
+    body: str
+    count: int
+    channels: list[ReminderChannel]
+
+
+def _prepare_digest(session: Session, *, force: bool = False) -> PreparedDigest | dict[str, Any]:
+    """Digest text and channels, or the result dict when there is nothing to send. Wakes snoozed reminders
+    (unflushed changes): commit before :func:`_deliver_digest` so no write lock is held while channels are
+    contacted."""
     lang = get_setting(session, "language", default="de")
     current = digest_settings(session)
     title, body, count = build_digest(session, details=current.details, lang=lang)
@@ -140,6 +151,23 @@ def send_digest(session: Session, *, force: bool = False) -> dict[str, Any]:
         return {"sent": False, "count": 0, "reason": "nothing_due"}
     if count == 0:
         title, body = t("digest.none_title", lang), t("digest.none", lang)
+    return PreparedDigest(title=title, body=body, count=count, channels=channels)
+
+
+def send_digest(session: Session, *, force: bool = False, commit: Callable[[], None] | None = None) -> dict[str, Any]:
+    """Send the digest to every enabled channel. ``force`` sends a note even when nothing is due. ``commit``
+    (job, endpoint) is called before the network sends, so they never run inside an open write transaction."""
+    prepared = _prepare_digest(session, force=force)
+    if isinstance(prepared, dict):
+        return prepared
+    if commit is not None:
+        commit()
+    return _deliver_digest(session, prepared)
+
+
+def _deliver_digest(session: Session, prepared: PreparedDigest) -> dict[str, Any]:
+    """Send a prepared digest; channel status and ``reminders.digest_last`` are written after it (caller commits)."""
+    title, body, count, channels = prepared.title, prepared.body, prepared.count, prepared.channels
     errors = 0
     for channel in channels:
         try:
@@ -160,7 +188,7 @@ def digest_job(ctx: JobContext) -> dict[str, Any] | None:
     if not current.enabled:
         return {"skipped": "disabled"}
     try:
-        return send_digest(session)
+        return send_digest(session, commit=session.commit)
     finally:
         ensure_scheduled(session, DIGEST_JOB, next_local_time(current.hour, now=utcnow() + timedelta(minutes=1)))
         prune_finished(session, DIGEST_JOB, timedelta(days=14))

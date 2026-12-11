@@ -199,6 +199,53 @@ TRANSLATORS: dict[str, tuple[str, Translator]] = {
 }
 
 
+# Capture kinds without a demo document: a fixed synthetic answer for any page (invented values, as printed on a
+# made-up hearing test printout; only for trying the flow). The made-up printout has a table for air conduction
+# only; bone conduction is "read from the chart", so the review shows both kinds of values.
+SYNTHETIC_PAYLOADS: dict[str, dict[str, Any]] = {
+    "procedures.hearing": {
+        "performed_on": None,
+        "provider_name": "HNO-Praxis Beispielstadt (fiktiv)",
+        "audiogram": [
+            {"ear": ear, "conduction": "air", "frequency_hz": hz, "db_hl": db}
+            for ear, values in (("right", (10, 10, 15, 15, 20, 30, 35)), ("left", (5, 10, 10, 15, 25, 40, 45)))
+            for hz, db in zip((250, 500, 1000, 2000, 4000, 6000, 8000), values, strict=True)
+        ]
+        + [
+            {"ear": ear, "conduction": "bone", "frequency_hz": hz, "db_hl": db, "from_chart": True}
+            for ear, values in (("right", (5, 10, 15, 20)), ("left", (5, 10, 20, 35)))
+            for hz, db in zip((500, 1000, 2000, 4000), values, strict=True)
+        ],
+        "teoae": [
+            {"ear": "right", "reproducibility_pct": 86, "snr_db": 9.5, "stability_pct": 93, "peak_db": 81.5},
+            {"ear": "left", "reproducibility_pct": 71, "snr_db": 6.0, "stability_pct": 88, "peak_db": "79,0 dB"},
+        ],
+        # rows of the caloric table as printed: "LU 44° R", "LU 44° L", "LU 30° L", "LU 30° R"
+        "caloric": [
+            {"ear": ear, "temperature_c": temperature, "medium": "LU", "direction": direction, "beats": beats}
+            | {"glp_deg_per_second": glp, "time_s": seconds}
+            for ear, temperature, direction, beats, glp, seconds in (
+                ("R", "44°", "R", 41, 16.5, 92),
+                ("L", "44°", "L", "-37", "-11,5", 85),
+                ("L", "30°", "R", 33, 12.0, 78),
+                ("R", "30°", "L", -39, -14.0, 88),
+            )
+        ],
+        "caloric_summary": {
+            "spontaneous": {
+                "direction": "L",
+                "beats": 4,
+                "glp_deg_per_second": -1.5,
+                "time_s": 30,
+                "considered": "Nicht berücksichtigt",
+            },
+            "side_difference": {"beats": 6, "glp": "11,2", "time_s": None},
+            "directional_preponderance": {"beats": 4, "glp": "9,5", "time_s": None},
+        },
+    }
+}
+
+
 # --- matching ---------------------------------------------------------------------------------------
 def _norm(text: str) -> str:
     """Case- and space-insensitive text with single spaces (matching works on word boundaries)."""
@@ -296,14 +343,8 @@ class GoldenModel:
             if case is None:
                 raise LookupError(f"forced file {forced} has no {module} target")
             return case, "forced"
-        if images:
-            from PIL import Image
-
-            with Image.open(io.BytesIO(images[0])) as image:
-                probe = _fingerprint(image)
-            scored = [(_distance(probe, c.fingerprint), c) for c in candidates if c.fingerprint is not None]
-            if scored:
-                return min(scored, key=lambda pair: pair[0])[1], "vision"
+        # The page images go along whenever the model reads images, together with the page text: a document
+        # whose printed values are in the text is recognised by them; a scan (no text) by its page image.
         # most printed values found wins (share of found values breaks ties); at least half must be found
         haystack = _norm(text)
         best: tuple[int, float, Case | None] = (0, 0.0, None)
@@ -313,9 +354,17 @@ class GoldenModel:
             share = found / len(needles) if needles else 0.0
             if share >= 0.5 and (found, share) > best[:2]:
                 best = (found, share, case)
-        if best[2] is None:
-            raise LookupError(f"no demo document matches this {kind} request")
-        return best[2], "text"
+        if best[2] is not None:
+            return best[2], "text"
+        if images:
+            from PIL import Image
+
+            with Image.open(io.BytesIO(images[0])) as image:
+                probe = _fingerprint(image)
+            scored = [(_distance(probe, c.fingerprint), c) for c in candidates if c.fingerprint is not None]
+            if scored:
+                return min(scored, key=lambda pair: pair[0])[1], "vision"
+        raise LookupError(f"no demo document matches this {kind} request")
 
     def answer(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
         model = str(body.get("model") or MODEL)
@@ -335,6 +384,9 @@ class GoldenModel:
                         url = str((part.get("image_url") or {}).get("url") or "")
                         if "," in url:
                             images.append(base64.b64decode(url.split(",", 1)[1]))
+        if kind in SYNTHETIC_PAYLOADS:
+            self.log.append({"kind": kind, "file": None, "strategy": "synthetic"})
+            return 200, _completion(model, json.dumps(SYNTHETIC_PAYLOADS[kind], ensure_ascii=False))
         if kind not in TRANSLATORS:
             reply = "Stand-in: keine Antwort ohne Erfassungs-Schema."
             self.log.append({"kind": kind or None, "file": None, "strategy": "chat"})

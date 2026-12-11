@@ -16,11 +16,10 @@ import { authKeys, useAuth } from '@/core/auth/AuthProvider'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { modules } from '@/core/registry'
 import { TopbarSearch } from '@/core/search'
-import { TheaDock } from '@/core/thea'
-import { useThea } from '@/core/thea/TheaRoot'
+import { TheaDock, TheaTopbarButton } from '@/core/thea'
 import { Badge, Button, EmptyState, Icon, LoadingLine, personColorVar } from '@/core/ui'
 import { LeftNav } from './LeftNav'
-import { useLayout } from './LayoutProvider'
+import { DRAWER_BREAKPOINT, useLayout } from './LayoutProvider'
 import { PersonSwitcher, ThemeMenu, UserMenu } from './Menus'
 import { Resizer } from './Resizer'
 
@@ -33,7 +32,6 @@ function isTyping(target: EventTarget | null): boolean {
 function TopBar() {
   const { t } = useTranslation()
   const layout = useLayout()
-  const thea = useThea()
   return (
     <header className="topbar">
       <button
@@ -41,6 +39,7 @@ function TopBar() {
         className="topbar-tool mobile-menu"
         aria-label={t('common:shell.menu')}
         aria-expanded={layout.drawer === 'left'}
+        aria-controls="app-left-sidebar"
         onClick={() => layout.setDrawer(layout.drawer === 'left' ? '' : 'left')}
       >
         <Icon name="menu" />
@@ -61,16 +60,15 @@ function TopBar() {
         <Icon name="panel-left" />
       </button>
       {layout.contextCount > 0 && (
-        <button type="button" className="topbar-tool panel-toggle" aria-pressed={layout.right === 'open'} title={t('common:shell.toggleRight')} onClick={layout.toggleRight}>
+        <button type="button" className="topbar-tool context-toggle" aria-expanded={layout.contextVisible} aria-controls="app-right-sidebar"
+          aria-label={t('common:shell.toggleRight')} title={t('common:shell.toggleRight')} onClick={layout.toggleRight}>
           <Icon name="panel-right" />
+          <span className="topbar-label">{t('common:shell.sidePanel')}</span>
         </button>
       )}
       <ThemeMenu />
       <UserMenu />
-      <button type="button" className="topbar-tool" aria-pressed={thea.open} title="Thea (Alt+T)" onClick={thea.toggle}>
-        <Icon name="sparkle" />
-        <span className="topbar-label">Thea</span>
-      </button>
+      <TheaTopbarButton />
     </header>
   )
 }
@@ -155,15 +153,21 @@ export function AppShell() {
   const layout = useLayout()
   const { person } = useActivePerson()
   const workspaceRef = useRef<HTMLDivElement>(null)
+  const rightSidebarRef = useRef<HTMLElement>(null)
   const areaToggleRef = useRef<HTMLButtonElement>(null)
   const areaOpenerRef = useRef<{ button: HTMLButtonElement; mobile: boolean } | null>(null)
   const mainRef = useRef<HTMLElement>(null)
   const [globalNavPath, setGlobalNavPath] = useState<string | null>(null)
-  const { setDrawer, toggleLeft, toggleRight, drawer } = layout
+  const { setDrawer, toggleLeft, toggleRight, drawer, setWorkspaceWidth, workspaceWidth } = layout
   const demo = useDemoStatus(auth.authenticated)
-  const areaNav = modules.find((module) => module.areaNav && matchPath({ path: module.areaNav.path, end: false }, location.pathname))?.areaNav
+  const areaNav = modules.find((module) => module.areaNav && [module.areaNav.path, ...(module.areaNav.paths ?? [])]
+    .some((path) => matchPath({ path, end: false }, location.pathname)))?.areaNav
   const AreaNavigation = areaNav?.component
   const showArea = AreaNavigation !== undefined && globalNavPath !== location.pathname
+  const mobile = workspaceWidth <= DRAWER_BREAKPOINT
+  // Only add the slim global rail when there is enough real working space for the centre (also with Thea).
+  const splitNav = Boolean(areaNav?.persistent && showArea && layout.left === 'full'
+    && workspaceWidth >= Math.max(1360, layout.leftWidth + (layout.contextVisible ? layout.rightWidth : 0) + 56 + 600))
   const navToggleLabel = showArea ? t('common:shell.allAreas') : areaNav ? t(areaNav.label) : ''
 
   function chooseDestination() {
@@ -172,12 +176,22 @@ export function AppShell() {
   }
 
   function openAreaNav(button: HTMLButtonElement) {
-    const mobile = (workspaceRef.current?.getBoundingClientRect().width || window.innerWidth) <= 720
     areaOpenerRef.current = { button, mobile }
     setGlobalNavPath(null)
     if (mobile) setDrawer('left')
     else layout.setLeft('full')
   }
+
+  useLayoutEffect(() => {
+    const workspace = workspaceRef.current
+    if (!workspace) return
+    const updateWidth = () => setWorkspaceWidth(workspace.clientWidth || window.innerWidth)
+    updateWidth()
+    const observer = new ResizeObserver(([entry]) => setWorkspaceWidth(entry.contentRect.width || window.innerWidth))
+    observer.observe(workspace)
+    window.addEventListener('resize', updateWidth)
+    return () => { observer.disconnect(); window.removeEventListener('resize', updateWidth) }
+  }, [auth.authenticated, auth.loading, auth.offline, auth.needsSetup, setWorkspaceWidth])
 
   useLayoutEffect(() => {
     const opener = areaOpenerRef.current
@@ -201,10 +215,43 @@ export function AppShell() {
     mainRef.current?.scrollTo?.(0, 0)
   }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps -- only on navigation
 
+  // Phone detail drawer is modal; keep focus in it, then return to the opener when closed.
+  useEffect(() => {
+    if (!mobile || drawer !== 'right' || !layout.contextCount) return
+    const sidebar = rightSidebarRef.current
+    if (!sidebar) return
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const selector = 'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    const focusable = () => Array.from(sidebar.querySelectorAll<HTMLElement>(selector)).filter((element) => {
+      if (element.tabIndex < 0 || element.closest('[hidden], .panel-resizer')) return false
+      const style = getComputedStyle(element)
+      return style.display !== 'none' && style.visibility !== 'hidden'
+    })
+    const frame = requestAnimationFrame(() => {
+      if (!document.activeElement?.closest('dialog[open]') && !sidebar.contains(document.activeElement)) (focusable()[0] ?? sidebar).focus()
+    })
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || document.activeElement?.closest('dialog[open]')) return
+      const elements = focusable()
+      const first = elements[0] ?? sidebar
+      const last = elements[elements.length - 1] ?? sidebar
+      if (!sidebar.contains(document.activeElement) || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      }
+    }
+    document.addEventListener('keydown', trap)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('keydown', trap)
+      if (opener?.isConnected && !sidebar.contains(opener) && !document.activeElement?.closest('dialog[open]')) opener.focus()
+    }
+  }, [mobile, drawer, layout.contextCount])
+
   // [ and ] toggle the sidebars, Escape closes the drawer (never in inputs or inside Thea)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target) || (event.target as HTMLElement | null)?.closest?.('dialog[open]')) return
       if (event.key === '[') toggleLeft()
       else if (event.key === ']') toggleRight()
       else if (event.key === 'Escape' && drawer) setDrawer('')
@@ -230,7 +277,11 @@ export function AppShell() {
     <div className="app-frame" style={frameStyle}>
       <TopBar />
       {demo && <DemoBanner />}
-      <div ref={workspaceRef} className="workspace" data-left={layout.left} data-right={layout.right} data-drawer={layout.drawer} style={workspaceStyle}>
+      <div ref={workspaceRef} className="workspace" data-left={layout.left} data-right={layout.contextVisible ? 'open' : 'hidden'} data-drawer={layout.drawer}
+        data-split-nav={splitNav || undefined} style={workspaceStyle}>
+        {splitNav && <aside className="sidebar global-nav-rail" aria-label={t('common:shell.allAreas')}>
+          <div className="sidebar-body"><LeftNav onNavigate={chooseDestination} /></div>
+        </aside>}
         <aside className="sidebar sidebar-left" id="app-left-sidebar" aria-label={t('common:shell.menu')}>
           <div className="sidebar-body">
             {areaNav && (
@@ -261,17 +312,18 @@ export function AppShell() {
           />
         </aside>
         <main ref={mainRef} className={layout.fill ? 'main fill' : 'main'} id="main">
-          <Outlet context={areaNav ? { openAreaNav, drawer } : undefined} />
+          <Outlet context={areaNav ? { openAreaNav, drawer, areaExpanded: showArea && (mobile ? drawer === 'left' : layout.left === 'full') } : undefined} />
         </main>
         {layout.contextCount > 0 && (
-          <aside className="sidebar sidebar-right" aria-label={t('common:shell.sidePanel')}>
+          <aside className="sidebar sidebar-right" id="app-right-sidebar" ref={rightSidebarRef} tabIndex={-1}
+            role={mobile && drawer === 'right' ? 'dialog' : undefined} aria-modal={mobile && drawer === 'right' ? true : undefined} aria-label={t('common:shell.sidePanel')}>
             <div className="context-panel" ref={layout.setRightBody} />
             <Resizer
               side="right"
               width={layout.rightWidth}
               onWidth={layout.setRightWidth}
               defaultWidth={360}
-              onToggle={() => layout.setRight('hidden')}
+              onToggle={layout.closeContext}
               label={t('common:shell.toggleRight')}
             />
           </aside>

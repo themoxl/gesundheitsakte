@@ -17,7 +17,9 @@
     "no_report": "No report document is linked for “{title}” yet.",
     "notes": "There are {count} notes on this examination [Q1].",
     "imaging": "{count} imaging studies are linked to this examination [Q1].",
-    "summary_fact": "assessment per report: {summary}"
+    "summary_fact": "assessment per report: {summary}",
+    "hearing_label": "Stored hearing test values for “{title}”",
+    "hearing_values": "pure-tone audiogram {audiogram} values, TEOAE {teoae}, caloric {caloric} irrigations; linked photos/reports: {reports}"
   },
   "summary": {
     "procedures_recent": "Examinations of the last 24 months",
@@ -30,6 +32,16 @@
     "date_ok": "date plausible",
     "title_missing": "name of the examination missing",
     "date_missing": "examination date missing",
-    "kind_missing": "type of examination not stated – please choose"
+    "kind_missing": "type of examination not stated – please choose",
+    "hearing_empty": "No measurements recognised",
+    "hearing_db_range": "Threshold outside −30 to 150 dB HL",
+    "hearing_frequency_range": "Frequency outside 20 to 20,000 Hz",
+    "hearing_percent_range": "Percentage outside 0 to 100",
+    "hearing_time_range": "Time below 0 s",
+    "hearing_duplicate": "This measuring point already has a value"
+  },
+  "hearing": {
+    "default_title": "Hearing and balance tests",
+    "default_region": "Ears"
   }
 }

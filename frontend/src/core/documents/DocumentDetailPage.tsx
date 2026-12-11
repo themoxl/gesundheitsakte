@@ -2,6 +2,7 @@
  * Document detail (`.main.fill`): page thumbnails in the left slot, a folder tree of the person's documents
  * (`.doc-workspace`, toggle in the page actions) next to the pdf.js viewer (or image) in the middle,
  * details (+ links) / extracted text (search with highlight) / notes on the right.
+ * „Teilen“ / „Herunterladen“ sit in the page head, so a phone reaches them without opening the side panel.
  * Deep links from search hits: `?page=<n>&q=<words>` open the page and the text tab with the words marked.
  * Switching documents in the tree keeps the right tab and the zoom; the page resets to `?page=` or 1, and the
  * previous document stays visible until the next one has loaded (no layout jump).
@@ -17,6 +18,7 @@ import { useTheaContext } from '@/core/thea'
 import { EmptyState, IconButton, LoadingLine } from '@/core/ui'
 import { documentKeys, isProcessing, thumbUrl } from './api'
 import { DocumentDetails, DocumentTextPanel } from './DocumentPanels'
+import { DocumentShareActions } from './DocumentShareActions'
 import { DocumentNotesTab } from './DocumentSummary'
 import { DocumentTree, readTreePrefs, writeTreePrefs } from './DocumentTree'
 
@@ -117,6 +119,13 @@ export default function DocumentDetailPage() {
               <IconButton icon="zoom-in" label={t('viewer.zoomIn')} onClick={() => setZoom((z) => Math.min(3, z + 0.2))} />
             </>
           )}
+          <DocumentShareActions
+            key={doc.id}
+            url={doc.fileUrl}
+            filename={doc.originalFilename}
+            mime={doc.mime}
+            title={doc.title || doc.originalFilename}
+          />
         </>
       }
     >

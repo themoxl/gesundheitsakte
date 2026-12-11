@@ -11,26 +11,33 @@
  *
  * Local providers skip the dialog unless `always` is set (they do not need a preview).
  */
-import { useCallback, useRef, useState, type ReactElement } from 'react'
+import { useCallback, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPreview, runPreview, type AiPreview, type AiPreviewRequest, type AiRunResult } from './api'
 import { EgressPreviewDialog } from './EgressPreviewDialog'
 import { aiErrorMessage } from './errors'
 
 export interface EgressPreviewController {
-  /** Create the preview, show it (cloud) and resolve with the confirmed preview or `null` if cancelled. */
-  confirm: (create: () => Promise<AiPreview>, options?: { always?: boolean }) => Promise<AiPreview | null>
+  /** Create the preview, show it (cloud) and resolve with the confirmed preview or `null` if cancelled.
+   *  `note` is shown in the dialog (e.g. what happens with follow-up questions). */
+  confirm: (create: () => Promise<AiPreview>, options?: ConfirmOptions) => Promise<AiPreview | null>
   /** Render this element once in the component. */
   dialog: ReactElement
   busy: boolean
 }
 
+export interface ConfirmOptions {
+  always?: boolean
+  note?: ReactNode
+}
+
 export function useEgressPreview(): EgressPreviewController {
   const [preview, setPreview] = useState<AiPreview | null>(null)
+  const [note, setNote] = useState<ReactNode>(null)
   const [busy, setBusy] = useState(false)
   const resolver = useRef<((value: AiPreview | null) => void) | null>(null)
 
-  const confirm = useCallback(async (create: () => Promise<AiPreview>, options?: { always?: boolean }) => {
+  const confirm = useCallback(async (create: () => Promise<AiPreview>, options?: ConfirmOptions) => {
     setBusy(true)
     let created: AiPreview
     try {
@@ -41,6 +48,7 @@ export function useEgressPreview(): EgressPreviewController {
     if (!created.requiresConfirmation && !options?.always) return created
     return new Promise<AiPreview | null>((resolve) => {
       resolver.current = resolve
+      setNote(options?.note ?? null)
       setPreview(created)
     })
   }, [])
@@ -52,7 +60,7 @@ export function useEgressPreview(): EgressPreviewController {
   }
 
   const dialog = (
-    <EgressPreviewDialog preview={preview} open={preview !== null} onConfirm={(p) => close(p)} onCancel={() => close(null)} />
+    <EgressPreviewDialog preview={preview} open={preview !== null} note={note} onConfirm={(p) => close(p)} onCancel={() => close(null)} />
   )
   return { confirm, dialog, busy }
 }

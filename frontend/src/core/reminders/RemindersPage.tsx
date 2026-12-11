@@ -334,7 +334,7 @@ export default function RemindersPage() {
       )}
       {selected && (
         <ContextPanel
-          openOnPhone
+          selectionKey={selected.id}
           tabs={[
             {
               id: 'details',

@@ -45,6 +45,7 @@ class CaptureSchemaInfo(ApiModel):
     kind: str
     module: str
     document_kinds: list[str]
+    body_areas: list[str] = Field(default_factory=list)
     schema_version: int
     label: dict[str, str]
     json_schema: dict[str, Any]
@@ -143,6 +144,7 @@ def list_schemas(_user: CurrentUser, registry: RegistryDep) -> list[CaptureSchem
             kind=s.kind,
             module=s.module,
             document_kinds=list(s.document_kinds),
+            body_areas=list(s.body_areas),
             schema_version=s.schema_version,
             label=dict(s.label),
             json_schema=s.json_schema(),

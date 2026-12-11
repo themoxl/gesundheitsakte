@@ -12,14 +12,25 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.ai import egress
-from app.core.ai.contract import AiRequest, PreviewRequiredError, ProviderError
+from app.core.ai.contract import AiImage, AiRequest, PreviewRequiredError, ProviderError
 from app.core.ai.providers import HttpProvider
 from app.core.ai.service import ensure_allowed, get_provider, local_only_for
 from app.core.auth import CurrentUser, require_person_access
 from app.core.auth.models import User
+from app.core.capture.extract import page_image
+from app.core.documents.models import Document
 from app.core.settings.service import get_setting, set_setting
 from app.core.thea import ai_statements, persona
-from app.core.thea.ask import AskRun, cancel_run, history, message_hash, register_run, stream, thread_for
+from app.core.thea.ask import (
+    AskRun,
+    cancel_run,
+    card_target,
+    history,
+    message_hash,
+    register_run,
+    stream,
+    thread_for,
+)
 from app.core.thea.cards import apply_card, stale_check
 from app.core.thea.contract import (
     ResolvedTheaContext,
@@ -27,6 +38,7 @@ from app.core.thea.contract import (
     TheaContext,
     TheaStatementsResponse,
 )
+from app.core.thea.egress_cover import cover_of, is_covered
 from app.core.thea.facts import collect_facts
 from app.core.thea.models import TheaCard, TheaDismissal, TheaMessage, TheaThread
 from app.core.thea.schemas import (
@@ -273,8 +285,32 @@ def _ask_setup(
     return resolved, provider, thread
 
 
+def _page_in_view(session: Session, resolved: ResolvedTheaContext, provider: HttpProvider) -> list[AiImage]:
+    """The document page the person is looking at, as an image for a model that reads images: tables, curves and
+    handwriting come through text recognition garbled (thea.md §6)."""
+    selection = resolved.selection
+    if selection is None or selection.type != "document_page" or not provider.supports_vision:
+        return []
+    document_id, _, page = selection.id.partition(":")
+    document = session.get(Document, document_id)
+    if document is None or document.person_id != resolved.person_id or document.status != "ready":
+        return []
+    page_no = int(page) if page.isdigit() else 1
+    if not 1 <= page_no <= max(1, document.page_count or 1):
+        return []
+    try:
+        return [page_image(session, document, page_no)]
+    except Exception:  # an unreadable page must not stop the conversation; the page text still goes along
+        return []
+
+
 def _ask_request(
-    session: Session, registry: Registry, resolved: ResolvedTheaContext, thread: TheaThread, question: str
+    session: Session,
+    registry: Registry,
+    resolved: ResolvedTheaContext,
+    thread: TheaThread,
+    question: str,
+    provider: HttpProvider,
 ):
     facts = collect_facts(session, registry, resolved)
     is_report = resolved.module == "labs" and resolved.ctx.screen == "report"
@@ -288,6 +324,9 @@ def _ask_request(
         view_text=resolved.ctx.view_text,
         lab_report=is_report,
     )
+    images = [] if is_report else _page_in_view(session, resolved, provider)
+    if images:
+        request = request.model_copy(update={"images": images})
     return facts, request
 
 
@@ -320,7 +359,7 @@ def _ask_context(
 def ask_preview(body: TheaAskRequest, user: CurrentUser, session: SessionDep, registry: RegistryDep) -> TheaAskPreview:
     """Egress preview of a chat turn: exact package (messages, facts, provider, model, bytes)."""
     resolved, provider, thread = _ask_setup(session, user, registry, body)
-    _facts, request = _ask_request(session, registry, resolved, thread, body.message.strip())
+    _facts, request = _ask_request(session, registry, resolved, thread, body.message.strip(), provider)
     try:
         row = egress.create_preview(
             session,
@@ -329,12 +368,16 @@ def ask_preview(body: TheaAskRequest, user: CurrentUser, session: SessionDep, re
             purpose="thea.ask",
             person_id=resolved.person_id,
             user_id=user.id,
-            context=_ask_context(resolved, thread, body.message.strip(), request),
+            # "cover" is stored for later follow-ups but not compared on confirm (a page image is rendered again)
+            context={**_ask_context(resolved, thread, body.message.strip(), request), "cover": cover_of(request)},
         )
     except ProviderError as exc:
         raise bad_request(f"ai_{exc.code}", exc.message) from exc
+    covered = is_covered(session, row, request, thread_id=thread.id)
+    if covered:
+        row.context_json = {**row.context_json, "covered": True}  # audit: went out without the dialog
     session.commit()
-    return TheaAskPreview(preview=egress.preview_read(session, row), thread_id=thread.id)
+    return TheaAskPreview(preview=egress.preview_read(session, row, covered=covered), thread_id=thread.id)
 
 
 @router.post("/ask", response_class=StreamingResponse, responses={200: {"content": {"text/event-stream": {}}}})
@@ -344,7 +387,7 @@ def ask(
     """A chat turn as SSE. Cloud: ``previewId`` + ``previewSha256`` are required; the stored package is sent."""
     question = body.message.strip()
     resolved, provider, thread = _ask_setup(session, user, registry, body)
-    facts, ai_request = _ask_request(session, registry, resolved, thread, question)
+    facts, ai_request = _ask_request(session, registry, resolved, thread, question, provider)
     egress_id = None
     if body.preview_id:
         row = egress.confirm(
@@ -378,6 +421,7 @@ def ask(
         egress_id=egress_id,
         local=provider.is_local,
         catalog_dir=session_settings(session).catalog_dir,
+        target=card_target(resolved.selection, resolved.entities),
     )
     return StreamingResponse(
         stream(request.app.state.db, run, cancel),

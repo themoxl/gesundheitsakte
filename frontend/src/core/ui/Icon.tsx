@@ -38,6 +38,14 @@ const PATHS = {
   'chevron-right': <path d="m9 6 6 6-6 6" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />,
   download: <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />,
+  share: (
+    <>
+      <circle cx="18" cy="5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="19" r="2.5" />
+      <path d="m8.2 10.7 7.6-4.4M8.2 13.3l7.6 4.4" />
+    </>
+  ),
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   pencil: <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />,
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
@@ -121,6 +129,12 @@ const PATHS = {
   ),
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
   activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
+  body: (
+    <>
+      <circle cx="12" cy="4.6" r="2.1" />
+      <path d="M6.5 10.2c3.6-1.2 7.4-1.2 11 0M12 9.3v6M12 15.3l-2.7 5.7M12 15.3l2.7 5.7" />
+    </>
+  ),
   brand: <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3Z" />,
 } satisfies Record<string, JSX.Element>
 

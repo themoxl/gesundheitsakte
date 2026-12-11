@@ -1,0 +1,3 @@
+/* "Aus Dokument erfassen" / "Werte auslesen" (ExtractPanel.tsx): capture page, document page, Thea card. */
+.cap-extract .field { margin-bottom: 12px; }
+.cap-extract .btn.primary { width: 100%; justify-content: center; }

@@ -1,0 +1,146 @@
+{
+  "nav": {
+    "title": "Körper"
+  },
+  "view": {
+    "label": "Körperansicht",
+    "regions": "Körperregionen",
+    "systems": "Körpersysteme"
+  },
+  "filter": {
+    "back": "Zum Körper",
+    "clear": "Körperfilter entfernen",
+    "area": "Körperbereich {{label}}",
+    "system": "Körpersystem {{label}}",
+    "side": "Seite {{label}}",
+    "sideAny": "Alle Seiten",
+    "empty": "Keine Einträge für diese Auswahl",
+    "button": "Körper",
+    "title": "Nach Körperteil filtern",
+    "hint": "Markiert ist, wo diese Liste Einträge hat. Tippe auf ein Körperteil, um nur diese zu sehen.",
+    "nothing": "In dieser Liste ist noch kein Eintrag einem Körperteil zugeordnet.",
+    "parts": "Organe und weitere Bereiche",
+    "remove": "Körperfilter {{label}} entfernen",
+    "loading": "Körperfilter wird angewendet …",
+    "emptyFor": "Keine Einträge zu {{label}} in dieser Liste",
+    "areasMore": "{{list}} und {{count}} weitere"
+  },
+  "overview": {
+    "unassigned": "Ohne Körperzuordnung",
+    "toggle": "Unterbereiche von {{label}}",
+    "count_one": "{{count}} Eintrag",
+    "count_other": "{{count}} Einträge",
+    "managePersons": "Personen verwalten",
+    "noPerson": "Wähle oben eine Person oder lege eine an."
+  },
+  "figure": {
+    "label": "Körperfigur",
+    "title": {
+      "front": "Körper von vorne",
+      "back": "Körper von hinten",
+      "head": "Kopf und Hals von vorne"
+    },
+    "view": {
+      "label": "Ansicht",
+      "front": "Vorne",
+      "back": "Hinten"
+    },
+    "layer": {
+      "label": "Ebene",
+      "outer": "Außen",
+      "organs": "Organe",
+      "head": "Kopf & Hals"
+    },
+    "side": {
+      "left": "links",
+      "right": "rechts",
+      "leftShort": "L",
+      "rightShort": "R",
+      "leftFull": "Linke Körperseite",
+      "rightFull": "Rechte Körperseite"
+    },
+    "keys": "Mit den Pfeiltasten wechselst du das Körperteil, Enter wählt es aus, Escape hebt die Auswahl auf.",
+    "hint": "Tippe auf ein Körperteil, um zu sehen, was die Akte dazu enthält.",
+    "legend": {
+      "direct": "Einträge zu diesem Körperteil",
+      "region": "Einträge zur ganzen Region",
+      "values": "Laborwerte oder Vitalwerte zu diesem Körperteil"
+    },
+    "selection": "Auswahl",
+    "clear": "Auswahl aufheben",
+    "none": "Keine Einträge",
+    "noneSpoken": "keine Einträge",
+    "inAreas_one": "Einträge in {{count}} Bereich",
+    "inAreas_other": "Einträge in {{count}} Bereichen",
+    "regionAll": "Alles in {{label}}",
+    "regionWide_one": "{{count}} Eintrag betrifft {{label}} insgesamt",
+    "regionWide_other": "{{count}} Einträge betreffen {{label}} insgesamt",
+    "measured": "Messwerte vorhanden"
+  },
+  "panel": {
+    "all": "Alle",
+    "narrow": "Auf einen Bereich eingrenzen",
+    "empty": "Keine Einträge zu {{name}}.",
+    "more": "Mehr als {{count}} Einträge",
+    "detail": "{{label}} im Detail",
+    "timeline": "In der Zeitleiste zeigen"
+  },
+  "measurements": {
+    "labs": "Laborwerte",
+    "vitals": "Vitalwerte",
+    "count_one": "{{count}} Messwert",
+    "count_other": "{{count}} Messwerte",
+    "from": "aus {{module}}",
+    "columns": {
+      "name": "Messwert",
+      "value": "Zuletzt",
+      "reference": "Referenz",
+      "history": "Verlauf",
+      "date": "Datum"
+    },
+    "referenceShort": "Ref.",
+    "noteLabs": "Je Laborwert der letzte geprüfte Wert. Der Verlauf zeigt die letzten Werte, höchstens acht.",
+    "noteVitals": "Der Wert ist die letzte Messung. Der Verlauf zeigt Tagesmittel der letzten 30 Tage.",
+    "historyLabs": "Verlauf {{name}}: {{count}} Werte vom {{from}} bis {{to}}, zwischen {{low}} und {{high}}{{unit}}",
+    "historyVitals": "Verlauf {{name}}: Tagesmittel an {{count}} Tagen vom {{from}} bis {{to}}, zwischen {{low}} und {{high}}{{unit}}",
+    "loading": "Messwerte werden geladen",
+    "error": "Die Messwerte konnten nicht geladen werden."
+  },
+  "index": {
+    "label": "Körperbereiche",
+    "open": "Körperbereiche zeigen"
+  },
+  "lists": {
+    "title": "Alle Körperbereiche"
+  },
+  "assignment": {
+    "title": "Körperzuordnung",
+    "empty": "Noch kein Körperbereich oder Körpersystem zugeordnet.",
+    "edit": "Zuordnung bearbeiten",
+    "add": "Zuordnung hinzufügen",
+    "row": "Zuordnung {{number}}",
+    "remove": "Zuordnung {{number}} entfernen",
+    "target": "Zuordnung zu",
+    "kindArea": "Körperbereich",
+    "kindSystem": "Körpersystem",
+    "area": "Körperbereich",
+    "system": "Körpersystem",
+    "side": "Seite",
+    "chooseArea": "Körperbereich wählen",
+    "chooseSystem": "Körpersystem wählen",
+    "chooseSide": "Ohne Seitenangabe",
+    "cancel": "Abbrechen",
+    "save": "Zuordnung speichern",
+    "reset": "Automatische Zuordnung verwenden",
+    "manualEmpty": "Dieser Eintrag bleibt ohne Körperzuordnung, bis du wieder eine Zuordnung speicherst oder die automatische Zuordnung verwendest.",
+    "rowsError": "Wähle für jede Zeile einen Bereich oder ein System. Entferne doppelte Zuordnungen.",
+    "saved": "Körperzuordnung gespeichert.",
+    "resetDone": "Automatische Körperzuordnung wieder aktiviert.",
+    "auto": "Automatisch zugeordnet"
+  },
+  "sides": {
+    "left": "Links",
+    "right": "Rechts",
+    "bilateral": "Beidseitig"
+  }
+}

@@ -1,0 +1,7 @@
+/* Start step "Hörtest erfassen" (right sidebar). */
+.proc-hearing-start { gap: var(--space-4); }
+.proc-hearing-start .file-drop { padding: var(--space-7) var(--space-5); }
+.proc-hearing-start .field { margin-bottom: 0; }
+.proc-hearing-start-files li { padding: var(--space-1) 0; border-bottom: 1px solid var(--line2); }
+.proc-hearing-start-files svg { flex: none; color: var(--muted); }
+.proc-hearing-start-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

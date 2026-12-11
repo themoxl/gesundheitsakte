@@ -25,6 +25,8 @@ export interface NavItem {
   order?: number
   /** Match only the exact path (NavLink `end`) */
   end?: boolean
+  /** Additional route prefixes which belong to this navigation entry. */
+  matchPaths?: string[]
   adminOnly?: boolean
   /** Optional hook for the `.nav-count` badge (e.g. open review items). Must follow the rules of hooks. */
   useCount?: () => { count: number; alert?: boolean } | null
@@ -95,13 +97,31 @@ export interface DashboardWidget {
   component: ComponentType<DashboardWidgetProps>
 }
 
+/**
+ * A way to record something new about one body part, offered on the body page while that part is selected
+ * ("Hörtest erfassen" at the ear). Lists stay free of such special entries; the body is where they belong.
+ */
+export interface BodyAction {
+  id: string
+  /** Area IDs of the body catalogue (`ear`, `eye` …); an area group (`ent`) counts with its members. */
+  areas: string[]
+  label: string // i18n key
+  icon: IconName
+  /** Absolute path of the capture step, e.g. `/procedures?new=hearing` */
+  to: string
+  order?: number
+}
+
 export interface FrontendModule {
   /** Equals the backend plugin name where one exists (`labs`, `vitals` ...) */
   id: string
   nav?: NavItem[]
-  /** Replaces the main navigation while viewing this path or any of its subpages. */
+  /** Contextual navigation while viewing these paths or any of their subpages. */
   areaNav?: {
     path: string
+    paths?: string[]
+    /** Keep a compact main-navigation rail alongside the area navigation on wide frames. */
+    persistent?: boolean
     label: string
     component: ComponentType<{ onNavigate: () => void }>
   }
@@ -111,6 +131,7 @@ export interface FrontendModule {
   captureReviewers?: CaptureReviewer[]
   settingsPanels?: SettingsPanel[]
   dashboardWidgets?: DashboardWidget[]
+  bodyActions?: BodyAction[]
 }
 
 /** Identity helper for type checking: `export default defineModule({ id: 'labs', ... })` */

@@ -9,6 +9,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
 import { formatDate } from '@/core/format'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -79,6 +80,7 @@ function AllergyDetails({
 export default function AllergiesPage() {
   const { t } = useTranslation('allergies')
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const canWrite = person?.canWrite ?? false
   const { allergyId } = useParams()
@@ -157,6 +159,7 @@ export default function AllergiesPage() {
   if (!person) return <EmptyState icon="users" title={t('noPerson')} />
 
   const startCreate = () => {
+    openContext()
     setSelectedId(null)
     setMode('create')
     setTab('details')
@@ -269,6 +272,7 @@ export default function AllergiesPage() {
             rowKey={(a) => a.id}
             selectedKey={selectedId}
             onRowClick={(a) => {
+              openContext()
               setSelectedId(a.id)
               setMode('view')
             }}
@@ -295,7 +299,8 @@ export default function AllergiesPage() {
         </>
       )}
       <ContextPanel
-        openOnPhone={selected !== null || mode !== 'view'}
+        initiallyOpen={false}
+        selectionKey={mode !== 'view' ? `${mode}:${selected?.id ?? 'new'}` : selected?.id ?? null}
         active={tab}
         onActiveChange={setTab}
         tabs={[
@@ -318,7 +323,7 @@ export default function AllergiesPage() {
           {
             id: 'notes',
             content: selected ? (
-              <NotesPanel targetType="allergy" targetId={selected.id} canWrite={canWrite} />
+              <NotesPanel key={selected.id} targetType="allergy" targetId={selected.id} canWrite={canWrite} />
             ) : (
               <p className="muted small">{t('notes.selectFirst')}</p>
             ),

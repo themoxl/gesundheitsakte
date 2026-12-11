@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { ContextPanel, Page } from '@/core/layout/Portals'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
@@ -78,6 +79,7 @@ function ListState<T>({
 export default function ProfilePage() {
   const { t } = useTranslation('profile')
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const canWrite = person?.canWrite ?? false
   const queryClient = useQueryClient()
@@ -158,6 +160,7 @@ export default function ProfilePage() {
   if (!person) return <EmptyState icon="users" title={t('noPerson')} />
 
   const open = (section: Section, id: string | null, editing: boolean) => {
+    openContext()
     setSelection({ section, id, editing })
     setTab('details')
   }
@@ -245,11 +248,16 @@ export default function ProfilePage() {
           className="prf-panel"
           title={t('basics.title')}
           actions={
-            canWrite ? (
-              <Button size="small" icon="pencil" onClick={() => open('basics', null, true)}>
-                {t('common:actions.edit')}
+            <>
+              <Button size="small" icon="note" onClick={() => { setSelection(null); setTab('notes'); openContext() }}>
+                {t('common:shell.tabs.notes')}
               </Button>
-            ) : null
+              {canWrite && (
+                <Button size="small" icon="pencil" onClick={() => open('basics', null, true)}>
+                  {t('common:actions.edit')}
+                </Button>
+              )}
+            </>
           }
         >
           <BasicsCard person={person} />
@@ -287,7 +295,8 @@ export default function ProfilePage() {
       </div>
 
       <ContextPanel
-        openOnPhone={selection !== null}
+        initiallyOpen={false}
+        selectionKey={selection ? `${selection.section}:${selection.id ?? 'new'}:${selection.editing}` : null}
         active={tab}
         onActiveChange={setTab}
         tabs={[
@@ -296,7 +305,12 @@ export default function ProfilePage() {
             id: 'notes',
             content:
               selection && selection.section !== 'basics' && selectedItem ? (
-                <NotesPanel targetType={ENTITY_TYPES[selection.section]} targetId={selectedItem.id} canWrite={canWrite} />
+                <NotesPanel key={`${selection.section}:${selectedItem.id}`} targetType={ENTITY_TYPES[selection.section]} targetId={selectedItem.id} canWrite={canWrite} />
+              ) : !selection || selection.section === 'basics' ? (
+                <div className="stack">
+                  <h4>{t('notes.person', { name: person.displayName })}</h4>
+                  <NotesPanel key={person.id} targetType="person" targetId={person.id} canWrite={canWrite} />
+                </div>
               ) : (
                 <p className="muted small">{t('notes.selectFirst')}</p>
               ),

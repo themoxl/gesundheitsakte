@@ -88,7 +88,9 @@ describe('checkups module', () => {
     await waitFor(() => expect(within(form).getByLabelText('Untersuchung (Katalog)')).toHaveValue('skin_cancer_35'))
     fireEvent.change(within(form).getByLabelText('Genauigkeit'), { target: { value: 'month' } })
     fireEvent.change(within(form).getByLabelText('Monat'), { target: { value: '2023-05' } })
-    fireEvent.change(within(form).getByLabelText('Praxis / Ärztin (Freitext)'), { target: { value: 'Praxis Synthetisch' } })
+    const practice = within(form).getByRole('combobox', { name: 'Praxis / Ärztin' })
+    fireEvent.change(practice, { target: { value: 'Praxis Synthetisch' } })
+    fireEvent.blur(practice)
     fireEvent.click(within(form).getByRole('button', { name: 'Speichern' }))
     await waitFor(() => expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/checkups/entries')).toBe(true))
     const post = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/checkups/entries')!

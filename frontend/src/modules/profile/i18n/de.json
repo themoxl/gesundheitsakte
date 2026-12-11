@@ -7,7 +7,7 @@
   "noSelection": "Wähle einen Eintrag aus oder lege über „Hinzufügen“ einen neuen an.",
   "readOnly": "Du kannst die Daten dieser Person nur ansehen.",
   "add": "Hinzufügen",
-  "notes": { "selectFirst": "Wähle zuerst eine Versicherung, einen Behandler oder einen Ausweis." },
+  "notes": { "selectFirst": "Wähle zuerst eine Versicherung, einen Behandler oder einen Ausweis.", "person": "Allgemeine Notizen zu {{name}}" },
   "form": { "invalid": "Bitte prüfen." },
   "basics": {
     "title": "Stammdaten",

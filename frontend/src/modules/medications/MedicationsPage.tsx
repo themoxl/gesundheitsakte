@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatDate } from '@/core/format'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -15,7 +16,7 @@ import { Button, EmptyState, Icon, Input, KeyValue, LoadingLine, PersonBadge, St
 import { listMedications, medicationKeys, type Medication, type MedicationDetail, type MedicationStatus } from './api'
 import { MedicationDetails, useMedicationDetail } from './MedicationDetails'
 import { MedicationForm } from './MedicationForm'
-import { ReachBadge, scheduleText, StatusBadge } from './parts'
+import { medicationError, ReachBadge, ScheduleDisplay, StatusBadge } from './parts'
 import './medications.css'
 
 type Filter = MedicationStatus | 'all'
@@ -47,6 +48,7 @@ function SourceTab({ medication }: { medication: MedicationDetail | undefined })
 export default function MedicationsPage() {
   const { t } = useTranslation('medications')
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const [params, setParams] = useSearchParams()
   const selectedId = params.get('medication')
@@ -84,6 +86,7 @@ export default function MedicationsPage() {
   })
 
   const select = (id: string | null, mode: 'view' | 'new' = 'view') => {
+    if (id || mode === 'new') openContext()
     const next = new URLSearchParams(params)
     next.delete('new')
     if (id) next.set('medication', id)
@@ -161,6 +164,8 @@ export default function MedicationsPage() {
       </div>
       {medications.isPending ? (
         <LoadingLine label={t('common:state.loading')} />
+      ) : medications.isError ? (
+        <EmptyState error icon="alert" title={t('loadError')} text={medicationError(medications.error, t)} action={<Button onClick={() => medications.refetch()}>{t('common:actions.retry')}</Button>} />
       ) : (
         <Table<Medication>
           caption={t('nav.title')}
@@ -197,7 +202,7 @@ export default function MedicationsPage() {
               key: 'schedule',
               header: t('fields.schedule'),
               render: (m) =>
-                m.schedule ? <span className="mono">{scheduleText(m.schedule, t)}</span> : m.asNeeded ? t('reach.as_needed') : '–',
+                m.schedule ? <ScheduleDisplay schedule={m.schedule} compact /> : m.asNeeded ? t('reach.as_needed') : '-',
             },
             { key: 'reason', header: t('fields.reason'), render: (m) => m.reason ?? '–' },
             { key: 'since', header: t('fields.since'), render: (m) => formatDate(m.schedule?.validFrom ?? m.startDate) },
@@ -207,14 +212,15 @@ export default function MedicationsPage() {
         />
       )}
       <ContextPanel
-        openOnPhone={selected !== null || creating}
+        initiallyOpen={false}
+        selectionKey={creating ? 'new' : selected?.id ?? null}
         tabs={[
           { id: 'details', content: detailsContent },
           { id: 'source', content: <SourceTab medication={detail.data} /> },
           {
             id: 'notes',
             content: selected ? (
-              <NotesPanel targetType="medication" targetId={selected.id} canWrite={canWrite} />
+              <NotesPanel key={selected.id} targetType="medication" targetId={selected.id} canWrite={canWrite} />
             ) : (
               <p className="muted small">{t('empty')}</p>
             ),

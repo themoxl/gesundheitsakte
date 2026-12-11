@@ -4,39 +4,18 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
 import { formatDate, formatNumber } from '@/core/format'
-import { Page } from '@/core/layout/Portals'
-import { NotesPanel } from '@/core/notes'
+import { AreaNavButton, Page } from '@/core/layout/Portals'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
 import { Badge, Button, Checkbox, Dialog, EmptyState, Icon, Input, LoadingLine, Panel, PersonBadge, Select, Table, Tabs, useToast } from '@/core/ui'
 import { deleteExam, ecgKeys, KINDS, listExams, METRICS, type EcgExam, type EcgKind } from './api'
 import { EcgForm } from './EcgForm'
-import { EcgSources } from './EcgSources'
 import { EcgStudio } from './EcgStudio'
+import { ReportTab } from './ReportTab'
 import { importSmartwatchExam } from './studio'
 import './ecg.css'
 
 const metricValue = (value: number | null | undefined, unit: string) => value == null ? '—' : `${formatNumber(value)} ${unit}`
-
-function ReportTab({ exam, canWrite }: { exam: EcgExam; canWrite: boolean }) {
-  const { t } = useTranslation('ecg')
-  return <div className="stack">
-    <Panel title={t('measurements')}>
-      <div className="stack">
-        <dl className="ecg-metrics">
-          {METRICS.map(({ key, unit }) => <div key={key} className="ecg-metric"><dt>{t(`fields.${key}`)}</dt><dd>{metricValue(exam[key], unit)}</dd></div>)}
-        </dl>
-        {exam.qtcMethod && <p className="muted small">{t('fields.qtcMethod')}: {exam.qtcMethod}</p>}
-        {exam.rhythmText && <p><strong>{t('fields.rhythmText')}:</strong> {exam.rhythmText}</p>}
-        <div><h4 className="eyebrow">{t('fields.findings')}</h4><p className="ecg-verbatim">{exam.findings || t('noFindings')}</p></div>
-        {exam.note && <div><h4 className="eyebrow">{t('fields.note')}</h4><p className="ecg-verbatim">{exam.note}</p></div>}
-        <p className="muted small">{t('formHint')}</p>
-      </div>
-    </Panel>
-    <EcgSources key={`sources-${exam.id}`} exam={exam} canWrite={canWrite} />
-    <Panel title={t('fields.note')}><NotesPanel targetType="ecg_exam" targetId={exam.id} canWrite={canWrite} /></Panel>
-  </div>
-}
 
 function ExamDetails({ exam, canWrite, onEdit, onDelete }: { exam: EcgExam; canWrite: boolean; onEdit: () => void; onDelete: () => void }) {
   const { t } = useTranslation('ecg')
@@ -48,7 +27,7 @@ function ExamDetails({ exam, canWrite, onEdit, onDelete }: { exam: EcgExam; canW
       <span className="spacer" />
       {canWrite && <div className="row wrap"><Button size="small" icon="pencil" onClick={onEdit}>{t('common:actions.edit')}</Button><Button size="small" variant="danger" icon="trash" onClick={onDelete}>{t('common:actions.delete')}</Button></div>}
     </div>
-    <EcgStudio key={exam.id} exam={exam} canWrite={canWrite} report={<ReportTab exam={exam} canWrite={canWrite} />} />
+    <EcgStudio key={exam.id} exam={exam} canWrite={canWrite} report={(onOpenOriginal, onOpenContext) => <ReportTab exam={exam} canWrite={canWrite} onOpenOriginal={onOpenOriginal} onOpenContext={onOpenContext} />} />
   </section>
 }
 
@@ -88,6 +67,7 @@ function PersonEcgPage({ personId, personName, personColor, canWrite }: { person
   const client = useQueryClient()
   const toast = useToast()
   const [tab, setTab] = useState('archive')
+  const [archiveExpanded, setArchiveExpanded] = useState(true)
   const [kind, setKind] = useState<EcgKind | 'all'>('all')
   const [search, setSearch] = useState('')
   const [form, setForm] = useState<'new' | 'edit' | null>(null)
@@ -99,7 +79,9 @@ function PersonEcgPage({ personId, personName, personColor, canWrite }: { person
   const selected = filtered.find((exam) => exam.id === examId) ?? filtered[0] ?? null
   useTheaContext({ module: 'ecg', screen: tab === 'compare' ? 'compare' : selected ? 'detail' : 'list', personId,
     entities: filtered.slice(0, 30).map((exam) => ({ type: 'ecg_exam', id: exam.id, label: exam.title })),
-    selection: selected && tab === 'archive' ? { type: 'ecg_exam', id: selected.id, label: selected.title } : null, viewText: t('nav.title') })
+    selection: selected && tab === 'archive' ? { type: 'ecg_exam', id: selected.id, label: selected.title } : null,
+    range: selected && tab === 'archive' ? { from: selected.performedOn, to: selected.performedOn } : null,
+    viewText: t('nav.title') })
 
   const watchPicker = useRef<HTMLInputElement>(null)
   const importWatch = useMutation({ mutationFn: (file: File) => importSmartwatchExam(personId, file), onSuccess: async (created) => {
@@ -120,6 +102,7 @@ function PersonEcgPage({ personId, personName, personColor, canWrite }: { person
     <input ref={watchPicker} type="file" accept=".csv,text/csv" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) importWatch.mutate(file); e.target.value = '' }} />
     <Button variant="primary" icon="plus" onClick={openNew}>{t('new')}</Button>
   </>}</>}>
+    <AreaNavButton>{t('context.chooseArea')}</AreaNavButton>
     <div className="stack ecg-page">
       <Tabs active={tab} onChange={setTab} tabs={[{ id: 'archive', label: t('archive'), count: exams.length }, { id: 'compare', label: t('compare.title') }]} />
       {query.isPending ? <LoadingLine label={t('common:state.loading')} /> : query.isError ? <EmptyState error icon="alert" title={t('loadError')} text={errorMessage(query.error, t)} /> : exams.length === 0 ? <EmptyState icon="activity" title={t('empty.title')} text={t('empty.text')} action={canWrite ? <Button variant="primary" icon="plus" onClick={openNew}>{t('new')}</Button> : undefined} /> : <>
@@ -128,13 +111,20 @@ function PersonEcgPage({ personId, personName, personColor, canWrite }: { person
           <label className="search"><Icon name="search" /><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} aria-label={t('search')} /></label>
         </div>
         {!filtered.length ? <EmptyState compact icon="filter" title={t('empty.filtered')} /> : tab === 'compare' ? <Compare key={kind + needle} exams={filtered} /> : <>
-          <Table<EcgExam> dense caption={t('archive')} rows={filtered} rowKey={(exam) => exam.id} selectedKey={selected?.id} onRowClick={(exam) => navigate(`/ecg/${exam.id}`)} columns={[
+          <section className="ecg-archive" aria-label={t('archive')}>
+            <div className="row wrap ecg-archive-head">
+              <span className="muted small">{t('context.archiveCount', { count: filtered.length })}</span>
+              <span className="spacer" />
+              <Button size="small" variant="ghost" aria-expanded={archiveExpanded} aria-controls="ecg-archive-records" icon="chevron-down" onClick={() => setArchiveExpanded(!archiveExpanded)}>{t(archiveExpanded ? 'context.hideArchive' : 'context.showArchive')}</Button>
+            </div>
+            <div className="ecg-archive-scroll" hidden={!archiveExpanded} id="ecg-archive-records" tabIndex={0} role="region" aria-label={t('context.archiveRecords')}><Table<EcgExam> dense caption={t('archive')} rows={filtered} rowKey={(exam) => exam.id} selectedKey={selected?.id} onRowClick={(exam) => navigate(`/ecg/${exam.id}`)} columns={[
             { key: 'date', header: t('fields.performedOn'), render: (exam) => formatDate(exam.performedOn) },
             { key: 'title', header: t('fields.title'), render: (exam) => <><strong>{exam.title}</strong><small className="muted ecg-row-kind">{t(`kind.${exam.kind}`)}</small></> },
             { key: 'rate', header: t('fields.heartRateBpm'), numeric: true, render: (exam) => metricValue(exam.heartRateBpm, '/min') },
             { key: 'qtc', header: 'QTc', numeric: true, render: (exam) => metricValue(exam.qtcMs, 'ms') },
             { key: 'source', header: t('sources.short'), render: (exam) => <span className="row ecg-source-icons">{(exam.reports ?? []).length > 0 && <Icon name="document" aria-label={t('sources.title')} />}{(exam.traceCount ?? 0) > 0 && <Icon name="activity" aria-label={t('trace.title')} />}{(exam.commentCount ?? 0) > 0 && <Icon name="note" aria-label={t('studio.comments')} />}</span> },
-          ]} />
+            ]} /></div>
+          </section>
           {selected && <ExamDetails key={selected.id} exam={selected} canWrite={canWrite} onEdit={() => setForm('edit')} onDelete={() => setDeleteId(selected.id)} />}
         </>}
       </>}

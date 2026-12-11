@@ -18,6 +18,34 @@ export function scheduleText(schedule: DoseSchedule | null | undefined, t: TFunc
   return `${schedule.label}${unit}${weekday}`
 }
 
+const DAY_SLOTS = ['morning', 'midday', 'evening', 'night'] as const
+
+/** Use the literal prescription values; missing fields are not interpreted as zero. */
+export function hasRecordedDose(value: string | null | undefined): boolean {
+  return !!value?.trim() && !/^0(?:[.,]0+)?$/.test(value.trim())
+}
+
+/** A readable daily schedule; the original shorthand and unit remain visible below. */
+export function ScheduleDisplay({ schedule, compact = false }: { schedule: DoseSchedule; compact?: boolean }) {
+  const { t } = useTranslation('medications')
+  if (schedule.kind === 'text') return <span>{scheduleText(schedule, t)}</span>
+  return (
+    <div className={`med-dose-summary${compact ? ' compact' : ''}`} role="group" aria-label={t('fields.schedule')}>
+      <div className="med-dose-grid">
+        {DAY_SLOTS.map((slot) => (
+          <div className="med-dose-slot" key={slot} data-dose={hasRecordedDose(schedule[slot]) || undefined}>
+            <span className="med-dose-label">{t(`fields.${slot}`)}</span>
+            <strong className="med-dose-number" title={schedule[slot] == null ? t('scheduleDisplay.notRecorded') : undefined}>
+              {schedule[slot] ?? <span aria-label={t('scheduleDisplay.notRecorded')}>–</span>}
+            </strong>
+          </div>
+        ))}
+      </div>
+      <span className="med-dose-caption mono muted small">{scheduleText(schedule, t)}</span>
+    </div>
+  )
+}
+
 const STATUS_TONES: Record<MedicationStatus, Tone> = { active: 'ok', paused: 'neutral', stopped: 'neutral' }
 
 export function StatusBadge({ status }: { status: MedicationStatus }) {

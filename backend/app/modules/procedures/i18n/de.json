@@ -17,7 +17,9 @@
     "no_report": "Für „{title}“ ist noch kein Befundbericht verknüpft.",
     "notes": "Zu dieser Untersuchung gibt es {count} Notizen [Q1].",
     "imaging": "Mit dieser Untersuchung sind {count} Bildgebungsstudien verknüpft [Q1].",
-    "summary_fact": "Beurteilung laut Befund: {summary}"
+    "summary_fact": "Beurteilung laut Befund: {summary}",
+    "hearing_label": "Gespeicherte Hörtest-Werte zu „{title}“",
+    "hearing_values": "Tonaudiogramm {audiogram} Werte, TEOAE {teoae}, Kalorik {caloric} Spülungen; verknüpfte Fotos/Berichte: {reports}"
   },
   "summary": {
     "procedures_recent": "Untersuchungen der letzten 24 Monate",
@@ -30,6 +32,16 @@
     "date_ok": "Datum plausibel",
     "title_missing": "Bezeichnung der Untersuchung fehlt",
     "date_missing": "Untersuchungsdatum fehlt",
-    "kind_missing": "Art der Untersuchung nicht angegeben – bitte wählen"
+    "kind_missing": "Art der Untersuchung nicht angegeben – bitte wählen",
+    "hearing_empty": "Keine Messwerte erkannt",
+    "hearing_db_range": "Hörschwelle außerhalb von −30 bis 150 dB HL",
+    "hearing_frequency_range": "Frequenz außerhalb von 20 bis 20.000 Hz",
+    "hearing_percent_range": "Prozentwert außerhalb von 0 bis 100",
+    "hearing_time_range": "Zeit kleiner als 0 s",
+    "hearing_duplicate": "Für diesen Messpunkt gibt es schon einen Wert"
+  },
+  "hearing": {
+    "default_title": "Hör- und Gleichgewichtstests",
+    "default_region": "Ohren"
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from './Button'
 
@@ -14,6 +14,7 @@ export interface DialogProps {
 /** Native modal `<dialog>` (focus trap + Escape by the browser). Use for confirmations/creation, not details. */
 export function Dialog({ open, title, onClose, children, footer, width }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   const { t } = useTranslation()
   useEffect(() => {
     const dialog = ref.current
@@ -30,6 +31,7 @@ export function Dialog({ open, title, onClose, children, footer, width }: Dialog
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -37,7 +39,7 @@ export function Dialog({ open, title, onClose, children, footer, width }: Dialog
       style={width ? { width } : undefined}
     >
       <div className="dialog-header">
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <IconButton icon="x" label={t('common:actions.close')} onClick={onClose} />
       </div>
       <div className="dialog-body">{children}</div>

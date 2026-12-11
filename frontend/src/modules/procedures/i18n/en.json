@@ -1,5 +1,7 @@
 {
-  "nav": { "title": "Examinations" },
+  "nav": {
+    "title": "Examinations"
+  },
   "title": "Examinations and reports",
   "noPerson": "Please create a person first.",
   "new": "New",
@@ -77,9 +79,209 @@
     "open": "Open in viewer",
     "none": "No imaging studies have been imported for this person."
   },
-  "notes": { "selectFirst": "Select an examination first." },
-  "quick": { "label": "Examination", "hint": "Record an examination with its report" },
+  "hearing": {
+    "open": "Hearing measurements",
+    "create": "Record hearing test",
+    "defaultTitle": "Hearing and balance tests",
+    "defaultRegion": "Ears",
+    "values": "Measurements",
+    "enter": "Enter values",
+    "edit": "Edit values",
+    "empty": "No measurements yet",
+    "emptyReading": "The values are being read from the photo.",
+    "emptyWithPhoto": "Let the app read the values from the photo or enter them yourself.",
+    "emptyWithoutPhoto": "Enter the values yourself or add a photo of the printout.",
+    "loadError": "Measurements could not be loaded",
+    "loadExaminationError": "Examination could not be loaded",
+    "ear": {
+      "right": "Right ear",
+      "left": "Left ear"
+    },
+    "conduction": {
+      "air": "Air conduction",
+      "bone": "Bone conduction"
+    },
+    "charts": {
+      "audiogram": "Pure-tone audiogram",
+      "teoae": "TEOAE",
+      "caloric": "Caloric test",
+      "frequency": "Frequency (Hz)",
+      "threshold": "dB HL",
+      "chartEar": "Audiogram – {{ear}}",
+      "noAudiogramEar": "No measurement points recorded for this ear.",
+      "values": "Show measurements",
+      "reproducibility": "Reproducibility (%)",
+      "snr": "Signal-to-noise ratio (dB)",
+      "temperature": "Temperature (°C)",
+      "glp": "Slow-phase velocity (°/s)",
+      "stability": "Stability (%)",
+      "peak": "Peak (dB)",
+      "direction": "Direction (R/L)",
+      "beats": "Beat count",
+      "time": "t (s)",
+      "spontaneous": "Spontaneous nystagmus",
+      "sideDifference": "Side difference (%)",
+      "directionalPreponderance": "Directional preponderance (%)",
+      "medium": "Stimulus medium",
+      "considered": "Spontaneous nystagmus",
+      "consideredLine": "Spontaneous nystagmus: {{value}}",
+      "fullRange": "Full range"
+    },
+    "editor": {
+      "title": "Edit measurements",
+      "frequencyInput": "Additional frequency (Hz)",
+      "addFrequency": "Add frequency",
+      "invalidFrequency": "Enter a new frequency between 20 and 20,000 Hz.",
+      "invalidNumber": "Check the marked measurements.",
+      "tooManyPoints": "The audiogram can contain up to 512 measurements.",
+      "audiogramValue": "{{ear}}, {{conduction}}, {{frequency}} Hz",
+      "earValue": "{{ear}}, {{measurement}}",
+      "caloricValue": "{{ear}}, {{temperature}} °C, {{measurement}}",
+      "rowValue": "{{row}}, {{measurement}}"
+    },
+    "grid": {
+      "ear": {
+        "right": "Right",
+        "left": "Left"
+      },
+      "conduction": {
+        "air": "Air",
+        "bone": "Bone"
+      },
+      "caption": "Pure-tone audiogram: threshold in dB HL per frequency, ear and conduction",
+      "emptyMeans": "Empty means: not measured",
+      "kiCell": "AI suggestion from the photo",
+      "conflict": "The photo shows different values here ({{values}}). Please compare with the photo.",
+      "chartCell": "Read from the chart – compare with the photo",
+      "chartNote_one": "{{count}} value is not printed as a number but read from the chart – compare it with the photo.",
+      "chartNote_other": "{{count}} values are not printed as numbers but read from the chart – compare each with the photo.",
+      "temperature": "{{temperature}} °C",
+      "notRecorded": "not recorded",
+      "column": {
+        "direction": "Direction",
+        "beats": "Beats",
+        "glp": "SPV",
+        "time": "t"
+      },
+      "unit": {
+        "glp": "°/s",
+        "time": "s"
+      },
+      "row": {
+        "spontaneous": "Spontaneous nystagmus",
+        "sd": "Side difference",
+        "ru": "Directional preponderance"
+      },
+      "printed": {
+        "spontaneous": "SPN",
+        "sd": "SD %",
+        "ru": "RU"
+      },
+      "medium": {
+        "air": "Air",
+        "water": "Water"
+      },
+      "considered": {
+        "yes": "taken into account",
+        "no": "not taken into account"
+      },
+      "notPrinted": "not stated"
+    },
+    "view": {
+      "label": "View",
+      "photo": "Photo",
+      "values": "Values"
+    },
+    "photos": {
+      "dropTitle": "Add a photo of the printout",
+      "dropHint": "Drag a photo or PDF here or tap to choose",
+      "uploading": "Uploading …",
+      "none": "No photo linked",
+      "all": "Photos",
+      "number": "Photo {{n}}",
+      "fromRecord": "From the record",
+      "takeOver_one": "Use this photo",
+      "takeOver_other": "Use {{count}} photos",
+      "add": "Add photo",
+      "fit": "Fit to width",
+      "region": "Photo {{n}} of the printout",
+      "page": "{{title}}, page {{page}}"
+    },
+    "read": {
+      "button": "Read values from this photo",
+      "again": "Read again",
+      "reading": "Reading values …",
+      "readingNote": "The values are being read from photo {{n}}. This can take a while – you can keep working.",
+      "preparing": "Preparing photo …",
+      "noAi": "Reading values needs an AI provider.",
+      "noAiLink": "Set up AI",
+      "ready": "Suggestion ready",
+      "readyBadge": "AI",
+      "check": "Check values",
+      "failed": "Reading did not work: {{message}}",
+      "failedShort": "Reading did not work"
+    },
+    "suggestion": {
+      "title": "Check suggestion",
+      "note": "Suggestion from photo {{n}} · please compare with the photo",
+      "noteNoPhoto": "Suggestion · please compare with the original",
+      "hint": "Dashed violet fields come from the photo. Change what is wrong; empty fields were not on it.",
+      "nothingFound": "No measurements were found on the photo. You can enter them yourself or discard the suggestion.",
+      "merge": "Apply adds to the stored values: the same fields are replaced, all others stay.",
+      "photoDate": "The photo shows the date {{date}}, the examination has {{current}}.",
+      "takeDate": "Use the date from the photo",
+      "apply": "Apply",
+      "discard": "Discard",
+      "applied": "Values applied",
+      "discarded": "Suggestion discarded",
+      "more_one": "One more suggestion is waiting after this one.",
+      "more_other": "{{count}} more suggestions are waiting after this one.",
+      "waiting": "The values from photo {{n}} have been read.",
+      "show": "Show suggestion",
+      "dirtyTitle": "Discard your entries?",
+      "dirtyText": "You entered values that are not saved yet. If you show the suggestion now, they are lost. If you save them first, the suggestion appears afterwards by itself.",
+      "keepEditing": "Keep editing",
+      "dirtyConfirm": "Discard and show suggestion"
+    },
+    "start": {
+      "intro": "Take a photo of the printout from the ENT doctor or choose a PDF. Afterwards you see the photo and the values side by side.",
+      "drop": "Photo or PDF of the printout",
+      "dropHint": "Drag here or tap to choose – several are fine",
+      "fromRecord": "Already in the record",
+      "moreFromRecord": "Another file from the record",
+      "chooseFromRecord": "Choose a photo from the record",
+      "files": "Selected files",
+      "remove": "Remove {{name}}",
+      "date": "Date of the examination",
+      "dateMissing": "Please choose a date.",
+      "next": "Continue",
+      "withoutPhoto": "Continue without a photo"
+    },
+    "review": {
+      "date": "Date on the printout",
+      "practice": "Practice on the printout"
+    },
+    "original": {
+      "open": "Open original",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "previewUnavailable": "Preview unavailable.",
+      "linkFailed": "An uploaded report could not be linked."
+    }
+  },
+  "notes": {
+    "selectFirst": "Select an examination first."
+  },
+  "quick": {
+    "label": "Examination",
+    "hint": "Record an examination with its report"
+  },
   "reviewer": {
-    "kiHint": "AI suggestion – please compare with the report. The assessment must match word for word."
+    "kiHint": "AI suggestion – please compare with the report. The assessment must match word for word.",
+    "hearingHint": "AI suggestion – please compare every value with the photo. Empty fields were not on the photo."
+  },
+  "errors": {
+    "invalid_measurements": "Some values cannot be stored like this. Please check them.",
+    "missing_date": "Please enter an examination date first."
   }
 }

@@ -28,6 +28,7 @@
   "extract": {
     "title": "Aus Dokument erfassen",
     "hint": "Ein Sprachmodell liest das Dokument und schlägt Werte vor. Übernommen wird erst, wenn du jedes Feld geprüft hast.",
+    "hintDocument": "Ein Sprachmodell liest dieses Dokument und schlägt Werte vor. Übernommen wird erst, wenn du jedes Feld geprüft hast.",
     "document": "Dokument",
     "chooseDocument": "Dokument wählen …",
     "noDocuments": "Keine verarbeiteten Dokumente",
@@ -111,6 +112,8 @@
     "provider_timeout": "Zeitüberschreitung beim KI-Anbieter.",
     "provider_invalid_json": "Das Modell hat kein gültiges JSON geliefert.",
     "provider_no_api_key": "Für den KI-Anbieter ist kein API-Schlüssel hinterlegt.",
-    "provider_refusal": "Das Modell hat die Anfrage abgelehnt."
+    "provider_refusal": "Das Modell hat die Anfrage abgelehnt.",
+    "provider_answer_truncated": "Die Antwort des Modells war zu lang und wurde abgeschnitten. Bitte noch einmal lesen.",
+    "provider_overloaded": "Der KI-Anbieter ist gerade überlastet. Bitte später noch einmal lesen."
   }
 }

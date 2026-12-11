@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
+import { bodyKeys } from '@/core/body/api'
 import { formatDate } from '@/core/format'
 import { Button, Icon, IconButton, Select, useToast } from '@/core/ui'
 import {
@@ -53,7 +54,7 @@ function Picker({
   )
 }
 
-export function ProcedureSources({ procedure, canWrite }: { procedure: Procedure; canWrite: boolean }) {
+function ProcedureReports({ procedure, canWrite }: { procedure: Procedure; canWrite: boolean }) {
   const { t } = useTranslation('procedures')
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -63,24 +64,19 @@ export function ProcedureSources({ procedure, canWrite }: { procedure: Procedure
     queryFn: () => listDocuments(personId),
     enabled: canWrite,
   })
-  const imaging = useQuery({ queryKey: procedureKeys.imaging(personId), queryFn: () => listImagingStudies(personId) })
-
-  const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: procedureKeys.all })
-    await queryClient.invalidateQueries({ queryKey: ['thea'] })
-  }
-  const onError = (error: unknown) => toast(errorMessage(error, t), { tone: 'error' })
   const reportMutation = useMutation({
     mutationFn: ({ id, unlink }: { id: string; unlink: boolean }) =>
       unlink ? removeReport(procedure.id, id) : addReport(procedure.id, id),
-    onSuccess: invalidate,
-    onError,
-  })
-  const imagingMutation = useMutation({
-    mutationFn: ({ id, unlink }: { id: string; unlink: boolean }) =>
-      unlink ? removeImagingStudy(procedure.id, id) : addImagingStudy(procedure.id, id),
-    onSuccess: invalidate,
-    onError,
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(procedureKeys.detail(procedure.id), updated)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: procedureKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ['thea'] }),
+        queryClient.invalidateQueries({ queryKey: ['timeline'] }),
+        queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
+      ])
+    },
+    onError: (error) => toast(errorMessage(error, t), { tone: 'error' }),
   })
 
   const linkedReports = new Set(procedure.reports.map((r) => r.id))
@@ -90,6 +86,63 @@ export function ProcedureSources({ procedure, canWrite }: { procedure: Procedure
       value: d.id,
       label: [d.title || d.originalFilename, d.documentDate ? formatDate(d.documentDate) : null].filter(Boolean).join(' · '),
     }))
+
+  return (
+    <section className="stack">
+      <h3>{t('source.title')}</h3>
+      {procedure.reports.length === 0 ? (
+        <p className="muted small">{t('source.empty')}</p>
+      ) : (
+        <ul className="proc-link-list">
+          {procedure.reports.map((doc) => (
+            <li key={doc.id} className="row">
+              <Icon name="document" />
+              <Link to={`/documents/${doc.id}`} className="proc-link-label">
+                {doc.label || doc.id}
+              </Link>
+              {canWrite && (
+                <IconButton
+                  icon="x"
+                  label={t('source.unlink')}
+                  disabled={reportMutation.isPending}
+                  onClick={() => reportMutation.mutate({ id: doc.id, unlink: true })}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canWrite &&
+        (documents.isSuccess && documents.data.items.length === 0 ? (
+          <p className="muted small">{t('source.noDocuments')}</p>
+        ) : (
+          <Picker
+            label={t('source.choose')}
+            buttonLabel={t('source.link')}
+            options={documentOptions}
+            busy={reportMutation.isPending}
+            onPick={(id) => reportMutation.mutate({ id, unlink: false })}
+          />
+        ))}
+    </section>
+  )
+}
+
+export function ProcedureSources({ procedure, canWrite }: { procedure: Procedure; canWrite: boolean }) {
+  const { t } = useTranslation('procedures')
+  const queryClient = useQueryClient()
+  const toast = useToast()
+  const personId = procedure.personId
+  const imaging = useQuery({ queryKey: procedureKeys.imaging(personId), queryFn: () => listImagingStudies(personId) })
+  const imagingMutation = useMutation({
+    mutationFn: ({ id, unlink }: { id: string; unlink: boolean }) =>
+      unlink ? removeImagingStudy(procedure.id, id) : addImagingStudy(procedure.id, id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: procedureKeys.all })
+      await queryClient.invalidateQueries({ queryKey: ['thea'] })
+    },
+    onError: (error) => toast(errorMessage(error, t), { tone: 'error' }),
+  })
   const linkedStudies = new Set(procedure.imagingStudies.map((s) => s.id))
   const studyOptions = (imaging.data?.items ?? [])
     .filter((s) => !linkedStudies.has(s.id))
@@ -98,43 +151,7 @@ export function ProcedureSources({ procedure, canWrite }: { procedure: Procedure
 
   return (
     <div className="stack proc-sources">
-      <section className="stack">
-        <h3>{t('source.title')}</h3>
-        {procedure.reports.length === 0 ? (
-          <p className="muted small">{t('source.empty')}</p>
-        ) : (
-          <ul className="proc-link-list">
-            {procedure.reports.map((doc) => (
-              <li key={doc.id} className="row">
-                <Icon name="document" />
-                <Link to={`/documents/${doc.id}`} className="proc-link-label">
-                  {doc.label || doc.id}
-                </Link>
-                {canWrite && (
-                  <IconButton
-                    icon="x"
-                    label={t('source.unlink')}
-                    disabled={reportMutation.isPending}
-                    onClick={() => reportMutation.mutate({ id: doc.id, unlink: true })}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {canWrite &&
-          (documents.isSuccess && documents.data.items.length === 0 ? (
-            <p className="muted small">{t('source.noDocuments')}</p>
-          ) : (
-            <Picker
-              label={t('source.choose')}
-              buttonLabel={t('source.link')}
-              options={documentOptions}
-              busy={reportMutation.isPending}
-              onPick={(id) => reportMutation.mutate({ id, unlink: false })}
-            />
-          ))}
-      </section>
+      <ProcedureReports procedure={procedure} canWrite={canWrite} />
       {showImaging && (
         <section className="stack">
           <h3>{t('imaging.title')}</h3>

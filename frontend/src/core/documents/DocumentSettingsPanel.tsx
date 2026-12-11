@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage, unwrap } from '@/core/api'
 import { formatDateTime } from '@/core/format'
 import { Badge, Button, Checkbox, EmptyState, Field, Input, KeyValue, LoadingLine, Select, Table, useToast } from '@/core/ui'
-import { DOCUMENT_KINDS, documentKeys, type DocumentKind, type DocumentSettings, type InboxStatus } from './api'
+import { documentKeys, UPLOAD_KINDS, type DocumentSettings, type InboxStatus, type UploadKind } from './api'
 import './documents.css'
 
 function OcrSection() {
@@ -96,7 +96,7 @@ function InboxSection() {
   const data = query.data as Partial<InboxStatus> | undefined
   const [enabled, setEnabled] = useState(false)
   const [interval, setIntervalValue] = useState('60')
-  const [kind, setKind] = useState<DocumentKind>('other')
+  const [kind, setKind] = useState<UploadKind>('other')
   useEffect(() => {
     if (typeof data?.enabled === 'boolean') setEnabled(data.enabled)
     if (typeof data?.interval === 'number') setIntervalValue(String(data.interval))
@@ -154,7 +154,7 @@ function InboxSection() {
                 <Input type="number" min={15} max={86400} value={interval} onChange={(e) => setIntervalValue(e.target.value)} />
               </Field>
               <Field label={t('settings.inbox.kind')}>
-                <Select value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)} options={DOCUMENT_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
+                <Select value={kind} onChange={(e) => setKind(e.target.value as UploadKind)} options={UPLOAD_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
               </Field>
               <Button type="submit" variant="primary" busy={save.isPending} disabled={!validInterval}>
                 {t('common:actions.save')}

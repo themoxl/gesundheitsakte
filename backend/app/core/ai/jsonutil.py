@@ -90,6 +90,50 @@ def strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
     return walk(inline_refs(schema))
 
 
+# Anthropic structured outputs compile the schema into a grammar and reject (HTTP 400) a schema with more than
+# 24 optional parameters or more than 16 parameters with union types (``anyOf``, type arrays such as nullable
+# fields), counted over the whole schema.
+STRICT_MAX_OPTIONAL = 24
+STRICT_MAX_UNION = 16
+
+
+def _is_union(node: Any) -> bool:
+    return isinstance(node, dict) and ("anyOf" in node or isinstance(node.get("type"), list))
+
+
+def strict_complexity(schema: dict[str, Any]) -> tuple[int, int]:
+    """(optional parameters, parameters with union types) of a schema, counted like Anthropic does."""
+    optional = union = 0
+
+    def walk(node: Any) -> None:
+        nonlocal optional, union
+        if isinstance(node, list):
+            for item in node:
+                walk(item)
+            return
+        if not isinstance(node, dict):
+            return
+        props = node.get("properties")
+        if isinstance(props, dict):
+            required = set(node.get("required") or ())
+            for name, sub in props.items():
+                optional += name not in required
+                union += _is_union(sub)
+        items = node.get("items")
+        union += _is_union(items)  # list[str | None]: counted too (erring towards the prompt is harmless)
+        for value in node.values():
+            walk(value)
+
+    walk(inline_refs(schema))
+    return optional, union
+
+
+def strict_schema_fits(schema: dict[str, Any]) -> bool:
+    """Whether Anthropic accepts the schema as structured output (else: schema in the prompt)."""
+    optional, union = strict_complexity(schema)
+    return optional <= STRICT_MAX_OPTIONAL and union <= STRICT_MAX_UNION
+
+
 def schema_instruction(schema: dict[str, Any], lang: str = "de") -> str:
     text = json.dumps(schema, ensure_ascii=False, separators=(",", ":"))
     if lang == "en":

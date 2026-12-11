@@ -37,6 +37,7 @@
     "queued_other": "{{count}} Dokumente werden neu erkannt."
   },
   "upload": {
+    "autoHint": "Die Art wird nach der Texterkennung aus Text, Titel und Dateiname bestimmt. Ist sie nicht eindeutig, bleibt „Sonstiges“.",
     "kind": "Art neuer Dokumente",
     "for": "Hochladen für",
     "done": "{{name}} hochgeladen. Der Text wird erkannt.",
@@ -82,6 +83,7 @@
   "kinds": {
     "lab_report": "Laborbefund",
     "letter": "Arztbrief",
+    "examination_report": "Untersuchungsbefund",
     "imaging_report": "Befund Bildgebung",
     "vaccination_record": "Impfpass",
     "prescription": "Rezept",
@@ -90,7 +92,18 @@
     "sick_note": "Krankschreibung",
     "invoice": "Rechnung",
     "photo": "Foto",
-    "other": "Sonstiges"
+    "other": "Sonstiges",
+    "auto": "Automatisch erkennen"
+  },
+  "kindAuto": {
+    "badge": "automatisch erkannt",
+    "hint": "Art anhand von Text, Titel oder Dateiname erkannt – bei Bedarf unter „Bearbeiten“ ändern."
+  },
+  "kindSuggestion": {
+    "text": "Vorschlag: {{kind}}",
+    "cues": "(erkannt an: {{cues}})",
+    "accept": "Übernehmen",
+    "accepted": "Als „{{kind}}“ eingeordnet."
   },
   "text": {
     "page": "Seite {{page}}",
@@ -155,6 +168,7 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern"
   },
+  "share": { "failed": "Teilen hat nicht geklappt – die Datei wird stattdessen heruntergeladen." },
   "delete": {
     "title": "Dokument löschen?",
     "text": "„{{name}}“ wird mit der Originaldatei gelöscht.",
@@ -230,5 +244,6 @@
       "nextAuto": "Nächste automatische Sicherung",
       "restoreHint": "Wiederherstellen geht ohne laufende App: „app restore <datei> --data-dir <leerer Ordner>“ (siehe docs/backup.md)."
     }
-  }
+  },
+  "extract": { "title": "Werte auslesen" }
 }

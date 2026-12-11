@@ -26,7 +26,15 @@ from typing import TYPE_CHECKING, Any, BinaryIO
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.core.documents.contract import DocumentText, PageText, TextExtraction, TextSourceInput, TextSourceUnavailable
+from app.core.documents.classify import KindGuess, guess_kind
+from app.core.documents.contract import (
+    KIND_AUTO,
+    DocumentText,
+    PageText,
+    TextExtraction,
+    TextSourceInput,
+    TextSourceUnavailable,
+)
 from app.core.documents.files import (
     library_relpath,
     make_read_only,
@@ -85,8 +93,12 @@ def store_document(
 ) -> StoredDocument:
     """Store an original under ``library/`` (read-only) and create the ``Document`` row (not committed).
 
-    Returns the existing document with ``duplicate=True`` if the same file already exists for the person.
+    ``kind="auto"`` stores the document as "other"; after text extraction the job sets the kind from the text when
+    it is clear (``kind_auto=True``). Returns the existing document with ``duplicate=True`` if the same file already
+    exists for the person.
     """
+    classify = kind == KIND_AUTO
+    kind = "other" if classify else kind
     settings = session_settings(session)
     settings.tmp_dir.mkdir(parents=True, exist_ok=True)
     stream: BinaryIO
@@ -147,7 +159,8 @@ def store_document(
         # left in library/ without a row; the temp file is removed below.
         session.flush()
         if process:
-            enqueue(session, PROCESS_JOB, target=("document", document.id), person_id=person.id)
+            payload = {"classify": True} if classify else None
+            enqueue(session, PROCESS_JOB, payload, target=("document", document.id), person_id=person.id)
         os.replace(tmp, dest)
         make_read_only(dest)
         log.info("Stored document %s (%s, %d bytes)", document.id, mime, size)
@@ -332,6 +345,22 @@ def _finish_extraction(
     return {"pages": page_count, "textSource": document.text_source, "chars": chars}
 
 
+def guess_document_kind(document: Document) -> KindGuess | None:
+    """Kind suggested by the document's recognised text, title and file name (``None`` if unclear)."""
+    text = "\n".join(p.text for p in document.pages if p.text)
+    return guess_kind(text, title=document.title, filename=document.original_filename)
+
+
+def apply_kind_guess(document: Document) -> KindGuess | None:
+    """Upload "automatisch erkennen": set the kind if it is still "other" (no person changed it meanwhile)."""
+    if document.kind != "other":
+        return None
+    guess = guess_document_kind(document)
+    if guess is not None:
+        document.kind, document.kind_auto = guess.kind, True
+    return guess
+
+
 def process_document_job(ctx: JobContext) -> dict[str, Any] | None:
     session = ctx.session
     document = session.get(Document, ctx.target_id) if ctx.target_id else None
@@ -341,6 +370,9 @@ def process_document_job(ctx: JobContext) -> dict[str, Any] | None:
     session.commit()
     try:
         result = extract_document(session, document, ctx.registry)
+        if ctx.payload.get("classify"):
+            guess = apply_kind_guess(document)
+            result["kind"] = guess.kind if guess else None
         session.commit()
         return result
     except Exception as exc:

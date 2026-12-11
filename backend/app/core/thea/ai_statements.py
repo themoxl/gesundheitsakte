@@ -221,6 +221,7 @@ def statements_job(ctx: JobContext) -> dict[str, Any] | None:
         facts = collect_facts(session, ctx.registry, resolved)
         egress_id = ctx.payload.get("egress_id")
         local_provider: HttpProvider | None = None
+        request: Any = None
         if egress_id:
             preview = session.get(AiEgress, str(egress_id))
             if preview is None:
@@ -238,7 +239,9 @@ def statements_job(ctx: JobContext) -> dict[str, Any] | None:
             raise ProviderError("invalid_json", "no JSON")
         statements, problems = to_statements(result.data, facts, resolved, catalog_dir)
         if problems and local_provider is not None:
-            request = build_request(session, ctx.registry, resolved, facts)
+            # The first call left its usage-log row in the session: write it now, so that the (slow) correction
+            # call does not run inside an open write transaction (it would block every upload meanwhile).
+            session.commit()
             retry = request.model_copy(
                 update={
                     "messages": [

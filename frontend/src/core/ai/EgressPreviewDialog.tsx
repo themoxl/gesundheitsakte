@@ -20,12 +20,26 @@ export interface EgressPreviewDialogProps {
   title?: ReactNode
   /** Label of the confirm button (default "Senden") */
   confirmLabel?: string
+  /** A line under the package, e.g. what happens with follow-up questions */
+  note?: ReactNode
+}
+
+function PreviewMessage({ role, raw, text }: { role: string; raw: string; text: string }) {
+  return (
+    <div className="ai-preview-message" data-role={raw}>
+      <span className="eyebrow">{role}</span>
+      <pre className="ai-pre">{text}</pre>
+    </div>
+  )
 }
 
 /** The body of the preview (provider, note, messages, images, schema, exact payload) - reused by "Modell prüfen". */
 export function EgressPreviewContent({ preview, children }: { preview: AiPreview; children?: ReactNode }) {
   const { t } = useTranslation('ai')
   const role = (r: string) => t(`preview.roles.${r}`, { defaultValue: r })
+  // A conversation repeats its earlier turns in every package; the new message stays in view, the rest folds away.
+  const earlier = preview.messages.slice(0, -1)
+  const latest = preview.messages.slice(-1)
   return (
     <div className="ai-preview" data-testid="egress-preview">
       <div className="ai-preview-head">
@@ -50,11 +64,16 @@ export function EgressPreviewContent({ preview, children }: { preview: AiPreview
       )}
       <section className="ai-preview-block" aria-label={t('preview.messages')}>
         <h4>{t('preview.messages')}</h4>
-        {preview.messages.map((message, index) => (
-          <div key={index} className="ai-preview-message" data-role={message.role}>
-            <span className="eyebrow">{role(message.role)}</span>
-            <pre className="ai-pre">{message.text}</pre>
-          </div>
+        {earlier.length > 0 && (
+          <details className="ai-preview-history">
+            <summary>{t('preview.history', { count: earlier.length })}</summary>
+            {earlier.map((message, index) => (
+              <PreviewMessage key={index} role={role(message.role)} raw={message.role} text={message.text} />
+            ))}
+          </details>
+        )}
+        {latest.map((message, index) => (
+          <PreviewMessage key={index} role={role(message.role)} raw={message.role} text={message.text} />
         ))}
       </section>
       {preview.images.length > 0 && (
@@ -90,7 +109,7 @@ export function EgressPreviewContent({ preview, children }: { preview: AiPreview
   )
 }
 
-export function EgressPreviewDialog({ preview, open, onConfirm, onCancel, busy, error, title, confirmLabel }: EgressPreviewDialogProps) {
+export function EgressPreviewDialog({ preview, open, onConfirm, onCancel, busy, error, title, confirmLabel, note }: EgressPreviewDialogProps) {
   const { t } = useTranslation('ai')
   if (!preview) return null
   return (
@@ -111,6 +130,7 @@ export function EgressPreviewDialog({ preview, open, onConfirm, onCancel, busy, 
       }
     >
       <EgressPreviewContent preview={preview}>
+        {note && <p className="tiny muted">{note}</p>}
         {error && (
           <p className="field-error" role="alert">
             {error}

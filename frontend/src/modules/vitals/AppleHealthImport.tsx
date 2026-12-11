@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { formatBytes, formatNumber } from '@/core/format'
 import { Badge, Button, Checkbox, FileDrop, LoadingLine } from '@/core/ui'
 import { getImport, invalidateVitals, uploadAppleHealth, vitalsError, vitalsKeys, type ImportRecord } from './api'
@@ -63,6 +64,7 @@ export function AppleHealthImport({ personId }: { personId: string }) {
   return (
     <div className="stack">
       <p className="small">{t('apple.intro')}</p>
+      <p className="small muted">{t('journal.importHint')} <Link to="/journal">{t('journal.open')}</Link></p>
       <fieldset className="plain-fieldset">
         <legend className="eyebrow">{t('apple.types')}</legend>
         <div className="vit-checks">

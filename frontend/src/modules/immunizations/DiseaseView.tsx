@@ -62,8 +62,8 @@ function DiseaseCard({
             <Icon name={open ? 'chevron-down' : 'chevron-right'} />
             {open ? t('disease.hideDoses') : t('disease.showDoses', { count: target.doses.length })}
           </button>
-          <ol id={listId} className="imm-doses" hidden={!open}>
-            {[...target.doses].reverse().map((dose) => (
+          <ol id={listId} className="imm-doses" aria-label={t('disease.timeline')} hidden={!open}>
+            {[...target.doses].sort((a, b) => b.administeredOn.localeCompare(a.administeredOn)).map((dose) => (
               <li key={dose.id}>
                 <button
                   type="button"
@@ -71,8 +71,8 @@ function DiseaseCard({
                   aria-pressed={selectedEntryId === dose.id}
                   onClick={() => onSelectEntry(dose.id)}
                 >
-                  <span className="num">{formatDate(dose.administeredOn)}</span>
-                  <span>{dose.vaccineName}</span>
+                  <time className="num imm-dose-date" dateTime={dose.administeredOn}>{formatDate(dose.administeredOn)}</time>
+                  <strong className="imm-dose-name">{dose.vaccineName}</strong>
                   {dose.doseNumber !== null && <span className="tiny muted">{t('fields.doseShort', { n: dose.doseNumber })}</span>}
                 </button>
               </li>

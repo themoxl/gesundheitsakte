@@ -6,6 +6,7 @@
     "action": "Erste Person anlegen"
   },
   "review": {
+    "open": "Zur Prüfung",
     "title": "Prüf-Warteschlange",
     "empty": "Nichts zu prüfen.",
     "count_one": "{{count}} Eintrag wartet auf Prüfung.",
@@ -13,5 +14,6 @@
   },
   "recent": { "title": "Zuletzt hinzugefügt", "all": "Alle Dokumente", "empty": "Noch keine Dokumente." },
   "emergency": { "title": "Notfalldaten" },
+  "unavailable": "Informationen konnten nicht geladen werden.",
   "quick": { "title": "Schnellerfassung", "empty": "Noch keine Schnellerfassung verfügbar." }
 }

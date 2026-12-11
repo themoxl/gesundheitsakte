@@ -5,6 +5,8 @@
   "noPerson": "Bitte zuerst eine Person anlegen.",
   "empty": "Noch keine Medikamente erfasst.",
   "emptyAction": "Erstes Medikament erfassen",
+  "scheduleDisplay": { "notRecorded": "Nicht dokumentiert" },
+  "loadError": "Medikamente konnten nicht geladen werden.",
   "actions": {
     "new": "Neu",
     "plan": "Plan drucken",
@@ -131,6 +133,8 @@
   },
   "plan": {
     "title": "Medikationsplan",
+    "loadError": "Der Medikationsplan konnte nicht geladen werden.",
+    "retry": "Erneut laden",
     "for": "für",
     "born": "geb.",
     "printed": "Ausgedruckt am",

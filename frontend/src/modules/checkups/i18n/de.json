@@ -90,7 +90,7 @@
     "month": "Monat",
     "monthHint": "Format JJJJ-MM, z. B. 2023-05",
     "year": "Jahr",
-    "provider": "Praxis (Adressbuch)",
+    "provider": "Praxis / Ärztin",
     "providerNone": "– keine –",
     "providerName": "Praxis / Ärztin (Freitext)",
     "document": "Dokument",
@@ -137,7 +137,8 @@
   },
   "notes": {
     "lastEntry": "Notizen zum letzten Eintrag dieser Regel",
-    "onlyEntries": "Notizen gibt es zu Einträgen. Erfasse zuerst einen Eintrag."
+    "onlyEntries": "Notizen gibt es zu Einträgen. Erfasse zuerst einen Eintrag.",
+    "bonusEntry": "Notizen zur dokumentierten Zahnkontrolle"
   },
   "empty": {
     "status": "Keine zutreffenden Regeln.",

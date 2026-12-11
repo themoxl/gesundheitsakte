@@ -5,6 +5,7 @@
     "title": "Krankheitsepisoden",
     "empty": "Noch keine Krankheitsepisode erfasst.",
     "emptyAction": "Erste Episode beginnen",
+    "loadError": "Krankheitsepisoden konnten nicht geladen werden.",
     "new": "Neue Episode",
     "open": "läuft",
     "closed": "beendet"
@@ -66,6 +67,7 @@
     "fromVitals": "aus Vitalwerten",
     "recordOnly": "Nur Protokoll – die App gibt keine Dosier- oder Zeitempfehlungen.",
     "facts": "Überblick",
+    "episodeNotes": "Episodennotizen",
     "selected": "Ausgewählter Eintrag",
     "deleteReading": "Messung löschen",
     "deleteEntry": "Eintrag löschen",

@@ -26,6 +26,7 @@ from app.schemas import ApiModel
 DocumentKind = Literal[
     "lab_report",
     "letter",
+    "examination_report",
     "imaging_report",
     "vaccination_record",
     "prescription",
@@ -37,11 +38,15 @@ DocumentKind = Literal[
     "other",
 ]
 DOCUMENT_KINDS: tuple[str, ...] = DocumentKind.__args__  # type: ignore[attr-defined]
+# Upload/inbox choice "auto": stored as "other", the processing job sets the kind from the text (classify.guess_kind)
+KIND_AUTO = "auto"
+UploadKind = DocumentKind | Literal["auto"]
 
 # German file-name label per kind (library/<person>/<year>/<date>_<label>_<slug>_<id>.<ext>)
 KIND_FILE_LABEL: dict[str, str] = {
     "lab_report": "labor",
     "letter": "arztbrief",
+    "examination_report": "untersuchungsbefund",
     "imaging_report": "bildgebung",
     "vaccination_record": "impfpass",
     "prescription": "rezept",

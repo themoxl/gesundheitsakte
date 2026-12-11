@@ -34,8 +34,8 @@ export const vitalsKeys = {
   all: ['vitals'] as const,
   types: () => ['vitals', 'types'] as const,
   overview: (personId: string) => ['vitals', 'overview', personId] as const,
-  series: (personId: string, type: string, bucket: Bucket, from: string | null) => ['vitals', 'series', personId, type, bucket, from] as const,
-  measurements: (personId: string, type: string, page: number) => ['vitals', 'measurements', personId, type, page] as const,
+  series: (personId: string, type: string, bucket: Bucket, from: string | null, to: string | null = null) => ['vitals', 'series', personId, type, bucket, from, to] as const,
+  measurements: (personId: string, type: string, page: number, from: string | null = null, to: string | null = null) => ['vitals', 'measurements', personId, type, page, from, to] as const,
   measurement: (id: string) => ['vitals', 'measurement', id] as const,
   imports: (personId: string) => ['vitals', 'imports', personId] as const,
   importRecord: (id: string) => ['vitals', 'import', id] as const,
@@ -43,7 +43,7 @@ export const vitalsKeys = {
 }
 
 export async function invalidateVitals(client: QueryClient): Promise<void> {
-  await Promise.all([client.invalidateQueries({ queryKey: vitalsKeys.all }), client.invalidateQueries({ queryKey: ['thea'] })])
+  await Promise.all([client.invalidateQueries({ queryKey: vitalsKeys.all }), client.invalidateQueries({ queryKey: ['thea'] }), client.invalidateQueries({ queryKey: ['journal', 'context'] })])
 }
 
 export const listTypes = () => unwrap(api.GET('/api/v1/vitals/types'))
@@ -51,15 +51,15 @@ export const listTypes = () => unwrap(api.GET('/api/v1/vitals/types'))
 export const getOverview = (personId: string) =>
   unwrap(api.GET('/api/v1/vitals/overview', { params: { query: { person_id: personId } } }))
 
-export const getSeries = (personId: string, type: string, bucket: Bucket, dateFrom: string | null) =>
+export const getSeries = (personId: string, type: string, bucket: Bucket, dateFrom: string | null, dateTo: string | null = null) =>
   unwrap(
     api.GET('/api/v1/vitals/series', {
-      params: { query: { person_id: personId, type, bucket, date_from: dateFrom ?? undefined, tz: browserTimezone() } },
+      params: { query: { person_id: personId, type, bucket, date_from: dateFrom ?? undefined, date_to: dateTo ?? undefined, tz: browserTimezone() } },
     }),
   )
 
-export const listMeasurements = (personId: string, type: string, limit: number, offset: number) =>
-  unwrap(api.GET('/api/v1/vitals/measurements', { params: { query: { person_id: personId, type, limit, offset } } }))
+export const listMeasurements = (personId: string, type: string, limit: number, offset: number, from: string | null = null, to: string | null = null) =>
+  unwrap(api.GET('/api/v1/vitals/measurements', { params: { query: { person_id: personId, type, limit, offset, date_from: from ?? undefined, date_to: to ?? undefined } } }))
 
 export const getMeasurement = (id: string) =>
   unwrap(api.GET('/api/v1/vitals/measurements/{measurement_id}', { params: { path: { measurement_id: id } } }))

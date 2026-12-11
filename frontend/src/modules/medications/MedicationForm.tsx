@@ -6,12 +6,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { todayIso } from '@/core/format'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Button, Checkbox, DateInput, Field, IconButton, Input, PersonBadge, Select, Textarea, useToast } from '@/core/ui'
 import {
   atcStatus,
   createMedication,
   invalidateMedications,
-  listProviders,
   lookupPzn,
   medicationKeys,
   savePzn,
@@ -89,7 +89,6 @@ export function MedicationForm({
   const [pznInfo, setPznInfo] = useState<{ known: boolean; name?: string } | null>(null)
   const set = (patch: Partial<FormState>) => setState((s) => ({ ...s, ...patch }))
 
-  const providers = useQuery({ queryKey: medicationKeys.providers, queryFn: listProviders, staleTime: 60_000 })
   const atcAvailable = useQuery({ queryKey: medicationKeys.atcStatus, queryFn: atcStatus, staleTime: 300_000 })
   const atcQuery = state.atc.trim()
   const atc = useQuery({
@@ -162,8 +161,6 @@ export function MedicationForm({
     event.preventDefault()
     mutation.mutate()
   }
-
-  const providerOptions = (providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))
 
   return (
     <form className="med-form stack" onSubmit={submit} aria-label={medication ? t('form.editTitle') : t('form.newTitle')}>
@@ -240,14 +237,13 @@ export function MedicationForm({
       <Field label={t('fields.reason')}>
         <Input value={state.reason} maxLength={2000} onChange={(e) => set({ reason: e.target.value })} />
       </Field>
-      <div className="field-row">
-        <Field label={t('fields.prescriber')}>
-          <Select value={state.prescriberId} options={providerOptions} placeholder="–" onChange={(e) => set({ prescriberId: e.target.value })} />
-        </Field>
-        <Field label={t('fields.prescriberFree')}>
-          <Input value={state.prescriberName} maxLength={200} onChange={(e) => set({ prescriberName: e.target.value })} />
-        </Field>
-      </div>
+      <Field label={t('fields.prescriber')}>
+        <ProviderPicker
+          providerId={state.prescriberId}
+          text={state.prescriberName}
+          onChange={(choice) => set({ prescriberId: choice.providerId, prescriberName: choice.text })}
+        />
+      </Field>
       <div className="field-row">
         <Field label={t('fields.start')}>
           <DateInput value={state.startDate} onValueChange={(startDate) => set({ startDate })} />

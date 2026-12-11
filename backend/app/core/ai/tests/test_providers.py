@@ -14,10 +14,19 @@ import pytest
 from app.config import Settings
 from app.core.ai.contract import AiImage, AiMessage, AiRequest, PreviewRequiredError, ProviderError
 from app.core.ai.http import use_transport
-from app.core.ai.jsonutil import inline_refs, parse_json_object, strict_schema
+from app.core.ai.jsonutil import (
+    STRICT_MAX_OPTIONAL,
+    inline_refs,
+    parse_json_object,
+    strict_complexity,
+    strict_schema,
+    strict_schema_fits,
+)
 from app.core.ai.netpolicy import EndpointError, classify, host_is_local, normalize_base_url
 from app.core.ai.providers import AnthropicProvider, OpenAICompatibleProvider, OpenAIProvider
+from app.core.ai.providers.anthropic import STRUCTURED_MAX_TOKENS
 from app.core.ai.tests.fakes import FakeLLM, anthropic_reply, openai_reply
+from app.plugins import Registry
 from tests.helpers import make_png
 
 SCHEMA = {
@@ -172,6 +181,138 @@ def test_anthropic_request_shape_and_parsing() -> None:
     with fake.installed(), pytest.raises(ProviderError) as exc:
         run(provider.send(provider.prepare(AiRequest(messages=[AiMessage(role="user", content="x")]))))
     assert exc.value.code == "refusal"
+
+
+def claude(**extra: Any) -> AnthropicProvider:
+    options: dict[str, Any] = {
+        "name": "Claude",
+        "model": "claude-sonnet-5-5",
+        "base_url": "https://api.anthropic.com/v1",
+        "is_local": False,
+        "api_key": "sk-test-1234",
+        "supports_vision": True,
+        **extra,
+    }
+    return AnthropicProvider(**options)
+
+
+def wide_schema(fields: int) -> dict[str, Any]:
+    """An object with ``fields`` optional, nullable properties (each one optional + one union)."""
+    props = {f"f{i}": {"anyOf": [{"type": "string"}, {"type": "null"}]} for i in range(fields)}
+    return {"type": "object", "properties": props}
+
+
+def test_anthropic_schema_beyond_the_limits_goes_into_the_system_text() -> None:
+    assert strict_complexity(SCHEMA) == (2, 1) and strict_schema_fits(SCHEMA)
+    assert not strict_schema_fits(wide_schema(STRICT_MAX_OPTIONAL + 1))
+    assert not strict_schema_fits(wide_schema(17))  # 17 unions > 16, though only 17 optional
+    nullable_list = {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "null"}]}}
+    assert strict_complexity({"type": "object", "properties": {"a": nullable_list}, "required": ["a"]}) == (0, 1)
+    body = claude().prepare(AiRequest(messages=[AiMessage(role="user", content="x")], output_schema=SCHEMA)).body
+    assert "output_config" in body
+    prepared = claude().prepare(
+        AiRequest(messages=[AiMessage(role="user", content="x")], output_schema=wide_schema(30))
+    )
+    assert "output_config" not in prepared.body and not prepared.native_schema
+    assert '"f29"' in prepared.body["system"] and "JSON-Schema" in prepared.body["system"]
+    fake = FakeLLM(anthropic_reply('```json\n{"f0": "a"}\n```'))
+    with fake.installed():
+        assert run(claude().send(prepared)).data == {"f0": "a"}
+
+
+def test_anthropic_never_sends_a_capture_schema_beyond_the_limits() -> None:
+    """Every capture kind: a native schema is within the limits (else HTTP 400), a bigger one is in the prompt."""
+    for kind, schema in Registry.discover().capture_schemas.items():
+        request = AiRequest(messages=[AiMessage(role="user", content="x")], output_schema=schema.json_schema())
+        body = claude().prepare(request).body
+        if "output_config" in body:
+            assert strict_schema_fits(body["output_config"]["format"]["schema"]), kind
+        else:
+            assert "JSON-Schema" in body["system"], kind
+
+
+def test_anthropic_structured_answers_get_room_and_a_cut_answer_is_named() -> None:
+    structured = AiRequest(messages=[AiMessage(role="user", content="x")], output_schema=SCHEMA)
+    assert claude(max_tokens=4096).prepare(structured).body["max_tokens"] == STRUCTURED_MAX_TOKENS
+    assert claude(max_tokens=100000).prepare(structured).body["max_tokens"] == 100000  # a higher setting wins
+    explicit = structured.model_copy(update={"max_tokens": 800})
+    assert claude().prepare(explicit).body["max_tokens"] == 800  # a caller's own limit stays
+    chat = AiRequest(messages=[AiMessage(role="user", content="x")])
+    assert claude(max_tokens=4096).prepare(chat).body["max_tokens"] == 4096
+    fake = FakeLLM(anthropic_reply('{"items": [{"value": 1', stop_reason="max_tokens"))
+    with fake.installed(), pytest.raises(ProviderError) as exc:
+        run(claude().send(claude().prepare(structured)))
+    assert exc.value.code == "answer_truncated"
+    assert claude().truncated({"stop_reason": "model_context_window_exceeded"})
+    assert not claude().truncated({"stop_reason": "end_turn"})
+
+
+def anthropic_sse(*events: dict[str, Any]) -> httpx.Response:
+    lines = [f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events]
+    return httpx.Response(200, headers={"content-type": "text/event-stream"}, content="".join(lines).encode())
+
+
+def test_anthropic_streams_and_the_events_are_assembled() -> None:
+    fake = FakeLLM(
+        anthropic_sse(
+            {"type": "message_start", "message": {"model": "claude-sonnet-5-5", "usage": {"input_tokens": 30}}},
+            {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": ""}},
+            {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": ""}},
+            {"type": "content_block_stop", "index": 0},
+            {"type": "ping"},
+            {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}},
+            {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": '{"items": '}},
+            {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "[]}"}},
+            {"type": "content_block_stop", "index": 1},
+            {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 9}},
+            {"type": "message_stop"},
+        )
+    )
+    provider = claude(stream=True)
+    request = AiRequest(messages=[AiMessage(role="user", content="x")], output_schema=SCHEMA)
+    with fake.installed():
+        result = run(provider.send(provider.prepare(request)))
+    assert fake.bodies()[0]["stream"] is True
+    assert result.data == {"items": []} and result.model == "claude-sonnet-5-5"
+    assert result.usage.input_tokens == 30 and result.usage.output_tokens == 9
+    cut = anthropic_sse(
+        {"type": "message_start", "message": {"usage": {"input_tokens": 30}}},
+        {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": '{"items": ['}},
+        {"type": "message_delta", "delta": {"stop_reason": "max_tokens"}, "usage": {"output_tokens": 64000}},
+        {"type": "message_stop"},
+    )
+    with FakeLLM(cut).installed(), pytest.raises(ProviderError) as exc:
+        run(provider.send(provider.prepare(request)))
+    assert exc.value.code == "answer_truncated"
+    # an overload after HTTP 200 is the streamed 529: retryable, not a rejected request (vision check, preview)
+    busy = anthropic_sse(
+        {"type": "message_start", "message": {}},
+        {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}},
+    )
+    with FakeLLM(busy).installed(), pytest.raises(ProviderError) as exc:
+        run(provider.send(provider.prepare(request)))
+    assert exc.value.code == "overloaded" and exc.value.retryable
+    failed = anthropic_sse(
+        {"type": "message_start", "message": {}},
+        {"type": "error", "error": {"type": "invalid_request_error", "message": "bad"}},
+    )
+    with FakeLLM(failed).installed(), pytest.raises(ProviderError) as exc:
+        run(provider.send(provider.prepare(request)))
+    assert exc.value.code == "stream_error" and not exc.value.retryable
+
+
+def test_anthropic_stream_keeps_identical_table_rows() -> None:
+    """The loop guard watches Claude's thinking only: six identical empty rows are a valid answer."""
+    row = '{"left_db": null, "right_db": null, "masked": null},'
+    pieces = ['{"items": ['] + [row] * 40 + ['{"left_db": 1}]}']
+    events: list[dict[str, Any]] = [{"type": "message_start", "message": {"usage": {"input_tokens": 3}}}]
+    events += [{"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": p}} for p in pieces]
+    events += [{"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 400}}]
+    provider = claude(stream=True)
+    request = AiRequest(messages=[AiMessage(role="user", content="x")], output_schema=SCHEMA)
+    with FakeLLM(anthropic_sse(*events)).installed():
+        result = run(provider.send(provider.prepare(request)))
+    assert len(result.data["items"]) == 41
 
 
 def test_cloud_providers_refuse_direct_calls_without_preview() -> None:

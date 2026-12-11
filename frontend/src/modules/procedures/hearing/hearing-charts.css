@@ -1,0 +1,58 @@
+.proc-hearing-charts,
+.proc-hearing-chart {
+  display: grid;
+  /* one column that never grows past the panel: wide value tables scroll in their own wrapper */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.proc-hearing-chart {
+  align-content: start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: clamp(0.75rem, 3vw, 1.25rem);
+}
+
+.proc-hearing-chart h3,
+.proc-hearing-ear h4 { margin: 0; }
+.proc-hearing-chart-heading { justify-content: space-between; }
+
+.proc-hearing-ear-grid,
+.proc-hearing-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+
+.proc-hearing-ear {
+  padding: var(--space-3);
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.proc-hearing-legend,
+.proc-hearing-legend > span { display: flex; align-items: center; gap: var(--space-2); }
+.proc-hearing-legend { flex-wrap: wrap; column-gap: var(--space-5); color: var(--muted); }
+.proc-hearing-swatch { display: inline-block; width: 1.5rem; border-top: 2px solid currentColor; }
+.proc-hearing-swatch-bone { border-top-style: dashed; }
+
+.proc-hearing-point {
+  display: block;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+
+.proc-hearing-values > summary { cursor: pointer; }
+.proc-hearing-values[open] > summary { margin-bottom: var(--space-3); }
+.proc-hearing-table-wrap { overflow-x: auto; }
+.proc-hearing-table { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.proc-hearing-table tbody th { text-align: left; font-weight: 500; }
+.proc-hearing-considered { margin: var(--space-2) 0 0; }
+/* The chart takes the width of its panel instead of keeping the width it was first drawn with. */
+.proc-hearing-canvas { contain: inline-size; min-width: 0; }
+/* Caloric values: long row labels ("Richtungsüberwiegen") wrap so the number columns stay in view. */
+.proc-hearing-caloric-values tbody th { min-width: 7rem; white-space: normal; hyphens: auto; }

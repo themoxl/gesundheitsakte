@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson, type Person } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -239,6 +240,7 @@ export default function CheckupsPage() {
   const { t, i18n } = useTranslation('checkups')
   const lang = i18n.language
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -322,6 +324,7 @@ export default function CheckupsPage() {
     if (params.has('entry') || params.has('new') || params.has('rule')) setParams({}, { replace: true })
   }
   const select = (next: Selection) => {
+    if (next) openContext()
     clearParams()
     setEditing(false)
     setSelection(next)
@@ -462,6 +465,8 @@ export default function CheckupsPage() {
           </div>
           {entries.isPending ? (
             <LoadingLine label={t('common:state.loading')} />
+          ) : entries.isError ? (
+            <EmptyState compact error icon="alert" title={checkupError(entries.error, t)} action={<Button onClick={() => entries.refetch()}>{t('common:actions.retry')}</Button>} />
           ) : (
             <Table<CheckupEntry>
               caption={t('page.entriesTitle')}
@@ -495,7 +500,8 @@ export default function CheckupsPage() {
       </div>
 
       <ContextPanel
-        openOnPhone={selection !== null}
+        initiallyOpen={false}
+        selectionKey={selection ? selection.kind === 'new' ? `new:${selection.ruleId ?? ''}` : `${selection.kind}:${selection.id}` : null}
         active={tab}
         onActiveChange={setTab}
         tabs={[
@@ -506,7 +512,7 @@ export default function CheckupsPage() {
             content: notesEntryId ? (
               <div className="stack">
                 {!selectedEntry && <p className="muted small">{t('notes.lastEntry')}</p>}
-                <NotesPanel targetType="checkup_entry" targetId={notesEntryId} canWrite={person.canWrite ?? false} />
+                <NotesPanel key={notesEntryId} targetType="checkup_entry" targetId={notesEntryId} canWrite={person.canWrite ?? false} />
               </div>
             ) : (
               <p className="muted small">{t('notes.onlyEntries')}</p>

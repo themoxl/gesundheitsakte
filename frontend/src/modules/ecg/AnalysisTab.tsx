@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
 import { EChart, useChartTheme } from '@/core/charts'
 import { formatNumber } from '@/core/format'
-import { Badge, EmptyState, LoadingLine, Select } from '@/core/ui'
+import { Badge, EmptyState, LoadingLine, Panel, Select } from '@/core/ui'
 import type { EcgExam } from './api'
 import { getAnalysis, studioKeys, type Trace } from './studio'
 import { sourceTone } from './TracesTab'
@@ -25,17 +25,20 @@ export function AnalysisTab({ exam, traces, selectedId, onSelectTrace }: { exam:
   const query = useQuery({ queryKey: studioKeys.analysis(trace?.id ?? ''), queryFn: () => getAnalysis(trace!.id), enabled: !!trace })
   const result = query.data
   const current = result?.leads.find((l) => l.lead === lead) ?? result?.leads.find((l) => l.lead === result.primary) ?? result?.leads[0] ?? null
-  const option = useMemo<EChartsOption>(() => {
-    const points = (current?.rrAtMs ?? []).map((at, i) => [at / 1000, current?.rrMs[i] ?? null])
-    return {
+  const charts = useMemo(() => {
+    const rr = (current?.rrAtMs ?? []).map((at, i) => [at / 1000, current?.rrMs[i] ?? null])
+    const hr = rr.map(([at, interval]) => [at, interval != null && Number.isFinite(interval) && interval > 0 ? 60000 / interval : null])
+    const make = (name: string, unit: string, points: (number | null)[][], color: string): EChartsOption => ({
       animation: false,
-      grid: { left: 56, right: 18, top: 24, bottom: 40 },
-      xAxis: { type: 'value', name: 's', nameLocation: 'middle', nameGap: 26, min: 'dataMin', max: 'dataMax', axisLabel: { color: theme.axis }, splitLine: { show: false } },
-      yAxis: { type: 'value', name: 'RR (ms)', scale: true, axisLabel: { color: theme.axis }, splitLine: { show: true, lineStyle: { color: theme.grid } } },
-      tooltip: { trigger: 'axis', renderMode: 'richText' },
-      series: [{ type: 'line', name: 'RR', data: points, smooth: false, showSymbol: true, symbolSize: 5, lineStyle: { color: theme.series[0], width: 1.5 }, itemStyle: { color: theme.series[0] } }],
-    }
-  }, [current, theme])
+      textStyle: { fontFamily: theme.font, color: theme.axis },
+      grid: { left: 58, right: 18, top: 28, bottom: 44 },
+      xAxis: { type: 'value', name: 's', nameLocation: 'middle', nameGap: 26, min: 0, max: current && current.durationMs > 0 ? current.durationMs / 1000 : 'dataMax', axisLabel: { color: theme.axis }, splitLine: { show: false } },
+      yAxis: { type: 'value', name: unit, scale: true, axisLabel: { color: theme.axis }, splitLine: { show: true, lineStyle: { color: theme.grid } } },
+      tooltip: { trigger: 'axis', renderMode: 'richText', confine: true, backgroundColor: theme.tooltipBg, textStyle: { color: theme.tooltipFg }, valueFormatter: (v) => typeof v === 'number' ? formatNumber(v, 1) : String(v ?? '-') },
+      series: [{ type: 'line', name, data: points, smooth: false, connectNulls: false, showSymbol: true, symbolSize: 5, lineStyle: { color, width: 1.8 }, itemStyle: { color } }],
+    })
+    return { rr: make('RR (ms)', 'ms', rr, theme.series[0]), hr: make(t('fields.heartRateBpm'), '/min', hr, theme.series[2]) }
+  }, [current, theme, t])
   if (!trace) return <EmptyState compact icon="activity" title={t('analysis.empty')} text={t('analysis.emptyHint')} />
   const rows: Array<{ key: string; reported: string; computed: string }> = current
     ? [
@@ -63,11 +66,31 @@ export function AnalysisTab({ exam, traces, selectedId, onSelectTrace }: { exam:
       <div className="note-strip info">
         <p>{t('analysis.disclaimer')}</p>
       </div>
-      {trace.reconstructed ? <p className="muted small">{t('analysis.reconstructedHint')}</p> : null}
+      {trace.reconstructed ? <p className="muted small">{t('analysis.reconstructedHint')}</p> : trace.source === 'pdf_vector' ? <p className="muted small">{t('traces.vectorNotice')}</p> : null}
       {query.isPending ? <LoadingLine label={t('common:state.loading')} /> : null}
       {query.isError ? <p className="field-error">{errorMessage(query.error, t, 'ecg')}</p> : null}
       {current ? (
         <>
+          <Panel title={t('analysis.quickOverview')} actions={<Badge tone="neutral">{t('trace.lead')} {current.lead}</Badge>}>
+            <dl className="ecg-metrics ecg-analysis-metrics">
+              <div className="ecg-metric"><dt>{t('analysis.rows.hrMean')}</dt><dd>{value(current.hrMean, '/min')}</dd></div>
+              <div className="ecg-metric"><dt>{t('analysis.hrRange')}</dt><dd>{current.hrMin != null && current.hrMax != null ? `${formatNumber(current.hrMin)} – ${formatNumber(current.hrMax)} /min` : '-'}</dd></div>
+              <div className="ecg-metric"><dt>{t('analysis.rows.beats')}</dt><dd>{formatNumber(current.beats)}</dd></div>
+              <div className="ecg-metric"><dt>{t('analysis.rows.coverage')}</dt><dd>{formatNumber(Math.round(current.coverage * 100))} %</dd></div>
+            </dl>
+          </Panel>
+          {current.rrMs.length > 1 ? (
+            <div className="ecg-analysis-charts">
+              <Panel title={t('analysis.heartRateTrace')}>
+                <p className="muted small">{t('analysis.heartRateTraceHint')}</p>
+                <EChart option={charts.hr} height={240} ariaLabel={t('analysis.heartRateTrace')} />
+              </Panel>
+              <Panel title={t('analysis.tachogram')}>
+                <p className="muted small">{t('analysis.rrTraceHint')}</p>
+                <EChart option={charts.rr} height={240} ariaLabel={t('analysis.tachogram')} />
+              </Panel>
+            </div>
+          ) : null}
           <div className="table-wrap">
             <table className="table dense ecg-analysis-table">
               <caption className="sr-only">{t('analysis.title')}</caption>
@@ -97,12 +120,6 @@ export function AnalysisTab({ exam, traces, selectedId, onSelectTrace }: { exam:
             </table>
           </div>
           {current.beats === 0 ? <p className="muted small">{t('analysis.noBeats')}</p> : null}
-          {current.rrMs.length > 1 ? (
-            <section className="stack">
-              <h4 className="eyebrow">{t('analysis.tachogram')}</h4>
-              <EChart option={option} height={240} ariaLabel={t('analysis.tachogram')} />
-            </section>
-          ) : null}
           <p className="muted tiny">{t('analysis.method', { version: current.version })}</p>
         </>
       ) : null}

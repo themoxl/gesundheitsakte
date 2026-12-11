@@ -1,15 +1,16 @@
 /** Create / edit form of an examination (right sidebar "Details" tab). The assessment is copied verbatim. */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
+import { bodyKeys } from '@/core/body/api'
 import { todayIso } from '@/core/format'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Button, DateInput, Field, Input, PersonBadge, Select, Textarea, useToast } from '@/core/ui'
 import {
   createProcedure,
   invalidFields,
   KINDS,
-  listProviders,
   procedureKeys,
   updateProcedure,
   type Procedure,
@@ -28,11 +29,11 @@ interface FormState {
   note: string
 }
 
-function initialState(procedure: Procedure | null): FormState {
+function initialState(procedure: Procedure | null, defaults?: Pick<FormState, 'kind' | 'title' | 'bodyRegion'>): FormState {
   return {
-    kind: procedure?.kind ?? 'mri',
-    title: procedure?.title ?? '',
-    bodyRegion: procedure?.bodyRegion ?? '',
+    kind: procedure?.kind ?? defaults?.kind ?? 'mri',
+    title: procedure?.title ?? defaults?.title ?? '',
+    bodyRegion: procedure?.bodyRegion ?? defaults?.bodyRegion ?? '',
     performedOn: procedure?.performedOn ?? todayIso(),
     providerId: procedure?.providerId ?? '',
     providerText: procedure?.providerText ?? '',
@@ -49,17 +50,17 @@ export interface ProcedureFormProps {
   personName: string
   personColor?: string | null
   procedure: Procedure | null
+  defaults?: Pick<FormState, 'kind' | 'title' | 'bodyRegion'>
   onSaved: (procedure: Procedure) => void
   onCancel: () => void
 }
 
-export function ProcedureForm({ personId, personName, personColor, procedure, onSaved, onCancel }: ProcedureFormProps) {
+export function ProcedureForm({ personId, personName, personColor, procedure, defaults, onSaved, onCancel }: ProcedureFormProps) {
   const { t } = useTranslation('procedures')
   const queryClient = useQueryClient()
   const toast = useToast()
-  const [form, setForm] = useState<FormState>(() => initialState(procedure))
+  const [form, setForm] = useState<FormState>(() => initialState(procedure, defaults))
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
-  const providers = useQuery({ queryKey: procedureKeys.providers, queryFn: listProviders, staleTime: 300_000 })
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -78,8 +79,12 @@ export function ProcedureForm({ personId, personName, personColor, procedure, on
       return procedure ? updateProcedure(procedure.id, body) : createProcedure({ ...body, personId })
     },
     onSuccess: async (saved) => {
-      await queryClient.invalidateQueries({ queryKey: procedureKeys.all })
-      await queryClient.invalidateQueries({ queryKey: ['thea'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: procedureKeys.all }),
+        queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ['timeline'] }),
+        queryClient.invalidateQueries({ queryKey: ['thea'] }),
+      ])
       toast(t('common:state.saved'))
       onSaved(saved)
     },
@@ -117,18 +122,12 @@ export function ProcedureForm({ personId, personName, personColor, procedure, on
         <Input value={form.bodyRegion} onChange={(e) => set('bodyRegion', e.target.value)} maxLength={200} />
       </Field>
       <Field label={t('fields.provider')}>
-        <Select
-          value={form.providerId}
-          onChange={(e) => set('providerId', e.target.value)}
-          placeholder={t('hints.noProvider')}
-          options={(providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))}
+        <ProviderPicker
+          providerId={form.providerId}
+          text={form.providerText}
+          onChange={(choice) => setForm((f) => ({ ...f, providerId: choice.providerId, providerText: choice.text }))}
         />
       </Field>
-      {!form.providerId && (
-        <Field label={t('fields.providerText')}>
-          <Input value={form.providerText} onChange={(e) => set('providerText', e.target.value)} maxLength={200} />
-        </Field>
-      )}
       <Field label={t('fields.indication')}>
         <Textarea rows={2} value={form.indication} onChange={(e) => set('indication', e.target.value)} />
       </Field>

@@ -31,7 +31,13 @@ export interface NotesPanelProps {
 
 const FILTER_THRESHOLD = 5
 
-export function NotesPanel({ targetType, targetId, anchor = null, canWrite = true, compact = false, onAnchorClick }: NotesPanelProps) {
+export function NotesPanel(props: NotesPanelProps) {
+  // A draft belongs to its original target. Switching a selected record (or person)
+  // must never carry an unsaved draft or filters into another medical record.
+  return <TargetNotesPanel key={`${props.targetType}:${props.targetId}`} {...props} />
+}
+
+function TargetNotesPanel({ targetType, targetId, anchor = null, canWrite = true, compact = false, onAnchorClick }: NotesPanelProps) {
   const { t } = useTranslation('notes')
   const [level, setLevel] = useState<NoteLevel | 'all'>('all')
   const [tag, setTag] = useState('')

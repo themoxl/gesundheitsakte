@@ -19,6 +19,11 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and create your first accoun
 - [HTTPS and local network access](docs/deploy/https.md)
 - [Backup and restore](docs/deploy/backups.md)
 - [Home Assistant](docs/home-assistant.md)
+- [Vital signs and health trends](docs/vitals-trends.md) (German)
+
+## Android app
+
+[`android/`](android/README.md) (German) contains a lean Android app (Android 10 or later). It shows your own server's web app full screen and adds an app lock, camera and file picker for uploads, and downloads to the Downloads folder. It stores no health data.
 
 ## Privacy and licence
 

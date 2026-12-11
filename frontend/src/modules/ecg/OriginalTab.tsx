@@ -53,6 +53,7 @@ export function OriginalTab({
   const [docId, setDocId] = useState<string>(focused?.documentId ?? '')
   const [pageNo, setPageNo] = useState(focused?.pageNo ?? 1)
   const [zoom, setZoom] = useState(1)
+  const [marking, setMarking] = useState(false)
   const [selection, setSelection] = useState<Shape | null>(null)
   const [drag, setDrag] = useState<Shape | null>(null)
   const start = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null)
@@ -78,7 +79,7 @@ export function OriginalTab({
     return { x: clamp((event.clientX - box.left) / (box.width || 1)), y: clamp((event.clientY - box.top) / (box.height || 1)) }
   }
   const down = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
+    if (!marking || event.button !== 0) return
     event.currentTarget.setPointerCapture?.(event.pointerId)
     const p = point(event)
     start.current = { ...p, cx: event.clientX, cy: event.clientY }
@@ -122,15 +123,19 @@ export function OriginalTab({
           </Button>
         </div>
         <span className="spacer" />
+        <div className="seg" role="group" aria-label={t('original.mode')}>
+          <button type="button" aria-pressed={!marking} onClick={() => setMarking(false)}>{t('original.navigateMode')}</button>
+          <button type="button" aria-pressed={marking} onClick={() => setMarking(true)}>{t('original.markMode')}</button>
+        </div>
         <Button size="small" variant="ghost" onClick={() => setSelection({ kind: 'rect', x: 0, y: 0, w: 1, h: 1 })}>
           {t('original.selectPage')}
         </Button>
       </div>
-      <p className="muted small">{t('original.hint')}</p>
+      <p className="muted small">{t(marking ? 'original.hint' : 'original.navigateHint')}</p>
       <div className="ecg-sheet-scroll">
         <div className="ecg-sheet paper" style={{ width: `${zoom * 100}%` }}>
           <img src={pageImageUrl(doc.documentId, page, zoom > 1.5 ? 200 : 110)} alt={t('original.pageAlt', { page })} draggable={false} />
-          <div className="ecg-sheet-layer" onPointerDown={down} onPointerMove={move} onPointerUp={up}>
+          <div className="ecg-sheet-layer" data-marking={marking} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { start.current = null; setDrag(null) }}>
             {regions.map((tr) => (
               <button key={tr.id} type="button" className="ecg-region" style={vars(tr.crop!)} title={tr.label} aria-label={tr.label} onPointerDown={(e) => e.stopPropagation()} onClick={() => onOpenTrace(tr.id)}>
                 <span>{tr.reconstructed ? t('original.regionReconstructed') : t('original.regionVector')}</span>

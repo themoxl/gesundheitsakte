@@ -6,14 +6,15 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
+import { bodyKeys } from '@/core/body/api'
 import { formatBytes } from '@/core/format'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { Button, DateInput, Dialog, Field, IconButton, Input, PersonBadge, Select, useToast } from '@/core/ui'
-import { ACCEPT, DOCUMENT_KINDS, documentKeys, uploadDocument, useProvidersLookup, type DocumentKind } from './api'
+import { ACCEPT, documentKeys, UPLOAD_KINDS, uploadDocument, useProvidersLookup, type UploadKind } from './api'
 
 export interface UploadOptions {
   personId: string
-  kind: DocumentKind
+  kind: UploadKind
   title?: string
   documentDate?: string | null
   providerId?: string | null
@@ -44,6 +45,7 @@ export function useUploader() {
     }
     await queryClient.invalidateQueries({ queryKey: documentKeys.all })
     await queryClient.invalidateQueries({ queryKey: ['timeline'] })
+    await queryClient.invalidateQueries({ queryKey: bodyKeys.overview })
     await queryClient.invalidateQueries({ queryKey: ['thea'] })
     return ids
   }
@@ -54,11 +56,11 @@ export interface UploadDialogProps {
   open: boolean
   onClose: () => void
   defaultPersonId: string | null
-  defaultKind?: DocumentKind
+  defaultKind?: UploadKind
   onUploaded?: (ids: string[]) => void
 }
 
-export function UploadDialog({ open, onClose, defaultPersonId, defaultKind = 'lab_report', onUploaded }: UploadDialogProps) {
+export function UploadDialog({ open, onClose, defaultPersonId, defaultKind = 'auto', onUploaded }: UploadDialogProps) {
   const { t } = useTranslation('documents')
   const { persons } = useActivePerson()
   const writable = persons.filter((p) => p.canWrite)
@@ -67,7 +69,7 @@ export function UploadDialog({ open, onClose, defaultPersonId, defaultKind = 'la
   const picker = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
   const [personId, setPersonId] = useState('')
-  const [kind, setKind] = useState<DocumentKind>(defaultKind)
+  const [kind, setKind] = useState<UploadKind>(defaultKind)
   const [title, setTitle] = useState('')
   const [documentDate, setDocumentDate] = useState<string | null>(null)
   const [providerId, setProviderId] = useState('')
@@ -160,8 +162,8 @@ export function UploadDialog({ open, onClose, defaultPersonId, defaultKind = 'la
           )}
         </div>
         <div className="field-row">
-          <Field label={t('fields.kind')}>
-            <Select value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)} options={DOCUMENT_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
+          <Field label={t('fields.kind')} hint={kind === 'auto' ? t('upload.autoHint') : undefined}>
+            <Select value={kind} onChange={(e) => setKind(e.target.value as UploadKind)} options={UPLOAD_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
           </Field>
           <Field label={t('fields.date')}>
             <DateInput value={documentDate} onValueChange={setDocumentDate} />

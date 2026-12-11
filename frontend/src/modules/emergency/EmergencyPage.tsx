@@ -106,7 +106,7 @@ function OnlineEmergencyPage() {
           {
             id: 'notes',
             content: profileId ? (
-              <NotesPanel targetType="emergency_profile" targetId={profileId} canWrite={person.canWrite ?? false} />
+              <NotesPanel key={profileId} targetType="emergency_profile" targetId={profileId} canWrite={(person.canWrite ?? false) && !offlineSavedAt} />
             ) : (
               <p className="muted small">{t('notesAfterSave')}</p>
             ),

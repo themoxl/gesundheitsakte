@@ -26,7 +26,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.documents.contract import DOCUMENT_KINDS
+from app.core.documents.contract import DOCUMENT_KINDS, KIND_AUTO
 from app.core.documents.files import remove_file
 from app.core.documents.service import UnsupportedDocument, store_document
 from app.core.jobs.contract import JobContext
@@ -82,7 +82,7 @@ def load_settings(session: Session) -> InboxSettings:
     return InboxSettings(
         enabled=get_setting(session, "documents.inbox_enabled", default=False) is True,
         interval=int(interval) if isinstance(interval, int) else 60,
-        kind=kind if kind in DOCUMENT_KINDS else "other",
+        kind=kind if kind in DOCUMENT_KINDS or kind == KIND_AUTO else "other",
     )
 
 
@@ -91,7 +91,7 @@ def save_settings(session: Session, *, enabled: bool | None, interval: int | Non
     if interval is not None:
         set_setting(session, "documents.inbox_interval", max(MIN_INTERVAL, min(int(interval), MAX_INTERVAL)))
     if kind is not None:
-        if kind not in DOCUMENT_KINDS:
+        if kind not in DOCUMENT_KINDS and kind != KIND_AUTO:
             raise ValueError("unknown document kind")
         set_setting(session, "documents.inbox_kind", kind)
     if enabled is not None:

@@ -194,6 +194,10 @@
     "imageType": "Bildart"
   },
   "notes": {
+    "scope": "Notizen zu",
+    "study": "Gesamte Untersuchung",
+    "series": "Aktuelle Serie: {{label}}",
+    "hint": "Für allgemeine Gedanken und Fragen. Kommentare und Markierungen am Bild bleiben im Tab Kommentare.",
     "noSeries": "Keine Serie gewählt",
     "anchorNone": "Die Schicht wird noch geladen.",
     "pointSet": "Punkt bei {{x}} % / {{y}} %"

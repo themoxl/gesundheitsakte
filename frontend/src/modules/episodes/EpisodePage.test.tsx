@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { modules } from '@/core/registry'
 import { installFakeApi } from '@/test/fakeApi'
@@ -62,6 +62,24 @@ describe('episodes module', () => {
     expect(await screen.findByText('Erkältung', {}, { timeout: 10000 })).toBeInTheDocument()
     expect(screen.getByText('läuft')).toBeInTheDocument()
     expect(screen.getAllByText('39,4 °C').length).toBe(2)
+  })
+
+  it('stores the notes on the selected symptom and keeps episode notes separate', async () => {
+    const api = installFakeApi({ 'GET /api/v1/episodes/e1/detail': () => fakeDetail() })
+    renderApp('/episodes/e1')
+    await screen.findByRole('heading', { name: 'Fieber' }, { timeout: 10000 })
+    fireEvent.click(screen.getByRole('row', { name: /Husten/ }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Notizen' }))
+    const editor = await screen.findByRole('form', { name: 'Neue Notiz' })
+    fireEvent.change(within(editor).getByRole('textbox', { name: /Notiz schreiben/ }), { target: { value: 'Demo-Frage zum Symptom' } })
+    fireEvent.click(within(editor).getByRole('button', { name: 'Notiz speichern' }))
+    await waitFor(() => expect(api.calls.find((c) => c.path === '/api/v1/notes' && c.method === 'POST')?.body).toMatchObject({ targetType: 'episode_symptom', targetId: 's1', text: 'Demo-Frage zum Symptom' }))
+    fireEvent.click(screen.getByRole('row', { name: /39,4/ }))
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'observation' && c.query.get('target_id') === 'o2')).toBe(true))
+    fireEvent.click(screen.getByRole('row', { name: /Fiebersaft/ }))
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'episode_administration' && c.query.get('target_id') === 'a1')).toBe(true))
+    fireEvent.click(screen.getByRole('tab', { name: 'Episodennotizen' }))
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'episode' && c.query.get('target_id') === 'e1')).toBe(true))
   })
 
   it('builds a time-axis chart with administration marks and symptom rows, no zones', () => {

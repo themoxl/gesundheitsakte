@@ -90,7 +90,7 @@
     "month": "Month",
     "monthHint": "Format YYYY-MM, e.g. 2023-05",
     "year": "Year",
-    "provider": "Practice (address book)",
+    "provider": "Practice / doctor",
     "providerNone": "– none –",
     "providerName": "Practice / doctor (free text)",
     "document": "Document",
@@ -137,7 +137,8 @@
   },
   "notes": {
     "lastEntry": "Notes on the last entry of this rule",
-    "onlyEntries": "Notes belong to entries. Record an entry first."
+    "onlyEntries": "Notes belong to entries. Record an entry first.",
+    "bonusEntry": "Notes for the documented dental check-up"
   },
   "empty": {
     "status": "No applicable rules.",

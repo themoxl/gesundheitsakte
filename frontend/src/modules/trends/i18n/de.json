@@ -1,0 +1,28 @@
+{
+  "nav": {"title": "Gesundheitsverläufe"},
+  "intro": "Vitalwerte, dokumentierte EKG-Untersuchungen und das Gesundheitsjournal im zeitlichen Zusammenhang, für die gewählte Person.",
+  "navigation": "Vitalwerte & Herz wählen",
+  "groups": {"label": "Messwertgruppe", "all": "Alle", "circulation": "Herz & Kreislauf", "respiration": "Atmung", "body": "Körper", "empty": "Keine Messwerte dieser Gruppe im gewählten Zeitraum"},
+  "period": {"label": "Zeitraum", "7": "7 Tage", "30": "30 Tage", "90": "90 Tage", "365": "1 Jahr", "previous": "Vorheriger Zeitraum", "next": "Nächster Zeitraum", "end": "Bis", "today": "Heute"},
+  "metrics": {"systolic": "Systolisch", "diastolic": "Diastolisch", "pulse": "Puls", "restingPulse": "Ruhepuls", "spo2": "Sauerstoffsättigung", "respiratoryRate": "Atemfrequenz", "temperature": "Temperatur", "weight": "Gewicht", "height": "Körpergröße", "bmi": "BMI", "ecgHeartRate": "Herzfrequenz aus EKG"},
+  "panels": {"bp": "Blutdruck", "pulse": "Puls und EKG", "spo2": "Sauerstoffsättigung", "respiratoryRate": "Atemfrequenz", "temperature": "Temperatur", "weight": "Gewicht", "height": "Körpergröße", "bmi": "BMI", "ecg": "EKG-Tage", "journal": "Journal-Ereignisse"}, "ecgCard": "EKG-Untersuchungen",
+  "chartTitle": "Gemeinsame Zeitachse", "chartLabel": "Vitalwerte, EKG-Tage und Journal-Ereignisse auf einer gemeinsamen Zeitachse", "chartHint": "Rauten markieren EKGs. Klicke einen Messpunkt oder Ereignistag für die Details oder wähle ein Datum. Fehlende Tage bleiben Lücken.",
+  "mean": "Tagesmittel", "range": "Min–Max", "metric": "Messwert", "date": "Datum", "days": "Tage", "measurements_one": "{{count}} Messung", "measurements_other": "{{count}} Messungen", "examCount_one": "{{count}} Untersuchung", "examCount_other": "{{count}} Untersuchungen", "coverage": "Vitalwerte an {{measured}} von {{days}} Tagen", "noValues": "Keine Messung", "unavailable": "Nicht geladen", "noPerson": "Bitte eine Person auswählen", "partialError": "Nicht alle Daten konnten geladen werden.", "retry": "Erneut versuchen",
+  "day": {"title": "Ausgewählter Tag", "choose": "Tag auswählen", "openDetails": "Tagesdetails öffnen", "measurements": "Vitalwerte an diesem Tag", "ecgs": "EKG-Untersuchungen an diesem Tag", "noEcg": "Kein EKG erfasst.", "openArchive": "Zum EKG-Archiv", "disclaimer": "EKG-Daten sind dem Untersuchungstag zugeordnet. Die Ansicht zeigt zeitliches Zusammentreffen, keine Ursache, Diagnose oder medizinische Bewertung.", "sourceHint": "Öffne die einzelnen Datensätze, um die Originalmessungen und ihre Herkunft einzusehen.", "noSources": "Keine verknüpften Datensätze an diesem Tag.", "noteHint": "Notizen gehören zu einem konkreten Datensatz. Für eine allgemeine Notiz zum Tag kannst du im Journal einen Eintrag anlegen.", "noteTarget": "Notiz zu", "chooseRecord": "Datensatz auswählen", "addDayNote": "Tagesnotiz im Journal erfassen", "measurementNotes": "Notizen zu Messwerten", "measurementNoteHint": "Wähle die Messart und anschließend den einzelnen Messwert, um seine Notizen anzusehen oder zu ergänzen."},
+  "window": {"title": "Vitalwerte rund um das EKG", "before": "Bis zu 7 Tage davor", "after": "Bis zu 7 Tage danach", "outside": "Außerhalb des Zeitraums", "hint": "Messwertmittel in den angezeigten Zeitabschnitten, ohne den EKG-Tag. Nur vorhandene Messungen; bei kürzerem Zeitraum wird das sichtbare Fenster verwendet."},
+  "empty": {"title": "Keine Messungen, EKGs oder Ereignisse in diesem Zeitraum", "text": "Wähle einen früheren oder größeren Zeitraum oder erfasse neue Daten in Vitalwerte, Herz & EKG oder Gesundheitsjournal.", "expand": "Ein Jahr anzeigen", "error": "Keine Daten zur Anzeige geladen", "errorText": "Versuche es erneut oder ändere den Zeitraum."},
+  "method": "Tagesmittel aus bestätigten Vitalwerten; die Übersicht berechnet das ungefähre Periodenmittel aus Tagesmitteln, gewichtet nach Messanzahl. Min–Max stammen aus den einzelnen Messungen. EKG-Herzfrequenzen sind separat dokumentierte Befundwerte und werden nicht in die Puls-Statistik eingerechnet.",
+  "examTitle": "EKG-Untersuchungen im Zeitraum", "limited": "{{shown}} von {{total}} EKGs angezeigt. Wähle einen kürzeren Zeitraum.", "openVitals": "Zu Vitalwerte",
+  "journal": {
+    "card": "Gesundheitsjournal", "count_one": "{{count}} Ereignis", "count_other": "{{count}} Ereignisse",
+    "dayEvents": "Gesundheitsjournal an diesem Tag", "noEvents": "Keine Ereignisse erfasst.", "open": "Zum Gesundheitsjournal",
+    "marking": "Journal-Markierung", "createDay": "Tag im Journal markieren", "markPeriod": "Zeitraum markieren", "dayMarkHint": "Die Auswahl umfasst ganze Kalendertage. Genaue Uhrzeiten kannst du im Journal eintragen.",
+    "from": "Erster Tag", "until": "Letzter Tag", "createPeriod": "Zeitraum im Journal erfassen",
+    "markHint": "Wähle die beiden Kalendertage über die Datumsfelder oder klicke den letzten Tag in der Grafik an. Die Markierung umfasst ganze Tage; genaue Uhrzeiten kannst du im Journal eintragen.",
+    "chartHint": "Kreise markieren Tage mit Journal-Ereignissen. Farbflächen zeigen Tage, die von einem Zeitabschnitt berührt werden; sie zeigen keine genaue Uhrzeit.",
+    "limited": "{{shown}} von {{total}} Journal-Ereignissen angezeigt. Wähle einen kürzeren Zeitraum.",
+    "documents_one": "{{count}} verknüpftes Dokument", "documents_other": "{{count}} verknüpfte Dokumente",
+    "kinds": {"sport": "Bewegung / Sport", "sleep": "Schlaf", "stress": "Stress", "coffee": "Kaffee", "meal": "Mahlzeit", "medication": "Medikament", "illness": "Erkrankung", "observation": "Beobachtung", "other": "Sonstiges"},
+    "sources": {"manual": "Manuell", "apple": "Apple Health", "healthConnect": "Health Connect", "homeAssistant": "Home Assistant", "other": "Andere Quelle"}
+  }
+}

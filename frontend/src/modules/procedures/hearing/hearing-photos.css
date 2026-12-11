@@ -1,0 +1,75 @@
+/* Photo side of the hearing page. Tokens only. */
+.proc-hearing-photos { gap: var(--space-3); }
+
+.proc-hearing-thumbs { display: flex; gap: var(--space-2); overflow-x: auto; padding: 2px 2px 4px; }
+.proc-hearing-thumb {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 68px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+}
+.proc-hearing-thumb:hover { border-color: var(--line-strong); }
+.proc-hearing-thumb[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+.proc-hearing-thumb-img {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--stage);
+  color: var(--muted);
+}
+.proc-hearing-thumb-img img { width: 100%; height: 100%; object-fit: cover; }
+.proc-hearing-thumb-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.proc-hearing-thumb-label { display: inline-flex; align-items: center; gap: 4px; }
+.proc-hearing-thumb-label .badge { padding: 0 4px; font-size: var(--fs-xs); }
+.proc-hearing-thumb-label svg { width: 13px; height: 13px; color: var(--info); }
+
+.proc-hearing-photo { gap: var(--space-3); }
+.proc-hearing-photo-actions { gap: var(--space-2); min-height: 32px; }
+.proc-hearing-photo-bar { gap: var(--space-2); }
+.proc-hearing-zoom { gap: 2px; }
+.proc-hearing-zoom-value { justify-content: center; min-width: 3.2rem; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.proc-hearing-noai { flex: 1 1 14rem; }
+.proc-hearing-ready { gap: var(--space-2); }
+.proc-hearing-photo-status { align-items: center; margin: 0; }
+.proc-hearing-photo-status .spinner { border-top-color: var(--info); }
+
+.proc-hearing-viewport {
+  min-height: 16rem;
+  max-height: max(16rem, calc(100dvh - var(--topbar-h) - var(--page-head-h) - 15rem));
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--stage);
+}
+.proc-hearing-viewport[data-busy] { border-color: var(--info); }
+.proc-hearing-viewport > :is(.empty, .loading-line) { margin: var(--space-4); }
+.proc-hearing-image { display: block; max-width: none; height: auto; margin-inline: auto; }
+.proc-hearing-pages { display: grid; gap: var(--space-3); }
+.proc-hearing-page { background: var(--paper); }
+
+/* Side by side the suggestion is already next to the photo; "Werte prüfen" only switches the view on a phone. */
+@container proc-hearing (min-width: 720px) {
+  .proc-hearing-show-values { display: none; }
+}
+@container proc-hearing (max-width: 719px) {
+  .proc-hearing-viewport { max-height: 72dvh; }
+}
+.proc-hearing-record { gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line2); border-radius: var(--radius); }

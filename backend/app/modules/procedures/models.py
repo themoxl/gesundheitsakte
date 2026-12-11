@@ -7,8 +7,9 @@ Report documents and imaging studies are core links: ``procedure --report--> doc
 from __future__ import annotations
 
 from datetime import date
+from typing import Any
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base, IdMixin, PersonOwnedMixin, TimestampMixin
@@ -29,3 +30,4 @@ class Procedure(IdMixin, PersonOwnedMixin, TimestampMixin, Base):
     findings_summary: Mapped[str | None] = mapped_column(Text)  # verbatim "Beurteilung" from the report
     note: Mapped[str | None] = mapped_column(Text)
     origin: Mapped[str] = mapped_column(String(16), default="manual")  # manual | capture
+    hearing_measurements: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), deferred=True)

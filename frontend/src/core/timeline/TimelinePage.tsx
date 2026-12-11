@@ -1,19 +1,22 @@
 /**
  * Timeline (docs/design.md §3 "Zeitleiste"): person view (colour per module) or family view (colour per person),
- * year headings with sticky month headings, module filter + year list in the left slot, year-wise range loading,
+ * calendar axis in the main area, module filter + year list in the left slot, year-wise range loading,
  * details · source · notes of the selected entry on the right.
  */
 import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
-import { formatDate, formatDateTime } from '@/core/format'
+import { BODY_SIDES, isBodySide, useBodyOverview } from '@/core/body/api'
+import { bodyAreaLabel, bodyTimelineLink, UNASSIGNED_BODY_AREA, type TimelineBodyFilter } from '@/core/body/links'
+import { formatDate } from '@/core/format'
 import { uiLocale } from '@/core/i18n'
 import { ContextPanel, Page, SidebarSlot } from '@/core/layout/Portals'
 import { useActivePerson, type Person } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
-import { Button, Checkbox, EmptyState, LoadingLine, PersonBadge, personColorVar } from '@/core/ui'
+import { Badge, Button, Checkbox, EmptyState, Field, LoadingLine, PersonBadge, personColorVar, Select } from '@/core/ui'
 import { useTimelineEvents, useTimelineOverview, yearStart, type TimelineEvent, type TimelineMode } from './api'
+import { TimelineAxis, groupByMonth } from './TimelineAxis'
 import { TimelineDetails, TimelineNotes, TimelineSource } from './TimelineContext'
 import './timeline.css'
 
@@ -25,52 +28,35 @@ export function moduleColor(module: string, token?: string | null): string {
   return `var(--chart-${(hash % 6) + 1})`
 }
 
-interface MonthGroup {
-  key: string
-  items: TimelineEvent[]
-}
-interface YearGroup {
-  year: number
-  months: MonthGroup[]
-}
-
-/** Events (newest first) -> years -> months, in local time. */
-export function groupByYear(events: TimelineEvent[]): YearGroup[] {
-  const years: YearGroup[] = []
-  for (const event of events) {
-    const date = new Date(event.at)
-    const year = date.getFullYear()
-    const key = `${year}-${String(date.getMonth() + 1).padStart(2, '0')}`
-    let group = years[years.length - 1]
-    if (!group || group.year !== year) {
-      group = { year, months: [] }
-      years.push(group)
-    }
-    let month = group.months[group.months.length - 1]
-    if (!month || month.key !== key) {
-      month = { key, items: [] }
-      group.months.push(month)
-    }
-    month.items.push(event)
-  }
-  return years
-}
-
 const isoDate = (value: string | null | undefined) => (value ? value.slice(0, 10) : null)
 
 export default function TimelinePage() {
   const { t } = useTranslation('timeline')
   const navigate = useNavigate()
+  const [query] = useSearchParams()
   const { person, personId, persons } = useActivePerson()
   const [mode, setMode] = useState<TimelineMode>('person')
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pickedDate, setPickedDate] = useState<{ month: string; day?: number } | null>(null)
   const [jumpYear, setJumpYear] = useState<number | null>(null)
   const scopeId = mode === 'person' ? personId : null
+  const bodyArea = query.get('bodyArea') || undefined
+  const bodySystem = query.get('bodySystem') || undefined
+  const rawSide = query.get('bodySide')
+  const bodySide = isBodySide(rawSide) ? rawSide : undefined
+  const bodyFilter: TimelineBodyFilter = { area: bodyArea, system: bodySystem, side: bodySide }
+  const bodyFiltered = Boolean(bodyArea || bodySystem || bodySide)
+  const body = useBodyOverview(personId, bodyFiltered)
+  const area = body.data?.regions.flatMap((region) => region.areas).find((item) => item.id === bodyArea)
+  const system = body.data?.systems.find((item) => item.id === bodySystem)
+  const areaLabel = bodyArea === UNASSIGNED_BODY_AREA
+    ? t('body:overview.unassigned')
+    : bodyArea && bodyAreaLabel(body.data, bodyArea, (list, count) => t('body:filter.areasMore', { list, count }))
+  const systemLabel = system?.label ?? bodySystem
 
-  const overview = useTimelineOverview(mode, scopeId)
-  const first = overview.data?.first ?? null
-  const timeline = useTimelineEvents(mode, scopeId, first)
+  const overview = useTimelineOverview(mode, scopeId, bodyFilter)
+  const timeline = useTimelineEvents(mode, scopeId, bodyFilter, overview.data, overview.isPending)
   const { events, loadedFrom, hasNextPage, isFetchingNextPage, fetchNextPage, jumpTo } = timeline
 
   const moduleCounts = useMemo(() => {
@@ -81,31 +67,37 @@ export default function TimelinePage() {
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([module, count]) => ({ module, count }))
   }, [overview.data, events])
   const visible = useMemo(() => events.filter((e) => !hidden.has(e.module)), [events, hidden])
-  const groups = useMemo(() => groupByYear(visible), [visible])
-  const selected = events.find((e) => e.id === selectedId) ?? null
+  const months = useMemo(() => groupByMonth(visible), [visible])
+  const monthKeys = [...months.keys()]
+  const month = pickedDate?.month ?? monthKeys[0]
+  const days = months.get(month)
+  const pickedDay = pickedDate?.day
+  const day = pickedDay !== undefined && days?.has(pickedDay) ? pickedDay : days?.keys().next().value
+  const entries = day === undefined ? [] : days?.get(day) ?? []
+  const olderMonth = monthKeys.find((key) => key < month)
+  const newerMonth = monthKeys.findLast((key) => key > month)
+  const selected = entries.find((e) => e.id === selectedId) ?? null
   const personById = (id: string) => persons.find((p) => p.id === id)
   const selectedPerson = selected ? personById(selected.personId) : undefined
 
   // Reset selection and a pending year jump when the scope changes
   useEffect(() => {
     setSelectedId(null)
+    setPickedDate(null)
     setJumpYear(null)
-  }, [mode, personId])
+  }, [mode, personId, bodyArea, bodySystem, bodySide])
 
-  // Year jump: load back to that year (one request), then scroll to its heading
+  // Year jump: load back to that year in one request and show its latest visible month.
   useEffect(() => {
-    if (jumpYear === null) return
+    if (jumpYear === null || isFetchingNextPage) return
     const loaded = loadedFrom ? new Date(loadedFrom) <= yearStart(jumpYear) : false
-    if (!loaded && hasNextPage) {
-      if (!isFetchingNextPage) {
-        jumpTo(jumpYear)
-        void fetchNextPage()
-      }
-      return
-    }
-    document.getElementById(`tl-year-${jumpYear}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+    if (!loaded && hasNextPage) return
+    const target = [...months.keys()].find((key) => key.startsWith(`${jumpYear}-`))
+    setPickedDate({ month: target ?? `${jumpYear}-01` })
+    setSelectedId(null)
     setJumpYear(null)
-  }, [jumpYear, loadedFrom, hasNextPage, isFetchingNextPage, fetchNextPage, jumpTo])
+    document.getElementById('tl-axis')?.scrollIntoView?.({ block: 'nearest' })
+  }, [jumpYear, loadedFrom, hasNextPage, isFetchingNextPage, months])
 
   useTheaContext({
     module: 'timeline',
@@ -116,15 +108,28 @@ export default function TimelinePage() {
     viewText: mode === 'family' ? `${t('nav.title')} › ${t('family')}` : t('nav.title'),
   })
 
-  const monthLabel = (key: string) =>
-    new Intl.DateTimeFormat(uiLocale(), { month: 'long', year: 'numeric' }).format(new Date(`${key}-15T12:00:00`))
-  const toggle = (module: string) =>
+  const selectDate = (month: string, day?: number) => {
+    setPickedDate({ month, day })
+    setSelectedId(null)
+  }
+  const selectYear = (year: number) => {
+    setJumpYear(year)
+    if (hasNextPage && loadedFrom && new Date(loadedFrom) > yearStart(year)) {
+      jumpTo(year)
+      void fetchNextPage().then((result) => {
+        if (result.isFetchNextPageError) setJumpYear((current) => current === year ? null : current)
+      })
+    }
+  }
+  const toggle = (module: string) => {
+    if (selected?.module === module) setSelectedId(null)
     setHidden((set) => {
       const next = new Set(set)
       if (next.has(module)) next.delete(module)
       else next.add(module)
       return next
     })
+  }
   const open = (event: TimelineEvent) => {
     if (event.url) navigate(event.url)
   }
@@ -136,10 +141,12 @@ export default function TimelinePage() {
   }
   const color = (event: TimelineEvent, owner?: Person) =>
     mode === 'family' ? personColorVar(owner?.color) : moduleColor(event.module, event.color)
+  const timeFormatter = new Intl.DateTimeFormat(uiLocale(), { hour: '2-digit', minute: '2-digit' })
 
   const needsPerson = mode === 'person' && !personId
   const loading = !needsPerson && timeline.isPending
   const years = overview.data?.years ?? []
+  const emptyTitle = events.length > 0 ? t('allHidden') : hasNextPage ? t('emptyRecent') : bodyFiltered ? t('body:filter.empty') : t('empty')
 
   return (
     <Page
@@ -156,6 +163,27 @@ export default function TimelinePage() {
         </div>
       }
     >
+      {bodyFiltered && (
+        <div className="row wrap tl-body-filter" role="group" aria-label={t('body:view.label')}>
+          <Link className="btn small" to={bodySystem && !bodyArea ? '/body?view=systems' : '/body'}>{t('body:filter.back')}</Link>
+          {areaLabel && <Badge tone="neutral">{t('body:filter.area', { label: areaLabel })}</Badge>}
+          {systemLabel && <Badge tone="neutral">{t('body:filter.system', { label: systemLabel })}</Badge>}
+          {area?.sided ? (
+            <Field label={t('body:assignment.side')} className="tl-body-side">
+              <Select
+                value={bodySide ?? ''}
+                placeholder={t('body:filter.sideAny')}
+                options={BODY_SIDES.map((side) => ({ value: side, label: t(`body:sides.${side}`) }))}
+                onChange={(event) => navigate(bodyTimelineLink({
+                  ...bodyFilter,
+                  side: isBodySide(event.target.value) ? event.target.value : undefined,
+                }))}
+              />
+            </Field>
+          ) : bodySide && <Badge tone="neutral">{t('body:filter.side', { label: t(`body:sides.${bodySide}`) })}</Badge>}
+          <Link className="text-btn" to="/timeline">{t('body:filter.clear')}</Link>
+        </div>
+      )}
       {(moduleCounts.length > 0 || years.length > 0) && (
         <SidebarSlot>
           {moduleCounts.length > 0 && (
@@ -184,7 +212,8 @@ export default function TimelinePage() {
               <ul className="tl-years">
                 {years.map(({ year, count }) => (
                   <li key={year}>
-                    <button type="button" className="tl-year-btn" onClick={() => setJumpYear(year)}>
+                    <button type="button" className="tl-year-btn" aria-current={month?.startsWith(`${year}-`) ? 'date' : undefined}
+                      disabled={loading || isFetchingNextPage} onClick={() => selectYear(year)}>
                       <span>{year}</span>
                       <span className="tl-count">{count}</span>
                     </button>
@@ -210,10 +239,10 @@ export default function TimelinePage() {
       {!loading && !needsPerson && timeline.data && visible.length === 0 && (
         <EmptyState
           icon="timeline"
-          title={events.length > 0 ? t('allHidden') : hasNextPage ? t('emptyRecent') : t('empty')}
-          text={events.length > 0 || hasNextPage ? undefined : t('emptyText')}
+          title={emptyTitle}
+          text={events.length > 0 || hasNextPage || bodyFiltered ? undefined : t('emptyText')}
           action={
-            events.length === 0 && !hasNextPage ? (
+            events.length === 0 && !hasNextPage && !bodyFiltered ? (
               <Link className="btn primary" to="/documents">
                 {t('emptyAction')}
               </Link>
@@ -221,48 +250,38 @@ export default function TimelinePage() {
           }
         />
       )}
-      {groups.length > 0 && (
-        <ol className="timeline tl-timeline">
-          {groups.map((group) => (
-            <li key={group.year} className="tl-year">
-              <h2 className="tl-year-head" id={`tl-year-${group.year}`}>
-                {group.year}
-              </h2>
-              {group.months.map((month) => (
-                <div key={month.key} className="tl-month">
-                  <div className="timeline-month eyebrow">{monthLabel(month.key)}</div>
-                  <ol className="timeline-list">
-                    {month.items.map((event) => {
-                      const owner = personById(event.personId)
-                      return (
-                        <li key={event.id} className="timeline-item" style={{ '--tl-color': color(event, owner) } as CSSProperties}>
-                          <button
-                            type="button"
-                            className="tl-entry"
-                            aria-pressed={selectedId === event.id}
-                            onClick={() => setSelectedId(event.id)}
-                            onDoubleClick={() => open(event)}
-                            onKeyDown={(e) => onEntryKey(e, event)}
-                          >
-                            <span className="tl-entry-head">
-                              <h3>{event.title}</h3>
-                              {mode === 'family' && owner && <PersonBadge name={owner.displayName} color={owner.color} />}
-                            </span>
-                            {event.summary && <p>{event.summary}</p>}
-                            <span className="tl-entry-foot">
-                              <time dateTime={event.at}>{event.precision === 'date' ? formatDate(event.at) : formatDateTime(event.at)}</time>
-                              <span className="tl-module">{t(`modules.${event.module}`, { defaultValue: event.module })}</span>
-                            </span>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ol>
-                </div>
-              ))}
-            </li>
-          ))}
-        </ol>
+      {visible.length > 0 && (
+        <>
+          <TimelineAxis month={month} days={days} selectedDay={day} olderMonth={olderMonth} newerMonth={newerMonth}
+            onMonth={selectDate} onDay={(day) => selectDate(month, day)} color={(event) => color(event, personById(event.personId))} />
+          {day !== undefined ? (
+            <section className="tl-day-entries" aria-labelledby="tl-selected-date">
+              <div className="tl-day-heading" aria-live="polite">
+                <h2 id="tl-selected-date">{formatDate(`${month}-${String(day).padStart(2, '0')}`)}</h2>
+                <span className="muted">{t('axis.entries', { count: entries.length })}</span>
+              </div>
+              <ul className="tl-cards">
+                {entries.map((event) => {
+                  const owner = personById(event.personId)
+                  return (
+                    <li key={event.id} className="tl-card" style={{ '--tl-color': color(event, owner) } as CSSProperties}>
+                      <button type="button" className="tl-card-button" aria-pressed={selected?.id === event.id}
+                        onClick={() => setSelectedId(event.id)} onDoubleClick={() => open(event)} onKeyDown={(e) => onEntryKey(e, event)}>
+                        <span className="tl-card-meta">
+                          <span className="tl-card-module">{t(`modules.${event.module}`, { defaultValue: event.module })}</span>
+                          {event.precision === 'datetime' && <time dateTime={event.at}>{timeFormatter.format(new Date(event.at))}</time>}
+                        </span>
+                        <span className="tl-card-title">{event.title}</span>
+                        {event.summary && <span className="tl-card-summary">{event.summary}</span>}
+                        {mode === 'family' && owner && <PersonBadge name={owner.displayName} color={owner.color} />}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ) : <p className="tl-day-entries muted" role="status">{t('axis.emptyMonth')}</p>}
+        </>
       )}
       {!needsPerson && timeline.data && (
         <div className="tl-more">
@@ -278,7 +297,7 @@ export default function TimelinePage() {
       )}
       {selected && (
         <ContextPanel
-          openOnPhone
+          selectionKey={selected.id}
           tabs={[
             {
               id: 'details',

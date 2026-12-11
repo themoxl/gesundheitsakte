@@ -18,6 +18,7 @@ from app.schemas import EntityRef
 KIND_LABEL_DE = {
     "lab_report": "Laborbefund",
     "letter": "Arztbrief",
+    "examination_report": "Untersuchungsbefund",
     "imaging_report": "Befund Bildgebung",
     "vaccination_record": "Impfpass",
     "prescription": "Rezept",

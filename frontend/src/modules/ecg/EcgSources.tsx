@@ -7,7 +7,7 @@ import { ACCEPT, documentKeys, thumbUrl, uploadDocument } from '@/core/documents
 import { Button, IconButton, Panel, Select } from '@/core/ui'
 import { ecgKeys, linkReport, listDocuments, unlinkReport, type EcgExam } from './api'
 
-export function EcgSources({ exam, canWrite }: { exam: EcgExam; canWrite: boolean }) {
+export function EcgSources({ exam, canWrite, onOpenOriginal }: { exam: EcgExam; canWrite: boolean; onOpenOriginal?: () => void }) {
   const { t } = useTranslation('ecg')
   const client = useQueryClient()
   const picker = useRef<HTMLInputElement>(null)
@@ -28,7 +28,7 @@ export function EcgSources({ exam, canWrite }: { exam: EcgExam; canWrite: boolea
   })
   const options = (documents.data?.items ?? []).filter((doc) => !(exam.reports ?? []).some((r) => r.id === doc.id))
     .map((doc) => ({ value: doc.id, label: doc.title || doc.originalFilename }))
-  return <Panel title={t('sources.title')}>
+  return <Panel title={t('sources.title')} actions={(exam.reports ?? []).length > 0 && onOpenOriginal ? <Button size="small" variant="ghost" icon="document" onClick={onOpenOriginal}>{t('report.openOriginal')}</Button> : undefined}>
     <div className="stack">
       {(exam.reports ?? []).length === 0 && <p className="muted small">{t('sources.empty')}</p>}
       <div className="ecg-report-list">

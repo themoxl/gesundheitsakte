@@ -1,0 +1,10 @@
+{
+  "code": {"bp_systolic": "Systolic blood pressure", "bp_diastolic": "Diastolic blood pressure", "heart_rate": "Heart rate", "heart_rate_resting": "Resting heart rate", "body_temperature": "Temperature"},
+  "period": "Verified measurements from {start} to {end}; n = {count}",
+  "mean": "{name}: mean {value} {unit} from {count} measurements in the selected period [Q1].",
+  "ecg_latest": "The latest recorded ECG in the selected period was on {date} [Q1].",
+  "ecg_fact": "ECG: {title}",
+  "ecg_heart_rate": "Heart rate reported in the selected ECG",
+  "selected_day_mean": "{name}: daily mean on the ECG date ({date})",
+  "fact": {"average": "{name}: mean in period", "minimum": "{name}: minimum in period", "maximum": "{name}: maximum in period", "count": "{name}: number of verified measurements"}
+}

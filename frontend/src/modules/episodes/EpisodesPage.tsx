@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { formatDateTime, formatNumber } from '@/core/format'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { ContextPanel, Page } from '@/core/layout/Portals'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -53,6 +54,7 @@ function CreateEpisodeForm({ personId }: { personId: string }) {
 export default function EpisodesPage() {
   const { t } = useTranslation('episodes')
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const navigate = useNavigate()
   const personId = person?.id ?? null
   const episodes = useQuery({
@@ -73,9 +75,16 @@ export default function EpisodesPage() {
   if (!person) return <EmptyState icon="users" title={t('noPerson')} />
 
   return (
-    <Page title={t('list.title')} actions={<PersonBadge name={person.displayName} color={person.color} />}>
+    <Page title={t('list.title')} actions={
+      <>
+        <PersonBadge name={person.displayName} color={person.color} />
+        {person.canWrite && <Button variant="primary" icon="plus" onClick={openContext}>{t('list.new')}</Button>}
+      </>
+    }>
       {episodes.isPending ? (
         <LoadingLine label={t('common:state.loading')} />
+      ) : episodes.isError ? (
+        <EmptyState error icon="alert" title={t('list.loadError')} text={episodeError(episodes.error, t)} action={<Button onClick={() => episodes.refetch()}>{t('common:actions.retry')}</Button>} />
       ) : (
         <div className="stack">
           <Table<Episode>
@@ -83,7 +92,7 @@ export default function EpisodesPage() {
             rows={items}
             rowKey={(e) => e.id}
             onRowClick={(e) => navigate(`/episodes/${e.id}`)}
-            empty={<EmptyState compact icon="thermometer" title={t('list.empty')} text={t('list.emptyAction')} />}
+            empty={<EmptyState compact icon="thermometer" title={t('list.empty')} action={person.canWrite ? <Button icon="plus" onClick={openContext}>{t('list.emptyAction')}</Button> : undefined} />}
             columns={[
               { key: 'title', header: t('fields.title'), render: (e) => <strong>{e.title}</strong> },
               { key: 'startedAt', header: t('fields.startedAt'), render: (e) => formatDateTime(e.startedAt) },
@@ -109,7 +118,7 @@ export default function EpisodesPage() {
           />
         </div>
       )}
-      <ContextPanel tabs={[{ id: 'details', content: person.canWrite ? <CreateEpisodeForm personId={person.id} /> : <p className="muted small">{t('list.empty')}</p> }]} />
+      <ContextPanel initiallyOpen={false} tabs={[{ id: 'details', content: person.canWrite ? <CreateEpisodeForm key={person.id} personId={person.id} /> : <p className="muted small">{t('list.empty')}</p> }]} />
     </Page>
   )
 }

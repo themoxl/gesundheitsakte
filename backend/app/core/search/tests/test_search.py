@@ -7,11 +7,14 @@ from collections.abc import Callable
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.core.jobs.service import enqueue
 from app.core.search import index
+from app.core.search.plugin import REINDEX_JOB
 from app.plugins import CliContext
-from tests.helpers import create_person, make_pdf, upload
+from tests.helpers import create_person, make_pdf, other_connection_can_write, upload
 
 
 def _search(client: TestClient, q: str, **params: object) -> dict:
@@ -110,6 +113,38 @@ def test_reindex_cli_and_api(
     assert admin_client.post("/api/v1/search/reindex").json() == {"documents": 1, "notes": 0}
     status = admin_client.get("/api/v1/search/status").json()
     assert status["fts"] is True and status["indexed"]["document"] == 1 and "documents" in status["providers"]
+
+
+def test_reindex_job_commits_in_batches_and_is_complete(
+    admin_client: TestClient, person: dict, app: FastAPI, settings: Settings, run_jobs, monkeypatch
+) -> None:
+    """The rebuild releases the write lock between batches (uploads keep working) and still indexes everything."""
+    for number in range(5):
+        upload(admin_client, person["id"], make_pdf([[f"Stapelwort Nummer{number}"]]), f"d{number}.pdf")
+    for number in range(3):
+        admin_client.post(
+            "/api/v1/notes", json={"targetType": "person", "targetId": person["id"], "text": f"Notizwort {number}"}
+        )
+    run_jobs(app)
+    monkeypatch.setattr(index, "REINDEX_BATCH", 2)
+    could_write: list[bool] = []
+    original = index.index_document
+
+    def probed(session: Session, document: object) -> None:
+        could_write.append(other_connection_can_write(settings.db_path))
+        original(session, document)
+
+    monkeypatch.setattr(index, "index_document", probed)
+    with app.state.db.session() as session:
+        enqueue(session, REINDEX_JOB, {}, target=("system", REINDEX_JOB))
+        session.commit()
+    assert run_jobs(app) == 1
+    # batch 1 starts with DELETE (locked), batches 2 and 3 start after a commit
+    assert could_write == [False, False, True, False, True]
+    assert _search(admin_client, "stapelwort")["total"] == 5
+    assert _search(admin_client, "notizwort")["total"] == 3
+    status = admin_client.get("/api/v1/search/status").json()
+    assert status["indexed"] == {"document": 5, "note": 3}
 
 
 def test_reindex_admin_only(admin_client: TestClient, member_client: TestClient) -> None:

@@ -140,7 +140,7 @@
 .img-ki-btn .count { margin-left: var(--space-1); color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* --- right panel tabs --------------------------------------------------------------------------- */
-/* seven tabs: let the side tab strip wrap instead of hiding tabs behind a scroll */
+/* let the side tab strip wrap instead of hiding tabs behind a scroll */
 .context-panel:has(.img-tab) .side-tabs { flex-wrap: wrap; gap: 0; padding: 0 4px; overflow-x: visible; }
 .context-panel:has(.img-tab) .side-tabs [role="tab"] { padding: 9px 6px 8px; gap: 4px; }
 .context-panel:has(.img-tab) .side-tabs .count { padding: 0 4px; }

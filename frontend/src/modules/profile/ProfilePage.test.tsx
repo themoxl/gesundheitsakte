@@ -134,6 +134,13 @@ function routes(overrides: Record<string, (call: { body: unknown }) => unknown> 
 }
 
 describe('profile module', () => {
+  it('opens general notes for the active person without inventing a profile entity', async () => {
+    const api = installFakeApi(routes())
+    renderApp('/profile')
+    const basics = (await screen.findByRole('heading', { name: 'Stammdaten' }, { timeout: 10000 })).closest('section')!
+    fireEvent.click(within(basics).getByRole('button', { name: 'Notizen' }))
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'person' && c.query.get('target_id') === 'p1')).toBe(true))
+  })
   it('declares nav before the emergency overview, route and widget', () => {
     expect(profileModule.id).toBe('profile')
     const nav = profileModule.nav?.[0]

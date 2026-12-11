@@ -13,11 +13,15 @@ export interface TabsProps {
   onChange: (id: string) => void
   side?: boolean
   label?: string
+  /** Optional shared prefix and panel id for a surrounding accessible tabpanel. */
+  idBase?: string
+  panelId?: string
 }
 
-/** `.tabs[role=tablist]` with roving tabindex and arrow keys. Panels: use `tabPanelProps(id)`. */
-export function Tabs({ tabs, active, onChange, side, label }: TabsProps) {
-  const base = useId()
+/** `.tabs[role=tablist]` with roving tabindex and arrow keys. Pass panelId/idBase for linked panels. */
+export function Tabs({ tabs, active, onChange, side, label, idBase, panelId }: TabsProps) {
+  const generated = useId()
+  const base = idBase ?? generated
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const onKey = (event: KeyboardEvent, index: number) => {
     const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
@@ -40,6 +44,7 @@ export function Tabs({ tabs, active, onChange, side, label }: TabsProps) {
           role="tab"
           id={`${base}-${tab.id}`}
           aria-selected={tab.id === active}
+          aria-controls={tab.id === active ? panelId : undefined}
           tabIndex={tab.id === active ? 0 : -1}
           onClick={() => onChange(tab.id)}
           onKeyDown={(e) => onKey(e, index)}

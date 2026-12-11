@@ -1,5 +1,7 @@
 {
-  "nav": { "title": "Untersuchungen" },
+  "nav": {
+    "title": "Untersuchungen"
+  },
   "title": "Untersuchungen und Befunde",
   "noPerson": "Bitte zuerst eine Person anlegen.",
   "new": "Neu",
@@ -77,9 +79,209 @@
     "open": "Im Viewer öffnen",
     "none": "Für diese Person sind keine Bildgebungsstudien importiert."
   },
-  "notes": { "selectFirst": "Erst eine Untersuchung wählen." },
-  "quick": { "label": "Untersuchung", "hint": "Untersuchung mit Befund eintragen" },
+  "hearing": {
+    "open": "Hörmessungen",
+    "create": "Hörtest erfassen",
+    "defaultTitle": "Hör- und Gleichgewichtstests",
+    "defaultRegion": "Ohren",
+    "values": "Messwerte",
+    "enter": "Werte eintragen",
+    "edit": "Werte bearbeiten",
+    "empty": "Noch keine Messwerte",
+    "emptyReading": "Die Werte werden gerade aus dem Foto gelesen.",
+    "emptyWithPhoto": "Lass die Werte aus dem Foto lesen oder trag sie selbst ein.",
+    "emptyWithoutPhoto": "Trag die Werte selbst ein oder füge ein Foto des Ausdrucks hinzu.",
+    "loadError": "Messwerte konnten nicht geladen werden",
+    "loadExaminationError": "Untersuchung konnte nicht geladen werden",
+    "ear": {
+      "right": "Rechtes Ohr",
+      "left": "Linkes Ohr"
+    },
+    "conduction": {
+      "air": "Luftleitung",
+      "bone": "Knochenleitung"
+    },
+    "charts": {
+      "audiogram": "Tonaudiogramm",
+      "teoae": "TEOAE",
+      "caloric": "Kalorische Prüfung",
+      "frequency": "Frequenz (Hz)",
+      "threshold": "dB HL",
+      "chartEar": "Tonaudiogramm – {{ear}}",
+      "noAudiogramEar": "Für dieses Ohr sind keine Messpunkte erfasst.",
+      "values": "Messwerte anzeigen",
+      "reproducibility": "Reproduzierbarkeit (%)",
+      "snr": "Signal-Rausch-Abstand (dB)",
+      "temperature": "Temperatur (°C)",
+      "glp": "GLP (°/s)",
+      "stability": "Stabilität (%)",
+      "peak": "Peak (dB)",
+      "direction": "Richtung (R/L)",
+      "beats": "Schlagzahl",
+      "time": "t (s)",
+      "spontaneous": "Spontannystagmus",
+      "sideDifference": "Seitendifferenz (%)",
+      "directionalPreponderance": "Richtungsüberwiegen (%)",
+      "medium": "Reizmedium",
+      "considered": "Spontannystagmus",
+      "consideredLine": "Spontannystagmus: {{value}}",
+      "fullRange": "Voller Bereich"
+    },
+    "editor": {
+      "title": "Messwerte bearbeiten",
+      "frequencyInput": "Weitere Frequenz (Hz)",
+      "addFrequency": "Frequenz hinzufügen",
+      "invalidFrequency": "Gib eine neue Frequenz zwischen 20 und 20.000 Hz ein.",
+      "invalidNumber": "Bitte prüfe die markierten Messwerte.",
+      "tooManyPoints": "Das Audiogramm kann bis zu 512 Messpunkte enthalten.",
+      "audiogramValue": "{{ear}}, {{conduction}}, {{frequency}} Hz",
+      "earValue": "{{ear}}, {{measurement}}",
+      "caloricValue": "{{ear}}, {{temperature}} °C, {{measurement}}",
+      "rowValue": "{{row}}, {{measurement}}"
+    },
+    "grid": {
+      "ear": {
+        "right": "Rechts",
+        "left": "Links"
+      },
+      "conduction": {
+        "air": "Luft",
+        "bone": "Knochen"
+      },
+      "caption": "Tonaudiogramm: Hörschwelle in dB HL je Frequenz, Ohr und Leitung",
+      "emptyMeans": "Leer heißt: nicht gemessen",
+      "kiCell": "KI-Vorschlag aus dem Foto",
+      "conflict": "Auf dem Foto stehen hier verschiedene Werte ({{values}}). Bitte mit dem Foto vergleichen.",
+      "chartCell": "Aus der Kurve abgelesen – bitte mit dem Foto vergleichen",
+      "chartNote_one": "{{count}} Wert ist nicht als Zahl gedruckt, sondern aus der Kurve abgelesen – bitte mit dem Foto vergleichen.",
+      "chartNote_other": "{{count}} Werte sind nicht als Zahl gedruckt, sondern aus der Kurve abgelesen – bitte jeden mit dem Foto vergleichen.",
+      "temperature": "{{temperature}} °C",
+      "notRecorded": "nicht erfasst",
+      "column": {
+        "direction": "Richtung",
+        "beats": "Schlagzahl",
+        "glp": "GLP",
+        "time": "t"
+      },
+      "unit": {
+        "glp": "°/s",
+        "time": "s"
+      },
+      "row": {
+        "spontaneous": "Spontannystagmus",
+        "sd": "Seitendifferenz",
+        "ru": "Richtungsüberwiegen"
+      },
+      "printed": {
+        "spontaneous": "SPN",
+        "sd": "SD %",
+        "ru": "RU"
+      },
+      "medium": {
+        "air": "Luft",
+        "water": "Wasser"
+      },
+      "considered": {
+        "yes": "berücksichtigt",
+        "no": "nicht berücksichtigt"
+      },
+      "notPrinted": "nicht angegeben"
+    },
+    "view": {
+      "label": "Ansicht",
+      "photo": "Foto",
+      "values": "Werte"
+    },
+    "photos": {
+      "dropTitle": "Foto des Ausdrucks hinzufügen",
+      "dropHint": "Foto oder PDF hierher ziehen oder tippen zum Auswählen",
+      "uploading": "Wird hochgeladen …",
+      "none": "Kein Foto verknüpft",
+      "all": "Fotos",
+      "number": "Foto {{n}}",
+      "fromRecord": "Aus der Akte",
+      "takeOver_one": "Foto übernehmen",
+      "takeOver_other": "{{count}} Fotos übernehmen",
+      "add": "Foto hinzufügen",
+      "fit": "Auf Breite einpassen",
+      "region": "Foto {{n}} des Ausdrucks",
+      "page": "{{title}}, Seite {{page}}"
+    },
+    "read": {
+      "button": "Werte aus diesem Foto lesen",
+      "again": "Noch einmal lesen",
+      "reading": "Werte werden gelesen …",
+      "readingNote": "Die Werte werden aus Foto {{n}} gelesen. Das kann etwas dauern – du kannst weiterarbeiten.",
+      "preparing": "Foto wird vorbereitet …",
+      "noAi": "Zum Lesen der Werte braucht es einen KI-Anbieter.",
+      "noAiLink": "KI einrichten",
+      "ready": "Vorschlag liegt bereit",
+      "readyBadge": "KI",
+      "check": "Werte prüfen",
+      "failed": "Lesen hat nicht geklappt: {{message}}",
+      "failedShort": "Lesen hat nicht geklappt"
+    },
+    "suggestion": {
+      "title": "Vorschlag prüfen",
+      "note": "Vorschlag aus Foto {{n}} · bitte mit dem Foto vergleichen",
+      "noteNoPhoto": "Vorschlag · bitte mit dem Original vergleichen",
+      "hint": "Violett gestrichelte Felder stammen aus dem Foto. Ändere, was nicht stimmt; leere Felder standen nicht darauf.",
+      "nothingFound": "Auf dem Foto wurden keine Messwerte gefunden. Du kannst sie selbst eintragen oder den Vorschlag verwerfen.",
+      "merge": "Übernehmen ergänzt die gespeicherten Werte: gleiche Felder werden ersetzt, alle anderen bleiben.",
+      "photoDate": "Auf dem Foto steht das Datum {{date}}, die Untersuchung hat {{current}}.",
+      "takeDate": "Datum vom Foto übernehmen",
+      "apply": "Übernehmen",
+      "discard": "Verwerfen",
+      "applied": "Werte übernommen",
+      "discarded": "Vorschlag verworfen",
+      "more_one": "Danach wartet noch ein weiterer Vorschlag.",
+      "more_other": "Danach warten noch {{count}} weitere Vorschläge.",
+      "waiting": "Die Werte aus Foto {{n}} sind gelesen.",
+      "show": "Vorschlag anzeigen",
+      "dirtyTitle": "Eingaben verwerfen?",
+      "dirtyText": "Du hast Werte eingetragen, die noch nicht gespeichert sind. Wenn du jetzt den Vorschlag anzeigst, gehen sie verloren. Speicherst du sie zuerst, erscheint der Vorschlag danach von selbst.",
+      "keepEditing": "Weiter bearbeiten",
+      "dirtyConfirm": "Verwerfen und Vorschlag zeigen"
+    },
+    "start": {
+      "intro": "Fotografiere den Ausdruck vom HNO-Arzt oder wähle eine PDF. Danach siehst du Foto und Werte nebeneinander.",
+      "drop": "Foto oder PDF des Ausdrucks",
+      "dropHint": "Hierher ziehen oder tippen zum Auswählen – auch mehrere",
+      "fromRecord": "Schon in der Akte",
+      "moreFromRecord": "Andere Datei aus der Akte",
+      "chooseFromRecord": "Foto aus der Akte wählen",
+      "files": "Ausgewählte Dateien",
+      "remove": "{{name}} entfernen",
+      "date": "Datum der Untersuchung",
+      "dateMissing": "Bitte ein Datum wählen.",
+      "next": "Weiter",
+      "withoutPhoto": "Ohne Foto weiter"
+    },
+    "review": {
+      "date": "Datum laut Ausdruck",
+      "practice": "Praxis laut Ausdruck"
+    },
+    "original": {
+      "open": "Original öffnen",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "previewUnavailable": "Vorschau nicht verfügbar.",
+      "linkFailed": "Ein hochgeladener Befund konnte nicht verknüpft werden."
+    }
+  },
+  "notes": {
+    "selectFirst": "Erst eine Untersuchung wählen."
+  },
+  "quick": {
+    "label": "Untersuchung",
+    "hint": "Untersuchung mit Befund eintragen"
+  },
   "reviewer": {
-    "kiHint": "KI-Vorschlag – bitte mit dem Befundbrief vergleichen. Die Beurteilung muss wörtlich stimmen."
+    "kiHint": "KI-Vorschlag – bitte mit dem Befundbrief vergleichen. Die Beurteilung muss wörtlich stimmen.",
+    "hearingHint": "KI-Vorschlag – bitte jeden Wert mit dem Foto vergleichen. Leere Felder standen nicht auf dem Foto."
+  },
+  "errors": {
+    "invalid_measurements": "Einige Werte lassen sich so nicht speichern. Bitte prüfe sie.",
+    "missing_date": "Bitte zuerst ein Untersuchungsdatum eintragen."
   }
 }

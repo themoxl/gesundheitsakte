@@ -136,7 +136,9 @@ def test_capture_end_to_end(
     document = _upload(e2e, e2e_app, person["id"], file)
     assert document["textSource"] == ("text_layer" if strategy == "text" else "none")  # no OCR installed in tests
     capture = _extract(e2e, e2e_app, document["id"], kind)
-    assert capture["method"] == ("vision" if strategy == "vision" else "llm") and capture["model"] == MODEL
+    # The stand-in reads images, so the page images always go along (with the page text where there is one);
+    # ``strategy`` says how the stand-in recognised the document: by its printed values or by its page image.
+    assert capture["method"] == "vision" and capture["model"] == MODEL
     assert standin.log[-1] == {"kind": kind, "file": file, "strategy": strategy}
     module = kind.split(".", 1)[0]
     target = _target(file, module)

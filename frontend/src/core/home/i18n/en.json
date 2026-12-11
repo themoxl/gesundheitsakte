@@ -6,6 +6,7 @@
     "action": "Add first person"
   },
   "review": {
+    "open": "Open review queue",
     "title": "Review queue",
     "empty": "Nothing to review.",
     "count_one": "{{count}} entry is waiting for review.",
@@ -13,5 +14,6 @@
   },
   "recent": { "title": "Recently added", "all": "All documents", "empty": "No documents yet." },
   "emergency": { "title": "Emergency data" },
+  "unavailable": "Could not load information.",
   "quick": { "title": "Quick capture", "empty": "No quick capture available yet." }
 }

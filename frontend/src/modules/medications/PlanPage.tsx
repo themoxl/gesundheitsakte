@@ -11,10 +11,11 @@ import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
 import { Button, EmptyState, Icon, LoadingLine } from '@/core/ui'
 import { getPlan, medicationKeys, type PlanRow } from './api'
+import { hasRecordedDose } from './parts'
 import './medications.css'
 
 function Cell({ value }: { value: string | null }) {
-  return <td className="num med-plan-dose">{value ?? ''}</td>
+  return <td className="num med-plan-dose" data-dose={hasRecordedDose(value) || undefined}>{value ?? ''}</td>
 }
 
 function Row({ row }: { row: PlanRow }) {
@@ -70,6 +71,8 @@ export default function PlanPage() {
     >
       {plan.isPending ? (
         <LoadingLine label={t('common:state.loading')} />
+      ) : plan.isError ? (
+        <EmptyState icon="pill" title={t('plan.loadError')} action={<Button onClick={() => void plan.refetch()}>{t('plan.retry')}</Button>} />
       ) : plan.data ? (
         <article className="med-plan" aria-label={t('plan.title')}>
           <header className="med-plan-head">
@@ -106,16 +109,16 @@ export default function PlanPage() {
                     <th scope="col">{t('plan.strength')}</th>
                     <th scope="col">{t('plan.form')}</th>
                     <th scope="col" className="num" title={t('fields.morning')}>
-                      {t('plan.mo')}
+                      <span className="med-plan-full">{t('fields.morning')}</span><span className="med-plan-abbr">{t('plan.mo')}</span>
                     </th>
                     <th scope="col" className="num" title={t('fields.midday')}>
-                      {t('plan.mi')}
+                      <span className="med-plan-full">{t('fields.midday')}</span><span className="med-plan-abbr">{t('plan.mi')}</span>
                     </th>
                     <th scope="col" className="num" title={t('fields.evening')}>
-                      {t('plan.ab')}
+                      <span className="med-plan-full">{t('fields.evening')}</span><span className="med-plan-abbr">{t('plan.ab')}</span>
                     </th>
                     <th scope="col" className="num" title={t('fields.night')}>
-                      {t('plan.zn')}
+                      <span className="med-plan-full">{t('fields.night')}</span><span className="med-plan-abbr">{t('plan.zn')}</span>
                     </th>
                     <th scope="col">{t('plan.unit')}</th>
                     <th scope="col">{t('plan.hints')}</th>

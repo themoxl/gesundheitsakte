@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.core.body.catalog import Assignment
+from app.core.body.contract import BodyProvider
+from app.core.body.derive import derive_icd10
 from app.core.export.contract import ModelExportProvider
 from app.core.search.contract import SearchHit
 from app.core.summary.contract import SummaryItem, SummaryPurpose, SummarySection
@@ -33,6 +37,21 @@ MODULE = "conditions"
 t = translator(__package__)
 
 condition_entity = EntityType(name="condition", model=Condition, label=lambda c: c.display_text, url="/conditions/{id}")
+
+
+def _condition_assignments(session: Session, ids: Mapping[str, str]) -> dict[str, tuple[Assignment, ...]]:
+    query = select(Condition.id, Condition.person_id, Condition.icd10_code).where(Condition.id.in_(ids))
+    assignments = {}
+    for condition_id, person_id, code in session.execute(query):
+        if ids[condition_id] != person_id:
+            continue
+        derived = derive_icd10(code)
+        if derived:
+            assignments[condition_id] = derived
+    return assignments
+
+
+condition_body = BodyProvider(ref_type=condition_entity.name, derive=_condition_assignments)
 
 
 def _at(day: date) -> datetime:

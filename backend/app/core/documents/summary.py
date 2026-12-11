@@ -71,6 +71,7 @@ MAX_QUOTE_CHARS = 240
 KIND_LABEL_EN = {
     "lab_report": "Lab report",
     "letter": "Doctor's letter",
+    "examination_report": "Examination report",
     "imaging_report": "Imaging report",
     "vaccination_record": "Vaccination record",
     "prescription": "Prescription",

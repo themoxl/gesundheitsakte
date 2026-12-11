@@ -51,18 +51,32 @@
     "failed": "Thea could not answer.",
     "unreachable": "{{provider}} does not respond.",
     "theModel": "The model",
-    "cloudHint": "Cloud provider: you see the exact package before every message.",
+    "cloudHint": "Cloud provider: you see the exact package before new data leaves. Follow-up questions go straight out.",
+    "followUpNote": "Follow-up questions in this conversation then go out without a preview as long as no new data comes along (another view, changed values, a new image, another provider).",
     "states": { "done": "Done", "refused": "Done", "cancelled": "Cancelled", "error": "Error", "streaming": "Writing …" }
   },
   "card": {
-    "kinds": { "arztfrage": "Question for the doctor", "erinnerung": "Reminder" },
+    "kinds": { "arztfrage": "Question for the doctor", "erinnerung": "Reminder", "erfassen": "Read values" },
     "states": { "offen": "Proposal", "uebernommen": "Applied", "verworfen": "Discarded", "veraltet": "Outdated" },
     "apply": "Apply",
     "discard": "Discard",
     "hide": "Hide",
     "due": "Due on {{date}}",
     "staleText": "The person was switched. This proposal no longer applies.",
-    "failed": "That did not work. Please try again."
+    "failed": "That did not work. Please try again.",
+    "attachTo": "Will be attached to: {{label}}",
+    "startReading": "Read now",
+    "startReadingWhat": "Read {{what}} now",
+    "readingStarted": "Reading started. Then you check and take over every value.",
+    "readingStartedWhat": "Reading {{what}}. Then you check and take over every value.",
+    "open": "Open",
+    "readWhere": "Reading happens on this examination's photos or report."
+  },
+  "topbar": {
+    "hide": "Hide Thea",
+    "show": "Show Thea",
+    "news_one": "{{count}} new note",
+    "news_other": "{{count}} new notes"
   },
   "pill": {
     "off": "Thea · Off – click to switch on",

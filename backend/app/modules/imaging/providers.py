@@ -7,12 +7,15 @@ providers."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, time
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.body.catalog import Assignment
+from app.core.body.contract import BodyProvider
+from app.core.body.derive import derive_body_region, derive_dicom
 from app.core.export.contract import ModelExportProvider
 from app.core.links.models import Link
 from app.core.search.contract import SearchHit
@@ -141,6 +144,54 @@ def _resolve_comment(session: Session, comment_id: str) -> ResolvedEntity | None
 study_entity = EntityType(name="imaging_study", model=ImagingStudy, label=study_label, url="/imaging/studies/{id}")
 series_entity = EntityType(name="imaging_series", model=ImagingSeries, resolve=_resolve_series)
 comment_entity = EntityType(name="imaging_comment", model=ImagingComment, resolve=_resolve_comment)
+
+
+def _imaging_assignments(session: Session, ids: Mapping[str, str]) -> dict[str, tuple[Assignment, ...]]:
+    query = (
+        select(
+            ImagingStudy.id,
+            ImagingStudy.person_id,
+            ImagingStudy.description,
+            ImagingStudy.title,
+            ImagingSeries.body_part,
+        )
+        .outerjoin(
+            ImagingSeries,
+            and_(
+                ImagingSeries.study_id == ImagingStudy.id,
+                ImagingSeries.person_id == ImagingStudy.person_id,
+                ImagingSeries.is_image.is_(True),
+                ImagingSeries.body_part.is_not(None),
+            ),
+        )
+        .where(ImagingStudy.id.in_(ids))
+        .distinct()
+        .order_by(ImagingStudy.id, ImagingSeries.body_part)
+    )
+    metadata: dict[str, tuple[str, str | None, list[str]]] = {}
+    for study_id, person_id, description, title, body_part in session.execute(query):
+        if ids[study_id] != person_id:
+            continue
+        _, _, body_parts = metadata.setdefault(study_id, (description, title, []))
+        if body_part:
+            body_parts.append(body_part)
+
+    assignments = {}
+    for study_id, (description, title, body_parts) in metadata.items():
+        # A whole-body study often has region-specific series. Its title or a standard whole-body tag
+        # is authoritative for the study's overall scope.
+        from_description = derive_body_region(description)
+        whole = next((part for part in from_description if part.area == "whole_body"), None)
+        from_series = tuple(dict.fromkeys(part for value in body_parts for part in derive_dicom(value)))
+        whole = whole or next((part for part in from_series if part.area == "whole_body"), None)
+        # Without a usable series tag, the study description or the user's own title names the region.
+        derived = (whole,) if whole else from_series or from_description or derive_body_region(title)
+        if derived:
+            assignments[study_id] = derived
+    return assignments
+
+
+imaging_body = BodyProvider(ref_type=study_entity.name, derive=_imaging_assignments)
 
 
 def _at(study: ImagingStudy) -> tuple[datetime, str]:

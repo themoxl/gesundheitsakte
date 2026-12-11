@@ -60,6 +60,7 @@ describe('vitals quick capture', { timeout: 30000 }, () => {
     })
     const sheet = await openTile(/^Gewicht/)
     await userEvent.type(within(sheet).getByLabelText('Gewicht (kg)'), '72,4')
+    await userEvent.type(within(sheet).getByLabelText('Notiz (optional)'), 'synthetische Notiz')
     await userEvent.click(within(sheet).getByRole('button', { name: 'Andere Zeit' }))
     const time = within(sheet).getByLabelText('Zeitpunkt') as HTMLInputElement
     await userEvent.clear(time)
@@ -68,9 +69,10 @@ describe('vitals quick capture', { timeout: 30000 }, () => {
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('außerhalb des plausiblen Bereichs')
     await userEvent.click(within(sheet).getByRole('button', { name: 'Speichern' }))
     await waitFor(() => expect(attempts).toBe(2))
-    const body = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/vitals/measurements')[1]?.body as { values: { value: number }; at: string; type: string }
+    const body = api.calls.filter((c) => c.method === 'POST' && c.path === '/api/v1/vitals/measurements')[1]?.body as { values: { value: number }; at: string; type: string; note: string }
     expect(body.type).toBe('weight')
     expect(body.values.value).toBe(72.4)
+    expect(body.note).toBe('synthetische Notiz')
     expect(new Date(body.at).getDate()).toBe(29)
   })
 

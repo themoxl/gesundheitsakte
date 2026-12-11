@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from app.config import Settings
 from app.core.jobs.models import Job
 from app.core.reminders import notify
 from app.core.reminders.contract import ReminderSpec
@@ -21,7 +22,7 @@ from app.core.reminders.models import Reminder
 from app.core.reminders.service import DIGEST_JOB, SYNC_JOB, schedule_on_startup
 from app.db import utcnow
 from app.plugins import Plugin
-from tests.helpers import ORIGIN, PASSWORD, create_person
+from tests.helpers import ORIGIN, PASSWORD, create_person, other_connection_can_write
 
 pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning:apprise.*")
 
@@ -322,6 +323,35 @@ def test_digest_job_schedule(admin_client: TestClient, person: dict, app: FastAP
         assert len(session.scalars(select(Job).where(Job.type == DIGEST_JOB, Job.status == "queued")).all()) == 1
     off = admin_client.put("/api/v1/reminders/notify-settings", json={"digestEnabled": False}).json()
     assert off["nextDigest"] is None
+
+
+def test_digest_sends_hold_no_write_lock(
+    admin_client: TestClient, person: dict, app: FastAPI, settings: Settings, run_jobs, monkeypatch
+) -> None:
+    """A woken snooze is written before the channels are contacted (no write lock across the network sends)."""
+    admin_client.put("/api/v1/reminders/notify-settings", json={"digestEnabled": True, "digestHour": 6})
+    admin_client.post("/api/v1/reminders/channels", json={"url": "ntfys://ntfy.sh/eins"})
+    admin_client.post("/api/v1/reminders/channels", json={"url": "ntfys://ntfy.sh/zwei"})
+    woken = _manual(admin_client, person["id"], "Fällig", -1)
+    with app.state.db.session() as session:
+        reminder = session.get(Reminder, woken["id"])
+        assert reminder is not None
+        reminder.status, reminder.snoozed_until = "snoozed", utcnow() - timedelta(minutes=5)  # snooze just ended
+        job = session.scalar(select(Job).where(Job.type == DIGEST_JOB, Job.status == "queued"))
+        assert job is not None
+        job.run_after = utcnow() - timedelta(seconds=1)
+        session.commit()
+    could_write: list[bool] = []
+
+    def fake_send(urls: list[str], title: str, body: str) -> None:
+        could_write.append(other_connection_can_write(settings.db_path))
+
+    monkeypatch.setattr(notify, "send_apprise", fake_send)
+    run_jobs(app)
+    assert could_write == [True, True]
+    with app.state.db.session() as session:
+        reminder = session.get(Reminder, woken["id"])
+        assert reminder is not None and reminder.status == "open"
 
 
 # --- Thea / demo -----------------------------------------------------------------------------------

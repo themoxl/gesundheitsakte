@@ -9,6 +9,7 @@ import { api, errorMessage, unwrap, type Schemas } from '@/core/api'
 import { useAuth } from '@/core/auth/AuthProvider'
 import { formatDate } from '@/core/format'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { NotesPanel } from '@/core/notes'
 import { useTheaContext } from '@/core/thea'
 import {
   Badge,
@@ -416,8 +417,11 @@ export default function PersonsPage() {
       )}
       {current && (
         <ContextPanel
-          openOnPhone
-          tabs={[{ id: 'details', content: <PersonEditor key={current.id} person={current} onDeleted={() => setSelected(null)} /> }]}
+          selectionKey={current.id}
+          tabs={[
+            { id: 'details', content: <PersonEditor key={current.id} person={current} onDeleted={() => setSelected(null)} /> },
+            { id: 'notes', content: <NotesPanel targetType="person" targetId={current.id} canWrite={current.canWrite} /> },
+          ]}
         />
       )}
       <CreatePersonDialog

@@ -472,7 +472,7 @@ def digest_preview(_admin: AdminUser, session: SessionDep) -> DigestPreview:
 @router.post("/digest/send", response_model=SendResult)
 def digest_send(_admin: AdminUser, session: SessionDep) -> SendResult:
     """Send the digest now to all enabled channels (also when nothing is due: then a short note)."""
-    result = notify.send_digest(session, force=True)
+    result = notify.send_digest(session, force=True, commit=session.commit)
     session.commit()
     return SendResult(sent=result["sent"], count=result["count"], reason=result["reason"])
 

@@ -28,7 +28,7 @@ function useUnverifiedCount() {
 export default defineModule({
   id: 'labs',
   nav: [{ id: 'labs', to: '/labs', label: 'labs:nav.title', icon: 'flask', group: 'measurements', order: 10, useCount: useUnverifiedCount }],
-  areaNav: { path: '/labs', label: 'labs:nav.title', component: LabNav },
+  areaNav: { path: '/labs', persistent: true, label: 'labs:nav.title', component: LabNav },
   routes: [
     { path: 'labs', lazy: () => import('./LabsPage').then((m) => ({ Component: m.default })) },
     { path: 'labs/compare', lazy: () => import('./ComparePage').then((m) => ({ Component: m.default })) },

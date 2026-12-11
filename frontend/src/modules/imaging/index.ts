@@ -10,7 +10,7 @@ export default defineModule({
   id: 'imaging',
   nav: [{ id: 'imaging', to: '/imaging', label: 'imaging:nav.title', icon: 'scan', group: 'imaging', order: 10 }],
   // the viewer gets its own left sidebar (series list); the library keeps the global menu
-  areaNav: { path: '/imaging/studies', label: 'imaging:nav.title', component: ImagingAreaNav },
+  areaNav: { path: '/imaging/studies', persistent: true, label: 'imaging:nav.title', component: ImagingAreaNav },
   routes: [
     { path: 'imaging', lazy: () => import('./ImagingLibraryPage').then((m) => ({ Component: m.default })) },
     { path: 'imaging/studies/:studyId', lazy: () => import('./ViewerPage').then((m) => ({ Component: m.default })) },

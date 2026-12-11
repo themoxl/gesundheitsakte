@@ -1,0 +1,16 @@
+.gradle/
+build/
+.cxx/
+.externalNativeBuild/
+captures/
+.idea/
+*.iml
+local.properties
+dist/
+*.apk
+*.aab
+
+# Signing key and passwords: never commit, keep a backup outside the repository
+*.keystore
+*.jks
+keystore.properties

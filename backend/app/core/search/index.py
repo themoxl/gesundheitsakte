@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import re
 import weakref
+from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import chain
 from typing import Any
@@ -39,6 +40,7 @@ CREATE_SQL = (
 )
 TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 MAX_BODY = 200_000  # characters per row (very long OCR text is truncated in the index only)
+REINDEX_BATCH = 200  # documents/notes per transaction of a rebuild
 
 _ready: weakref.WeakKeyDictionary[Engine, bool] = weakref.WeakKeyDictionary()
 
@@ -149,24 +151,46 @@ def purge_deleted_persons(connection: Connection) -> None:
     )
 
 
-def reindex_all(session: Session) -> dict[str, int]:
-    """Rebuild the whole index (``app search-reindex``). Caller commits."""
+def reindex_all(
+    session: Session, *, checkpoint: Callable[[], None] | None = None, batch_size: int | None = None
+) -> dict[str, int]:
+    """Rebuild the whole index (job, ``app search-reindex``, API). Caller commits.
+
+    With ``checkpoint`` (e.g. ``session.commit``) the rebuild commits every ``batch_size`` (default
+    ``REINDEX_BATCH``) documents/notes and runs the FTS ``optimize`` in its own transaction, so other writers
+    (uploads) are not blocked for the whole rebuild. An interrupted rebuild leaves a partial index; running it
+    again makes it complete."""
     from app.core.documents.models import Document
     from app.core.notes.models import Note
 
-    connection = session.connection()
-    if not ensure_fts(connection):
+    batch_size = max(1, batch_size or REINDEX_BATCH)
+
+    def commit() -> None:
+        if checkpoint is not None:
+            checkpoint()
+
+    if not ensure_fts(session.connection()):
         return {"documents": 0, "notes": 0}
-    connection.execute(text("DELETE FROM search_fts"))
+    session.connection().execute(text("DELETE FROM search_fts"))
+    document_ids = list(session.scalars(select(Document.id).order_by(Document.id)))
+    note_ids = list(session.scalars(select(Note.id).order_by(Note.id)))
     documents = 0
-    for document in session.scalars(select(Document)):
-        index_document(session, document)
-        documents += 1
+    for start in range(0, len(document_ids), batch_size):
+        chunk = document_ids[start : start + batch_size]
+        for document in session.scalars(select(Document).where(Document.id.in_(chunk)).order_by(Document.id)):
+            index_document(session, document)
+            documents += 1
+        commit()
     notes = 0
-    for note in session.scalars(select(Note)):
-        _note_row(connection, note)
-        notes += 1
-    connection.execute(text("INSERT INTO search_fts(search_fts) VALUES('optimize')"))
+    for start in range(0, len(note_ids), batch_size):
+        chunk = note_ids[start : start + batch_size]
+        connection = session.connection()  # a commit may hand out another pooled connection
+        for note in session.scalars(select(Note).where(Note.id.in_(chunk)).order_by(Note.id)):
+            _note_row(connection, note)
+            notes += 1
+        commit()
+    session.connection().execute(text("INSERT INTO search_fts(search_fts) VALUES('optimize')"))
+    commit()
     log.info("Search index rebuilt (%d documents, %d notes)", documents, notes)
     return {"documents": documents, "notes": notes}
 

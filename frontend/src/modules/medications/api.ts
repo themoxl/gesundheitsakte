@@ -34,7 +34,6 @@ export const medicationKeys = {
   atc: (q: string) => ['medications', 'atc', q] as const,
   atcStatus: ['medications', 'atc-status'] as const,
   pzn: (pzn: string) => ['medications', 'pzn', pzn] as const,
-  providers: ['medications', 'providers'] as const,
   capture: (id: string) => ['medications', 'capture', id] as const,
 }
 
@@ -86,8 +85,6 @@ export async function lookupPzn(pzn: string): Promise<PznEntry | null> {
 
 export const savePzn = (pzn: string, body: Schemas['PznUpsert']) =>
   unwrap(api.PUT('/api/v1/medications/pzn/{pzn}', { params: { path: { pzn } }, body }))
-
-export const listProviders = () => unwrap(api.GET('/api/v1/providers'))
 
 export const parseBmp = (codes: BmpCode[], personId: string | null, createCapture = false) =>
   unwrap(

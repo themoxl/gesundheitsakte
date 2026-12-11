@@ -102,7 +102,7 @@ def printed_status(item: ArztbriefDiagnosis) -> str | None:
 class ArztbriefSchema(CaptureSchema[ArztbriefPayload]):
     kind: ClassVar[str] = "conditions.arztbrief"
     module: ClassVar[str] = "conditions"
-    document_kinds: ClassVar[list[str]] = ["letter", "imaging_report", "other"]
+    document_kinds: ClassVar[list[str]] = ["letter", "examination_report", "imaging_report", "other"]
     payload_model = ArztbriefPayload
     label: ClassVar[dict[str, str]] = {"de": "Arztbrief: Diagnosen", "en": "Doctor's letter: diagnoses"}
     # core "value_in_text" check: not for the reviewer's provider choice, and not for text/icd10_code, which

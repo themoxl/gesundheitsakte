@@ -6,11 +6,16 @@ next dose, an interval, a dose recommendation, an urgency or a judgement of valu
 
 from __future__ import annotations
 
+from collections import defaultdict
+from collections.abc import Mapping
 from datetime import UTC, datetime
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.core.body.catalog import Assignment
+from app.core.body.contract import BodyProvider
+from app.core.body.derive import derive_body_region
 from app.core.export.contract import ModelExportProvider
 from app.core.observations.models import Observation
 from app.core.search.contract import SearchHit
@@ -70,6 +75,31 @@ def _resolve_administration(session: Session, entity_id: str) -> ResolvedEntity 
 episode_entity = EntityType(name="episode", model=Episode, label=lambda e: e.title, url="/episodes/{id}")
 symptom_entity = EntityType(name="episode_symptom", model=Symptom, resolve=_resolve_symptom)
 administration_entity = EntityType(name="episode_administration", model=Administration, resolve=_resolve_administration)
+
+
+# --- body view -----------------------------------------------------------------------------------
+def _episode_assignments(session: Session, ids: Mapping[str, str]) -> dict[str, tuple[Assignment, ...]]:
+    """Area or system named by the title ("Erkältung", "Magen-Darm"), else by the recorded symptoms."""
+    rows = session.execute(select(Episode.id, Episode.person_id, Episode.title).where(Episode.id.in_(ids)))
+    titles = {episode_id: title for episode_id, person_id, title in rows if ids[episode_id] == person_id}
+    symptoms: dict[str, set[tuple[int, str]]] = defaultdict(set)
+    catalog_order = {slug: index for index, slug in enumerate(SYMPTOMS)}
+    query = select(Symptom.episode_id, Symptom.symptom, Symptom.label).where(Symptom.episode_id.in_(titles))
+    for episode_id, slug, label in session.execute(query):
+        if episode_id is not None:
+            symptoms[episode_id].add((catalog_order.get(slug, len(catalog_order)), symptom_label(slug, label)))
+    assignments = {}
+    for episode_id, title in titles.items():
+        # catalog order, so the result does not depend on the order in which symptoms were entered
+        labels = ", ".join(label for _, label in sorted(symptoms[episode_id]))
+        derived = derive_body_region(title) or derive_body_region(labels)
+        if derived:
+            assignments[episode_id] = derived
+    return assignments
+
+
+# expected=False: an episode with fever alone has no body area and must not show up as "left to assign"
+episode_body = BodyProvider(ref_type=episode_entity.name, derive=_episode_assignments, expected=False)
 
 
 def _what(item: Administration) -> str:

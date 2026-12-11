@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_intro">Die App zeigt deine selbst gehostete Gesundheitsakte. Gib dafür die Adresse deines Servers ein.</string>
+    <string name="setup_address_label">Serveradresse</string>
+    <string name="setup_vpn_hint">Unterwegs brauchst du meist eine VPN-Verbindung ins Heimnetz, zum Beispiel Tailscale.</string>
+    <string name="setup_lock">App mit Fingerabdruck oder Displaysperre schützen</string>
+    <string name="setup_lock_unavailable">Auf diesem Gerät ist keine Displaysperre eingerichtet.</string>
+    <string name="setup_connect">Verbinden</string>
+    <string name="setup_connect_anyway">Trotzdem verbinden</string>
+    <string name="setup_checking">Verbindung wird geprüft …</string>
+    <string name="setup_invalid">Bitte eine Adresse wie https://akte.example.org eingeben.</string>
+    <string name="setup_http_warning">Ohne HTTPS gehen deine Daten unverschlüsselt durchs Netz, und die Kamera funktioniert in der App nicht. Wenn möglich HTTPS verwenden.</string>
+    <string name="setup_version">Version %1$s</string>
+
+    <string name="check_http_status">Der Server antwortet mit HTTP %1$d. Ist das die Adresse deiner Gesundheitsakte?</string>
+    <string name="check_not_akte">Unter dieser Adresse antwortet keine Gesundheitsakte.</string>
+    <string name="check_certificate">Das Zertifikat des Servers wird nicht akzeptiert.</string>
+    <string name="check_unknown_host">Adresse nicht gefunden. Ist die VPN-Verbindung (z. B. Tailscale) an?</string>
+    <string name="check_timeout">Der Server antwortet nicht. Läuft er, und ist er von diesem Handy aus erreichbar?</string>
+    <string name="check_failed">Verbindung fehlgeschlagen: %1$s</string>
+
+    <string name="error_title">Server nicht erreichbar</string>
+    <string name="error_body">Prüfe, ob der Server läuft und unterwegs die VPN-Verbindung an ist.</string>
+    <string name="error_certificate">Das Zertifikat des Servers wird nicht akzeptiert.</string>
+    <string name="error_retry">Erneut versuchen</string>
+    <string name="error_settings">Serveradresse ändern</string>
+
+    <string name="lock_title">Gesundheitsakte gesperrt</string>
+    <string name="lock_subtitle">Mit Fingerabdruck oder Displaysperre entsperren</string>
+    <string name="lock_unlock">Entsperren</string>
+
+    <string name="choose_file">Datei auswählen</string>
+    <string name="download_started">%1$s wird heruntergeladen</string>
+    <string name="download_saved">In Downloads gespeichert: %1$s</string>
+    <string name="download_failed">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="no_app_for_link">Keine App zum Öffnen dieses Links gefunden.</string>
+
+    <string name="shortcut_settings_short">Server</string>
+    <string name="shortcut_settings_long">Serveradresse ändern</string>
+</resources>

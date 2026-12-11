@@ -10,6 +10,7 @@ from app.catalog import CatalogError
 from app.core.observations.catalog import validate_catalog
 from app.modules.labs import models
 from app.modules.labs.api import router
+from app.modules.labs.body import lab_body_measurements
 from app.modules.labs.capture import LabReportSchema
 from app.modules.labs.derived import load_markers
 from app.modules.labs.providers import (
@@ -66,6 +67,7 @@ plugin = Plugin(
     models=models,
     entity_types=[lab_report_entity, lab_marker_entity],
     timeline_providers=[LabTimeline()],
+    body_measurement_providers=[lab_body_measurements],
     thea_providers=[LabThea()],
     capture_schemas=[LabReportSchema()],
     export_providers=[lab_export],

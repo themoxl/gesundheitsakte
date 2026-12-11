@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base, IdMixin, PersonOwnedMixin, TimestampMixin
@@ -16,6 +16,8 @@ class Document(IdMixin, PersonOwnedMixin, TimestampMixin, Base):
     __table_args__ = (UniqueConstraint("person_id", "sha256"),)
 
     kind: Mapped[str] = mapped_column(String(32), default="other", index=True)  # see contract.DocumentKind
+    # True when the kind was set by guess_kind (upload "automatisch erkennen"); False once a person sets it
+    kind_auto: Mapped[bool] = mapped_column(default=False, server_default=false())
     title: Mapped[str] = mapped_column(String(300), default="")
     document_date: Mapped[date | None] = mapped_column(index=True)
     provider_id: Mapped[str | None] = mapped_column(String(32), ForeignKey("provider.id", ondelete="SET NULL"))

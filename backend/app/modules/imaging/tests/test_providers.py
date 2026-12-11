@@ -12,6 +12,9 @@ from sqlalchemy import select
 from app.core.links.api import create_link
 from app.core.links.models import Link
 from app.core.notes.models import Note
+from app.core.persons.models import Person
+from app.modules.imaging.models import ImagingSeries, ImagingStudy
+from app.modules.imaging.providers import imaging_body
 from app.modules.imaging.tests.util import series_by_name
 from tests.helpers import make_pdf, upload
 
@@ -23,6 +26,44 @@ def test_timeline_entry_per_study(admin_client: TestClient, person: dict, import
     assert event["at"].startswith("2026-03-12") and event["precision"] == "date"
     assert event["url"] == f"/imaging/studies/{imported['id']}"
     assert event["ref"]["type"] == "imaging_study"
+
+
+def test_body_provider_distinguishes_study_scope_from_image_series(app: FastAPI) -> None:
+    with app.state.db.session() as session:
+        person = Person(display_name="Synthetic example", slug="synthetic-example")
+        session.add(person)
+        session.flush()
+        study = ImagingStudy(person_id=person.id, study_uid="1.2.3", storage_path="example")
+        study.series = [
+            ImagingSeries(person_id=person.id, series_uid="1.2.3.1", body_part="HEAD"),
+            ImagingSeries(person_id=person.id, series_uid="1.2.3.2", body_part="KNEE"),
+            ImagingSeries(person_id=person.id, series_uid="1.2.3.3", body_part="WHOLEBODY", is_image=False),
+        ]
+        session.add(study)
+        session.flush()
+        owner = {study.id: person.id}
+        assert {item.area for item in imaging_body.derive(session, owner)[study.id]} == {"head", "knee"}
+        assert imaging_body.derive(session, {study.id: "different-person"}) == {}
+
+        study.description = "Ganzkörper-MRT"
+        session.flush()
+        assert [item.area for item in imaging_body.derive(session, owner)[study.id]] == ["whole_body"]
+
+        study.description = ""
+        study.series[0].body_part = "WHOLEBODY"
+        session.flush()
+        assert [item.area for item in imaging_body.derive(session, owner)[study.id]] == ["whole_body"]
+
+        # Without a usable series tag, the study description names the region; a local tag is read as well.
+        plain = ImagingStudy(person_id=person.id, study_uid="1.2.4", storage_path="plain", description="MRT Knie re.")
+        plain.series = [ImagingSeries(person_id=person.id, series_uid="1.2.4.1", body_part=None)]
+        local = ImagingStudy(person_id=person.id, study_uid="1.2.5", storage_path="local")
+        local.series = [ImagingSeries(person_id=person.id, series_uid="1.2.5.1", body_part="LWS")]
+        session.add_all([plain, local])
+        session.flush()
+        derived = imaging_body.derive(session, {plain.id: person.id, local.id: person.id})
+        assert [(item.area, item.side) for item in derived[plain.id]] == [("knee", "right")]
+        assert [item.area for item in derived[local.id]] == ["lumbar_spine"]
 
 
 def test_notes_with_slice_anchor_and_entity_resolution(admin_client: TestClient, imported: dict, person) -> None:

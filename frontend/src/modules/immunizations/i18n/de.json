@@ -39,6 +39,7 @@
     "showDoses_other": "{{count}} Impfungen anzeigen",
     "hideDoses": "Impfungen ausblenden",
     "dosesTitle": "Impfungen",
+    "timeline": "Dokumentierte Impfungen, neueste zuerst",
     "noDoses": "Keine Impfung gegen diese Krankheit eingetragen.",
     "noEntry": "Kein Eintrag",
     "noRule": "Keine Regel ausgewertet.",

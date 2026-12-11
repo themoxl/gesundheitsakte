@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Button, Checkbox, DateInput, Field, Input, PersonBadge, Select, Textarea, useToast } from '@/core/ui'
 import {
   createImmunization,
@@ -13,7 +14,6 @@ import {
   immunizationKeys,
   invalidFields,
   listDocuments,
-  listProviders,
   localName,
   matchProduct,
   updateImmunization,
@@ -49,7 +49,6 @@ export function ImmunizationForm({ personId, personName, personColor, initial, o
   const [sourceDocumentId, setSourceDocumentId] = useState('')
 
   const catalog = useQuery({ queryKey: immunizationKeys.catalog, queryFn: getCatalog, staleTime: 600_000 })
-  const providers = useQuery({ queryKey: immunizationKeys.providers, queryFn: listProviders, staleTime: 300_000 })
   const documents = useQuery({
     queryKey: immunizationKeys.documents(personId),
     queryFn: () => listDocuments(personId),
@@ -107,7 +106,6 @@ export function ImmunizationForm({ personId, personName, personColor, initial, o
   const productNames = Array.from(
     new Set((catalog.data?.products ?? []).flatMap((p) => [...p.aliases, localName(p.names, i18n.language)])),
   ).sort((a, b) => a.localeCompare(b))
-  const providerOptions = (providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))
   const documentOptions = (documents.data?.items ?? []).map((d) => ({ value: d.id, label: d.title || d.originalFilename }))
   const catalogTargets = catalog.data?.targets ?? []
 
@@ -159,14 +157,16 @@ export function ImmunizationForm({ personId, personName, personColor, initial, o
           <Input type="number" min={1} max={20} value={doseNumber} onChange={(e) => setDoseNumber(e.target.value)} />
         </Field>
       </div>
-      <Field label={t('fields.provider')}>
-        <Select value={providerId} onChange={(e) => setProviderId(e.target.value)} options={providerOptions} placeholder={t('form.noProvider')} />
+      <Field label={t('fields.provider')} error={fieldError('providerText')}>
+        <ProviderPicker
+          providerId={providerId}
+          text={providerText}
+          onChange={(choice) => {
+            setProviderId(choice.providerId)
+            setProviderText(choice.text)
+          }}
+        />
       </Field>
-      {!providerId && (
-        <Field label={t('fields.providerText')} hint={t('hints.providerText')} error={fieldError('providerText')}>
-          <Input value={providerText} onChange={(e) => setProviderText(e.target.value)} maxLength={200} />
-        </Field>
-      )}
       {!initial && documentOptions.length > 0 && (
         <Field label={t('fields.sourceDocument')}>
           <Select value={sourceDocumentId} onChange={(e) => setSourceDocumentId(e.target.value)} options={documentOptions} placeholder={t('form.noDocument')} />

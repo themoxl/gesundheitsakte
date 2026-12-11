@@ -87,6 +87,6 @@ def _fts_ok(session: SessionDep) -> bool:
 @router.post("/reindex", response_model=ReindexResult)
 def reindex(_admin: AdminUser, session: SessionDep) -> ReindexResult:
     """Rebuild the full-text index (also ``app search-reindex``)."""
-    result = reindex_all(session)
+    result = reindex_all(session, checkpoint=session.commit)
     session.commit()
     return ReindexResult(**result)

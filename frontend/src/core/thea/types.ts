@@ -19,6 +19,13 @@ export type TheaContextBody = Schemas['TheaContext']
 export type TheaSource = Schemas['TheaSource']
 export type TheaAction = Schemas['TheaAction']
 export type TheaCard = Schemas['TheaCardRead']
+/** A page that can start reading values in place (registered with `useTheaReader`). */
+export interface TheaReader {
+  /** What will be read, e.g. "Foto 2" */
+  label?: string
+  /** Starts the reading (cloud: after the egress preview); false if it did not start (cancelled, failed). */
+  start: () => Promise<boolean>
+}
 export type TheaMessage = Schemas['TheaMessageRead']
 export type TheaThread = Schemas['TheaThreadRead']
 export type TheaSettings = Schemas['TheaSettingsRead']

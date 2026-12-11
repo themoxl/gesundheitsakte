@@ -67,6 +67,8 @@ class CaptureSchema(Generic[P]):
     ``document_kinds``  document kinds this schema can extract from (``["lab_report"]``)
     ``payload_model``   pydantic model of the payload (its JSON schema goes to the LLM)
     ``schema_version``  bump when ``payload_model`` changes incompatibly
+    ``body_areas``      body areas whose documents this schema suits best (``("ear",)``): extracting from a
+                        document placed there offers this schema first
     """
 
     kind: ClassVar[str]
@@ -80,6 +82,7 @@ class CaptureSchema(Generic[P]):
     verbatim_exclude: ClassVar[frozenset[str]] = frozenset()  # field names the value_in_text check skips
     verbatim_fields: ClassVar[frozenset[str] | None] = None  # if set: only these field names are checked
     max_vision_pages: ClassVar[int] = 6  # pages sent as images to a vision model (scans)
+    body_areas: ClassVar[tuple[str, ...]] = ()
 
     def json_schema(self) -> dict[str, Any]:
         return self.payload_model.model_json_schema()

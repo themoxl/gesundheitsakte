@@ -36,6 +36,7 @@ from app.entities import EntityType, ResolvedEntity
 
 if TYPE_CHECKING:
     from app.config import Settings
+    from app.core.body.contract import BodyMeasurementProvider, BodyProvider
     from app.core.capture.contract import CaptureSchema
     from app.core.documents.contract import TextSource
     from app.core.export.contract import ExportProvider
@@ -113,6 +114,8 @@ class Plugin:
     models: ModuleType | Sequence[ModuleType] | None = None  # imported for its side effect (tables)
     entity_types: Sequence[EntityType] = ()
     timeline_providers: Sequence[TimelineProvider] = ()
+    body_providers: Sequence[BodyProvider] = ()
+    body_measurement_providers: Sequence[BodyMeasurementProvider] = ()
     thea_providers: Sequence[TheaProvider] = ()
     capture_schemas: Sequence[CaptureSchema[Any]] = ()
     reminder_providers: Sequence[ReminderProvider] = ()
@@ -162,6 +165,8 @@ class Registry:
         self.ingest_adapters: dict[str, IngestAdapter] = {}
         self.cli_commands: dict[str, CliCommand] = {}
         self.timeline_providers: list[TimelineProvider] = []
+        self.body_providers: dict[str, BodyProvider] = {}
+        self.body_measurement_providers: list[BodyMeasurementProvider] = []
         self.thea_providers: list[TheaProvider] = []
         self.reminder_providers: list[ReminderProvider] = []
         self.export_providers: list[ExportProvider] = []
@@ -196,7 +201,10 @@ class Registry:
             self._unique(self.ingest_adapters, adapter.name, adapter, "ingest adapter", plugin)
         for command in plugin.cli_commands:
             self._unique(self.cli_commands, command.name, command, "CLI command", plugin)
+        for provider in plugin.body_providers:
+            self._unique(self.body_providers, provider.ref_type, provider, "body provider", plugin)
         self.timeline_providers.extend(plugin.timeline_providers)
+        self.body_measurement_providers.extend(plugin.body_measurement_providers)
         self.thea_providers.extend(plugin.thea_providers)
         self.reminder_providers.extend(plugin.reminder_providers)
         self.export_providers.extend(plugin.export_providers)

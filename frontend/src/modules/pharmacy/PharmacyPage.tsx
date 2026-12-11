@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ContextPanel, Page, SidebarSlot } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -39,6 +40,7 @@ export default function PharmacyPage() {
   const { t } = useTranslation('pharmacy')
   const navigate = useNavigate()
   const { person, persons } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const access = useWriteAccess()
   const [params, setParams] = useSearchParams()
@@ -132,6 +134,7 @@ export default function PharmacyPage() {
   })
 
   const select = (id: string | null, extra: { new?: boolean } = {}) => {
+    if (id || extra.new) openContext()
     setEditing(false)
     setTab('details')
     setParams(
@@ -359,7 +362,8 @@ export default function PharmacyPage() {
       </div>
 
       <ContextPanel
-        openOnPhone={selectedId !== null || creating}
+        initiallyOpen={false}
+        selectionKey={creating ? 'new' : selectedId}
         active={tab}
         onActiveChange={setTab}
         tabs={[
@@ -371,7 +375,7 @@ export default function PharmacyPage() {
           {
             id: 'notes',
             content: selected ? (
-              <NotesPanel targetType="pharmacy_item" targetId={selected.id} canWrite={canWriteSelected} />
+              <NotesPanel key={selected.id} targetType="pharmacy_item" targetId={selected.id} canWrite={canWriteSelected} />
             ) : (
               <p className="muted small">{t('details.selectHint')}</p>
             ),

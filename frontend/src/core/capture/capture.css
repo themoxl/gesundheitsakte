@@ -7,8 +7,6 @@
 .cap-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 16px; align-items: start; }
 @container frame (max-width: 1050px) { .cap-layout { grid-template-columns: minmax(0, 1fr); } }
 .cap-main { min-width: 0; }
-.cap-extract .field { margin-bottom: 12px; }
-.cap-extract .btn.primary { width: 100%; justify-content: center; }
 
 /* --- Review split -------------------------------------------------------------------------------- */
 .rev-split { --split-right-w: 480px; }

@@ -17,7 +17,6 @@ export const allergyKeys = {
   all: ['allergies'] as const,
   list: (personId: string) => ['allergies', 'list', personId] as const,
   documents: (personId: string) => ['allergies', 'documents', personId] as const,
-  providers: ['allergies', 'providers'] as const,
 }
 
 export const listAllergies = (personId: string) =>
@@ -52,8 +51,6 @@ export const removeSource = (allergyId: string, documentId: string) =>
 
 export const listDocuments = (personId: string) =>
   unwrap(api.GET('/api/v1/documents', { params: { query: { person_id: personId, limit: 500 } } }))
-
-export const listProviders = () => unwrap(api.GET('/api/v1/providers'))
 
 /** "2019-03" -> "03/2019" (de) / "2019-03" (en); full dates as 12.03.2019. */
 export function formatPartial(value: string | null | undefined, lang: string): string {

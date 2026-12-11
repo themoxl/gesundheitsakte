@@ -99,9 +99,10 @@ export function formatAgo(iso: string, t: TFunction, now: number = Date.now()): 
   return t('vitals:ago.now')
 }
 
-/** ISO date `days` before today (local), `null` for "all". */
-export function rangeStart(days: number | null): string | null {
+/** Local calendar range including today (DST-safe), `null` for "all". */
+export function rangeStart(days: number | null, now: Date = new Date()): string | null {
   if (days === null) return null
-  const date = new Date(Date.now() - days * 86_400_000)
+  const date = new Date(now)
+  date.setDate(date.getDate() - Math.max(0, days - 1))
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

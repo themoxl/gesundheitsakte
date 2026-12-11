@@ -39,6 +39,7 @@
     "showDoses_other": "Show {{count}} vaccinations",
     "hideDoses": "Hide vaccinations",
     "dosesTitle": "Vaccinations",
+    "timeline": "Recorded vaccinations, newest first",
     "noDoses": "No vaccination against this disease recorded.",
     "noEntry": "No entry",
     "noRule": "No rule evaluated.",

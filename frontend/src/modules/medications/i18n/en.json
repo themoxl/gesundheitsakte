@@ -5,6 +5,8 @@
   "noPerson": "Please add a person first.",
   "empty": "No medications recorded yet.",
   "emptyAction": "Record the first medication",
+  "scheduleDisplay": { "notRecorded": "Not recorded" },
+  "loadError": "Medications could not be loaded.",
   "actions": {
     "new": "New",
     "plan": "Print plan",
@@ -131,6 +133,8 @@
   },
   "plan": {
     "title": "Medication plan",
+    "loadError": "The medication plan could not be loaded.",
+    "retry": "Try again",
     "for": "for",
     "born": "born",
     "printed": "Printed on",

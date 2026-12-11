@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.body.derive import derive_body_region
 from app.core.links.api import create_link
 from app.core.links.models import Link
 from app.core.providers.models import Provider
@@ -72,8 +73,27 @@ def provider_names(session: Session, ids: Sequence[str | None]) -> dict[str, str
     return {pid: name for pid, name in rows}
 
 
+def _names_the_ears(row: Procedure) -> bool:
+    found = derive_body_region(row.body_region) or derive_body_region(row.title)
+    return any(item.area == "ear" for item in found)
+
+
+def is_about_hearing(row: Procedure) -> bool:
+    """Hearing measurements recorded, or region or title name the ears ("Tonaudiogramm", "Hörtest", "Ohr")."""
+    return row.hearing_measurements is not None or _names_the_ears(row)
+
+
 def to_read(session: Session, rows: Sequence[Procedure]) -> list[ProcedureRead]:
     ids = [r.id for r in rows]
+    with_hearing = (
+        set(
+            session.scalars(
+                select(Procedure.id).where(Procedure.id.in_(ids), Procedure.hearing_measurements.is_not(None))
+            )
+        )
+        if ids
+        else set()
+    )
     reports = report_refs(session, ids)
     studies = imaging_refs(session, ids)
     names = provider_names(session, [r.provider_id for r in rows])
@@ -83,6 +103,7 @@ def to_read(session: Session, rows: Sequence[Procedure]) -> list[ProcedureRead]:
         item.provider_name = names.get(row.provider_id) if row.provider_id else None
         item.reports = reports.get(row.id, [])
         item.imaging_studies = studies.get(row.id, [])
+        item.hearing_available = row.id in with_hearing or _names_the_ears(row)
         out.append(item)
     return out
 

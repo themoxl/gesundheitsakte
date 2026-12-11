@@ -37,6 +37,7 @@
     "queued_other": "{{count}} documents are being recognised again."
   },
   "upload": {
+    "autoHint": "The kind is chosen after text recognition from the text, title and file name. If it is unclear, it stays “Other”.",
     "kind": "Kind of new documents",
     "for": "Upload for",
     "done": "{{name}} uploaded. Text is being recognised.",
@@ -82,6 +83,7 @@
   "kinds": {
     "lab_report": "Lab report",
     "letter": "Doctor's letter",
+    "examination_report": "Examination report",
     "imaging_report": "Imaging report",
     "vaccination_record": "Vaccination record",
     "prescription": "Prescription",
@@ -90,7 +92,18 @@
     "sick_note": "Sick note",
     "invoice": "Invoice",
     "photo": "Photo",
-    "other": "Other"
+    "other": "Other",
+    "auto": "Detect automatically"
+  },
+  "kindAuto": {
+    "badge": "detected automatically",
+    "hint": "Kind recognised from text, title or file name – change it under “Edit” if needed."
+  },
+  "kindSuggestion": {
+    "text": "Suggested: {{kind}}",
+    "cues": "(recognised by: {{cues}})",
+    "accept": "Apply",
+    "accepted": "Filed as {{kind}}."
   },
   "text": {
     "page": "Page {{page}}",
@@ -155,6 +168,7 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out"
   },
+  "share": { "failed": "Sharing did not work – downloading the file instead." },
   "delete": {
     "title": "Delete document?",
     "text": "“{{name}}” is deleted together with the original file.",
@@ -230,5 +244,6 @@
       "nextAuto": "Next automatic backup",
       "restoreHint": "Restoring works without the running app: “app restore <file> --data-dir <empty folder>” (see docs/backup.md)."
     }
-  }
+  },
+  "extract": { "title": "Read values" }
 }

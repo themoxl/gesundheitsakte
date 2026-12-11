@@ -1,6 +1,8 @@
 """Router, mounted at ``/api/v1/ecg``: the exam archive (CRUD, report links, the original CSV waveform). Traces,
 reconstruction, smartwatch import, comments and the AI selection live in :mod:`app.modules.ecg.studio_api`."""
 
+from datetime import date
+
 import numpy as np
 from fastapi import APIRouter, File, Query, Response, UploadFile, status
 from sqlalchemy import delete, func, or_, select
@@ -15,7 +17,7 @@ from app.errors import bad_request, not_found
 from app.modules.ecg.common import get_exam as load_exam
 from app.modules.ecg.common import read_exams
 from app.modules.ecg.models import EcgComment, EcgExam, EcgTrace
-from app.modules.ecg.schemas import EcgCreate, EcgRead, EcgReportLink, EcgWaveform, EcgWrite
+from app.modules.ecg.schemas import EcgCreate, EcgRead, EcgReportLink, EcgTrendRead, EcgWaveform, EcgWrite
 from app.modules.ecg.studio_api import router as studio_router
 from app.modules.ecg.traces import new_trace
 from app.modules.ecg.waveform import MAX_BYTES, parse_waveform
@@ -41,6 +43,39 @@ def list_exams(
         )
     )
     return Page(items=_read_many(session, exams), total=total)
+
+
+@router.get("/trends", response_model=Page[EcgTrendRead])
+def trend_entries(
+    person: ReadablePerson,
+    session: SessionDep,
+    date_from: date,
+    date_to: date,
+    limit: int = Query(1000, ge=1, le=5000),
+    offset: int = Query(0, ge=0),
+) -> Page[EcgTrendRead]:
+    """ECG dates and reported values in a period, without report texts, comments or signal data."""
+    if date_from > date_to:
+        raise bad_request("invalid_date_range", "Start date must not be after end date")
+    where = (EcgExam.person_id == person.id, EcgExam.performed_on.between(date_from, date_to))
+    total = session.scalar(select(func.count()).select_from(EcgExam).where(*where)) or 0
+    rows = session.execute(
+        select(
+            EcgExam.id,
+            EcgExam.person_id,
+            EcgExam.performed_on,
+            EcgExam.kind,
+            EcgExam.title,
+            EcgExam.heart_rate_bpm,
+            EcgExam.qtc_ms,
+            EcgExam.qtc_method,
+        )
+        .where(*where)
+        .order_by(EcgExam.performed_on.desc(), EcgExam.id)
+        .limit(limit)
+        .offset(offset)
+    ).mappings()
+    return Page(items=[EcgTrendRead.model_validate(row) for row in rows], total=total)
 
 
 @router.post("", response_model=EcgRead, status_code=status.HTTP_201_CREATED)

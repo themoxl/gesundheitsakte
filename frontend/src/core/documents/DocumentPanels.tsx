@@ -4,10 +4,24 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api, errorMessage, unwrap } from '@/core/api'
+import { bodyKeys } from '@/core/body/api'
+import { BodyAssignmentSection } from '@/core/body/BodyAssignmentSection'
+import { DocumentExtract } from '@/core/capture/ExtractPanel'
 import { formatBytes, formatDate, formatDateTime } from '@/core/format'
 import { LinkedItems } from '@/core/links'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Badge, Button, DateInput, Dialog, EmptyState, Field, Icon, Input, KeyValue, LoadingLine, Select, useToast } from '@/core/ui'
-import { DOCUMENT_KINDS, documentKeys, isProcessing, useDocumentText, useProvidersLookup, type DocumentKind, type DocumentRead } from './api'
+import {
+  DOCUMENT_KINDS,
+  documentKeys,
+  isProcessing,
+  useDocumentText,
+  useProvidersLookup,
+  type DocumentKind,
+  type DocumentKindSuggestion,
+  type DocumentRead,
+} from './api'
+import { DocumentShareActions } from './DocumentShareActions'
 import { findMatches, queryTerms, splitHighlights } from './highlight'
 import './documents.css'
 
@@ -25,7 +39,8 @@ export function DocumentDetails({
   showOpen = false,
   onDeleted,
 }: {
-  doc: DocumentRead
+  /** A detail response also carries `kindSuggestion` (kind still "other", text suggests one). */
+  doc: DocumentRead & { kindSuggestion?: DocumentKindSuggestion | null }
   canWrite?: boolean
   showOpen?: boolean
   onDeleted?: () => void
@@ -45,6 +60,7 @@ export function DocumentDetails({
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: documentKeys.all })
     await queryClient.invalidateQueries({ queryKey: ['timeline'] })
+    await queryClient.invalidateQueries({ queryKey: bodyKeys.all })
     await queryClient.invalidateQueries({ queryKey: ['thea'] })
   }
   const save = useMutation({
@@ -59,6 +75,15 @@ export function DocumentDetails({
       await invalidate()
       setEditing(false)
       toast(t('common:state.saved'))
+    },
+  })
+  const acceptKind = useMutation({
+    mutationFn: (next: DocumentKind) =>
+      unwrap(api.PATCH('/api/v1/documents/{document_id}', { params: { path: { document_id: doc.id } }, body: { kind: next } })),
+    onSuccess: async (updated) => {
+      setKind(updated.kind)
+      await invalidate()
+      toast(t('kindSuggestion.accepted', { kind: t(`kinds.${updated.kind}`) }))
     },
   })
   const remove = useMutation({
@@ -92,12 +117,7 @@ export function DocumentDetails({
           <DateInput value={documentDate} onValueChange={setDocumentDate} />
         </Field>
         <Field label={t('fields.provider')}>
-          <Select
-            value={providerId}
-            onChange={(e) => setProviderId(e.target.value)}
-            placeholder={t('fields.noProvider')}
-            options={(providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))}
-          />
+          <ProviderPicker providerId={providerId} text="" freeText={false} onChange={(choice) => setProviderId(choice.providerId)} />
         </Field>
         <p className="tiny muted">{t('originalUntouched')}</p>
         {save.error && <p className="field-error">{errorMessage(save.error, t)}</p>}
@@ -118,8 +138,25 @@ export function DocumentDetails({
       <h3>{doc.title || doc.originalFilename}</h3>
       <div className="row wrap">
         <Badge tone="neutral">{t(`kinds.${doc.kind}`)}</Badge>
+        {doc.kindAuto && (
+          <Badge tone="info" title={t('kindAuto.hint')}>
+            {t('kindAuto.badge')}
+          </Badge>
+        )}
         <StatusBadge doc={doc} />
       </div>
+      {canWrite && doc.kindSuggestion && (
+        <div className="note-strip doc-kind-suggestion">
+          <span>
+            {t('kindSuggestion.text', { kind: t(`kinds.${doc.kindSuggestion.kind}`) })}
+            <span className="tiny muted"> {t('kindSuggestion.cues', { cues: doc.kindSuggestion.cues.join(', ') })}</span>
+          </span>
+          <Button size="small" busy={acceptKind.isPending} onClick={() => doc.kindSuggestion && acceptKind.mutate(doc.kindSuggestion.kind)}>
+            {t('kindSuggestion.accept')}
+          </Button>
+        </div>
+      )}
+      {acceptKind.error && <p className="field-error">{errorMessage(acceptKind.error, t)}</p>}
       {doc.status === 'error' && <p className="note-strip warning"><span>{doc.error ?? t('status.error')}</span></p>}
       <KeyValue
         items={[
@@ -133,15 +170,19 @@ export function DocumentDetails({
           [t('fields.sha256'), <span className="mono">{doc.sha256.slice(0, 16)}…</span>],
         ]}
       />
+      {canWrite && doc.status === 'ready' && (
+        <section className="stack doc-extract" aria-label={t('extract.title')}>
+          <h4>{t('extract.title')}</h4>
+          <DocumentExtract personId={doc.personId} documentId={doc.id} />
+        </section>
+      )}
       <div className="row wrap">
         {showOpen && (
           <Link className="btn primary" to={`/documents/${doc.id}`}>
             {t('common:actions.open')}
           </Link>
         )}
-        <a className="btn" href={`${doc.fileUrl}?download=true`}>
-          {t('common:actions.download')}
-        </a>
+        <DocumentShareActions url={doc.fileUrl} filename={doc.originalFilename} mime={doc.mime} title={doc.title || doc.originalFilename} />
         {canWrite && (
           <Button icon="pencil" onClick={() => setEditing(true)}>
             {t('common:actions.edit')}
@@ -160,6 +201,7 @@ export function DocumentDetails({
         </div>
       )}
       <LinkedItems type="document" id={doc.id} canWrite={canWrite} personId={doc.personId} />
+      <BodyAssignmentSection refType="document" refId={doc.id} personId={doc.personId} />
       <Dialog
         open={confirmDelete}
         title={t('delete.title')}

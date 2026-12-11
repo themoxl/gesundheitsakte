@@ -1,6 +1,7 @@
 /** Right sidebar of the timeline: Details · Quelle · Notizen of the selected entry. */
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { BodyAssignmentSection } from '@/core/body/BodyAssignmentSection'
 import { formatDate, formatDateTime } from '@/core/format'
 import { NotesPanel } from '@/core/notes'
 import type { Person } from '@/core/persons/PersonProvider'
@@ -32,6 +33,7 @@ export function TimelineDetails({ event, person, onOpen }: { event: TimelineEven
           ))}
         </div>
       )}
+      {event.ref && <BodyAssignmentSection refType={event.ref.type} refId={event.ref.id} personId={event.personId} />}
       {event.url ? (
         <Button variant="primary" icon="external" onClick={onOpen}>
           {t('common:actions.open')}

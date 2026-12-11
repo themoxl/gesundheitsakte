@@ -1,15 +1,15 @@
 /** Create / edit form of an allergy (renders in the right sidebar "Details" tab). Values as recorded. */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Button, DateInput, Field, Input, PersonBadge, Select, Textarea, useToast } from '@/core/ui'
 import {
   allergyKeys,
   CATEGORIES,
   createAllergy,
   invalidFields,
-  listProviders,
   STATUSES,
   updateAllergy,
   VERIFICATIONS,
@@ -68,7 +68,6 @@ export function AllergyForm({ personId, personName, personColor, allergy, onSave
   const listId = useId()
   const [form, setForm] = useState<FormState>(() => initialState(allergy))
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
-  const providers = useQuery({ queryKey: allergyKeys.providers, queryFn: listProviders, staleTime: 300_000 })
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -157,18 +156,12 @@ export function AllergyForm({ personId, personName, personColor, allergy, onSave
         </Field>
       </div>
       <Field label={t('fields.provider')}>
-        <Select
-          value={form.providerId}
-          onChange={(e) => set('providerId', e.target.value)}
-          placeholder={t('hints.noProvider')}
-          options={(providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))}
+        <ProviderPicker
+          providerId={form.providerId}
+          text={form.providerText}
+          onChange={(choice) => setForm((f) => ({ ...f, providerId: choice.providerId, providerText: choice.text }))}
         />
       </Field>
-      {!form.providerId && (
-        <Field label={t('fields.providerText')}>
-          <Input value={form.providerText} onChange={(e) => set('providerText', e.target.value)} maxLength={200} />
-        </Field>
-      )}
       <Field label={t('fields.note')}>
         <Textarea rows={2} value={form.note} onChange={(e) => set('note', e.target.value)} />
       </Field>

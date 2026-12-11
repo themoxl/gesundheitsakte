@@ -64,6 +64,36 @@ describe('document detail page', { timeout: 30000 }, () => {
     )
   })
 
+  it('suggests a kind for a document filed as "other" and applies it', async () => {
+    type Suggestion = { kind: string; cues: string[] } | null
+    let current: typeof detail & { kindSuggestion: Suggestion } = {
+      ...detail,
+      kind: 'other',
+      kindSuggestion: { kind: 'examination_report', cues: ['Hörtest', 'Audiogramm'] },
+    }
+    const api = installFakeApi({
+      'GET /api/v1/documents/d1': () => current,
+      'PATCH /api/v1/documents/d1': () => {
+        current = { ...current, kind: 'examination_report', kindSuggestion: null }
+        return current
+      },
+    })
+    renderApp('/documents/d1')
+    expect(await screen.findByText('Vorschlag: Untersuchungsbefund', { exact: false }, T)).toBeInTheDocument()
+    expect(screen.getByText('(erkannt an: Hörtest, Audiogramm)', { exact: false })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Übernehmen' }))
+    await waitFor(() => expect(api.calls.find((c) => c.method === 'PATCH')?.body).toEqual({ kind: 'examination_report' }), T)
+    expect(await screen.findByText('Als „Untersuchungsbefund“ eingeordnet.', {}, T)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Übernehmen' })).not.toBeInTheDocument(), T)
+  })
+
+  it('marks a kind that was detected automatically', async () => {
+    installFakeApi({ 'GET /api/v1/documents/d1': () => ({ ...detail, kind: 'examination_report', kindAuto: true }) })
+    renderApp('/documents/d1')
+    expect(await screen.findByText('automatisch erkannt', {}, T)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Übernehmen' })).not.toBeInTheDocument()
+  })
+
   it('shows links in the details tab', async () => {
     installFakeApi({
       'GET /api/v1/documents/d1': () => detail,

@@ -1,0 +1,539 @@
+/* How much of the window's height is not the drawing: shell, page head, the bar above and the strip below a
+   plate. With the index as a section on the page, its closed bar stays in sight below the figure. */
+.body-overview { --body-fig-reserve: 244px; gap: var(--space-5); }
+.body-overview[data-index="page"] { --body-fig-reserve: 304px; }
+
+/* --- The index of body areas (BodyIndex.tsx) -------------------------------------------------------------
+   The area navigation of the left sidebar; where that is not in sight, one collapsed section below the figure.
+   The rows are the shell's .nav-item. This only adds the tree: a toggle in front of a region and its areas
+   beneath it. */
+.body-nav { --body-nav-lead: 22px; }
+.body-nav-list { margin: 0; padding: 0; list-style: none; }
+.body-nav-row { display: flex; align-items: stretch; }
+.body-nav-row .body-nav-item { flex: 1; min-width: 0; padding-left: var(--space-2); }
+/* Names of body parts are not cut off in a narrow sidebar; they take a second line. */
+.body-nav-item .nav-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.body-nav-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--body-nav-lead);
+  min-height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+}
+.body-nav-toggle:hover { background: var(--panel2); color: var(--fg); }
+.body-nav-toggle svg { width: 13px; height: 13px; transition: transform var(--dur-fast) var(--ease); }
+.body-nav-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.body-nav .body-nav-plain { padding-left: calc(var(--body-nav-lead) + var(--space-2)); }
+.body-nav .body-nav-sub { min-height: 28px; padding-block: var(--space-2); padding-left: calc(var(--body-nav-lead) + var(--space-5)); }
+/* An area group ("HNO") stands for several of the areas below it. */
+.body-nav-group { font-weight: 600; }
+/* Nothing recorded yet: the row stays, quietly. */
+.body-nav-item[data-empty]:not(.active) { color: var(--muted); }
+.body-nav-item[data-empty]:not(.active) .nav-count { opacity: .6; }
+.body-nav-item.active .nav-count { color: inherit; }
+.body-nav-rest { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+
+.body-index { max-width: 26rem; scroll-margin-top: calc(var(--page-head-h) + var(--space-4)); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--panel); }
+.body-index h2 { margin: 0; font-size: var(--fs-md); font-weight: 600; letter-spacing: 0; }
+.body-index-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font-weight: 600;
+  text-align: left;
+}
+.body-index-toggle:hover { background: var(--panel2); }
+.body-index-toggle:focus-visible { outline-offset: -2px; }
+.body-index-toggle svg { width: 15px; height: 15px; color: var(--muted); transition: transform var(--dur-fast) var(--ease); }
+.body-index-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.body-index-body { padding: 0 var(--space-3) var(--space-3); border-top: 1px solid var(--line); }
+
+.body-list { margin: 0; padding: 0; list-style: none; }
+.body-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  text-decoration: none;
+}
+.body-link svg { flex: 0 0 auto; color: var(--muted); }
+.body-link:hover { background: var(--panel2); color: var(--fg); }
+.body-link:focus-visible { outline-offset: -2px; }
+.body-count { margin-left: auto; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+/* Entries as a number; lab values and vital signs as a number behind the ring that marks them on the figure. */
+.body-counts { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.body-counts-values { display: inline-flex; align-items: center; gap: 3px; }
+.body-ring { box-sizing: border-box; flex: none; width: 8px; height: 8px; border: 1.5px solid var(--chart-1); border-radius: 50%; }
+.body-assignment { gap: var(--space-3); }
+.body-assignment h3 { margin: 0; }
+.body-assignment-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.body-assignment-row { position: relative; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.body-assignment-row .field { min-width: 0; }
+.body-assignment-row legend { padding-inline: var(--space-1); }
+.body-assignment-row > .icon-btn { align-self: flex-end; }
+
+/* --- Body figure (figure/BodyFigure.tsx) ---------------------------------
+   A flat anatomical plate. Colour means exactly one thing: the record has entries here (--body-mark).
+   Everything else is a neutral step between --panel and --fg. Line weights are in px at every size. */
+.body-anchor { scroll-margin-top: calc(var(--page-head-h) + var(--space-4)); }
+.body-figure {
+  --body-mark: var(--chart-1);
+  --body-skin: color-mix(in srgb, var(--fg) 8%, var(--panel));
+  --body-line: color-mix(in srgb, var(--muted) 82%, var(--panel));
+  --body-hair: color-mix(in srgb, var(--muted) 44%, var(--panel));
+  --body-fig-h: clamp(360px, calc(100vh - var(--body-fig-reserve)), 720px);
+  /* Width over height of one plate, and how many stand side by side. */
+  --body-fig-ratio: calc(380 / 836);
+  --body-plates: 2;
+  --body-panel-min: 16.5rem;
+  container: body-figure / inline-size;
+  display: grid;
+  grid-template-columns: fit-content(100%);
+  gap: var(--space-4);
+}
+/* Head and neck in detail: one wide plate. */
+.body-figure[data-layer="head"] { --body-fig-ratio: calc(128 / 172); --body-plates: 1; }
+.body-figure-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); }
+.body-figure-views { display: none; }
+/* Links that select in place: "whole body" in the bar, an area group ("HNO") on the head plate. */
+.body-figure-whole, .body-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 28px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+.body-figure-whole { margin-left: auto; }
+.body-choice { border-color: var(--line-strong); }
+:is(.body-figure-whole, .body-choice):hover { border-color: var(--body-mark); color: var(--fg); }
+:is(.body-figure-whole, .body-choice)[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
+:is(.body-figure-whole, .body-choice) .body-count { margin-left: 0; color: var(--fg); font-size: var(--fs-sm); font-weight: 650; }
+.body-figure-main { display: grid; grid-template-columns: auto minmax(var(--body-panel-min), 30rem); gap: var(--space-4); }
+.body-figure-stage { display: flex; justify-content: center; gap: var(--space-4); }
+/* The one plate of head and neck stands in the room of the two plates, so the panel beside it and the bar
+   above it do not move when the layer changes. */
+.body-figure[data-layer="head"] .body-figure-stage {
+  min-width: calc(2 * min(var(--body-fig-h) * 380 / 836, (100cqw - var(--body-panel-min) - 2 * var(--space-4)) / 2) + var(--space-4));
+}
+/* One plate per view: the drawing, and a strip that names the view and the person's right and left. */
+.body-fig {
+  /* As tall as the window allows, and never wider than what the panel leaves free. */
+  flex: none;
+  width: min(
+    calc(var(--body-fig-h) * var(--body-fig-ratio)),
+    calc((100cqw - var(--body-panel-min) - var(--body-plates) * var(--space-4)) / var(--body-plates))
+  );
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+.body-fig-frame { position: relative; aspect-ratio: var(--body-fig-ratio); }
+.body-fig-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  touch-action: manipulation;
+}
+.body-fig-svg :is(path, line, ellipse) { vector-effect: non-scaling-stroke; }
+.body-fig-groups { position: absolute; top: var(--space-4); left: var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.body-fig-caption {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--line2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.body-fig-caption abbr { color: var(--fg2); font-size: var(--fs-sm); font-weight: 650; letter-spacing: 0; text-decoration: none; cursor: help; }
+.body-fig-caption abbr:last-child { text-align: right; }
+.body-fig-tip {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - 11px));
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Near the left or right edge the label is aligned to the plate, so it never leaves the screen on a phone. */
+.body-fig-tip[data-align] { transform: translateY(calc(-100% - 11px)); }
+.body-fig-tip[data-align="start"] { left: max(0px, calc(var(--x) - 2.5rem)); }
+.body-fig-tip[data-align="end"] { left: auto; right: max(0px, calc(100% - var(--x) - 2.5rem)); }
+/* Touch has no hover: a single selected zone keeps its name and count on the drawing. */
+.body-fig-tip-count { display: block; font-weight: 400; }
+.body-fig-tip[data-touch] { display: none; }
+@media (hover: none) {
+  .body-fig-tip[data-touch] { display: block; }
+}
+
+/* The drawing */
+.body-skin { fill: var(--body-skin); }
+.body-contour { fill: none; stroke: var(--body-line); stroke-width: 1.25px; stroke-linejoin: round; }
+.body-hints path { fill: none; stroke: var(--body-hair); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
+.body-ground { fill: none; stroke: var(--line); stroke-width: 1px; }
+.body-zone { outline: none; }
+.body-zone path { pointer-events: none; transition: fill var(--dur-fast) var(--ease); }
+.body-area { fill: transparent; }
+.body-bone { fill: color-mix(in srgb, var(--fg) 19%, var(--panel)); stroke: var(--body-line); stroke-width: .8px; stroke-linejoin: round; }
+/* The stroke is painted first and its inner half covered by the fill: overlapping parts of one organ merge. */
+.body-organ { fill: color-mix(in srgb, var(--fg) 20%, var(--panel)); stroke: var(--body-line); stroke-width: 2.2px; stroke-linejoin: round; paint-order: stroke; }
+.body-organ[data-tone="1"] { fill: color-mix(in srgb, var(--fg) 14%, var(--panel)); }
+.body-organ[data-tone="3"] { fill: color-mix(in srgb, var(--fg) 28%, var(--panel)); }
+.body-organ[data-behind] { fill-opacity: .3; stroke-width: 1.1px; stroke-dasharray: 3px 2.5px; paint-order: normal; }
+/* Bone around the parts that matter (jaw, eye socket): an open outline until it is marked or pointed at. */
+.body-organ[data-hollow] { fill: transparent; stroke-width: 1.1px; paint-order: normal; }
+.body-organ-line { fill: none; stroke: var(--body-line); stroke-width: .9px; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+/* Where the organs are the drawing, the outline steps back. */
+.body-figure:not([data-layer="outer"]) .body-skin { fill: color-mix(in srgb, var(--fg) 4%, var(--panel)); }
+.body-figure[data-layer="organs"] .body-contour { stroke: var(--body-hair); stroke-width: 1px; }
+
+/* Marked: tint + marker. "Somewhere in this region": hatch only. Every marked body-surface zone carries a
+   thin border of its own, so marked neighbours (neck, chest, abdomen) stay separate zones and not one slab. */
+.body-seam { fill: none; stroke: color-mix(in srgb, var(--panel) 74%, var(--body-mark)); stroke-width: 1px; stroke-linejoin: round; }
+.body-edge { fill: none; stroke: color-mix(in srgb, var(--body-mark) 60%, var(--panel)); stroke-width: 2.2px; stroke-linejoin: round; }
+.body-zone[data-mark="direct"] .body-area { fill: color-mix(in srgb, var(--body-mark) 30%, var(--body-skin)); }
+.body-figure[data-layer="head"] .body-zone[data-mark="direct"] .body-area { fill: color-mix(in srgb, var(--body-mark) 18%, var(--body-skin)); }
+.body-zone[data-mark="direct"] .body-organ { fill: color-mix(in srgb, var(--body-mark) 46%, var(--panel)); stroke: color-mix(in srgb, var(--body-mark) 80%, var(--fg)); }
+.body-zone[data-mark="direct"] .body-bone { fill: color-mix(in srgb, var(--body-mark) 62%, var(--panel)); stroke: color-mix(in srgb, var(--body-mark) 80%, var(--fg)); }
+.body-zone[data-mark="region"] .body-area { fill: color-mix(in srgb, var(--body-mark) 7%, var(--body-skin)); }
+.body-hatch { stroke: var(--body-mark); stroke-width: 1.1; opacity: .5; }
+.body-dot-rim { fill: none; stroke: var(--panel); stroke-width: 10px; stroke-linecap: round; }
+.body-dot { fill: none; stroke: var(--body-mark); stroke-width: 6px; stroke-linecap: round; }
+/* Lab values or vital signs belong here: a ring instead of the dot, the dot inside the ring for both. The same
+   hue (it still means "the record has something here"), a softer tint than for entries. */
+.body-dot-ring { fill: none; stroke: var(--body-mark); stroke-width: 10px; stroke-linecap: round; }
+.body-dot-hole { fill: none; stroke: var(--panel); stroke-width: 6.5px; stroke-linecap: round; }
+.body-dots g[data-kind="values"] .body-dot-rim { stroke-width: 13px; }
+.body-dots g[data-kind="both"] .body-dot-rim { stroke-width: 16px; }
+.body-dots g[data-kind="both"] .body-dot-ring { stroke-width: 13px; }
+.body-dots g[data-kind="both"] .body-dot-hole { stroke-width: 9.5px; }
+.body-dots g[data-kind="both"] .body-dot { stroke-width: 5px; }
+.body-zone[data-measured]:not([data-mark="direct"]) .body-area { fill: color-mix(in srgb, var(--body-mark) 14%, var(--body-skin)); }
+.body-zone[data-measured]:not([data-mark="direct"]) .body-organ:not([data-hollow], [data-behind]) {
+  fill: color-mix(in srgb, var(--body-mark) 24%, var(--panel));
+  stroke: color-mix(in srgb, var(--body-mark) 45%, var(--body-line));
+}
+
+/* Hover, selection, focus: a lighter neutral and a ring, never a hue (the hue belongs to "has entries") */
+.body-zone[data-hover] .body-area { fill: color-mix(in srgb, var(--fg) 17%, var(--panel)); }
+.body-zone[data-hover] .body-organ:not([data-behind]) { fill: color-mix(in srgb, var(--fg) 36%, var(--panel)); }
+.body-zone[aria-pressed="true"] .body-area { fill: color-mix(in srgb, var(--fg) 24%, var(--panel)); }
+.body-zone[aria-pressed="true"] .body-organ:not([data-behind]) { fill: color-mix(in srgb, var(--fg) 44%, var(--panel)); }
+.body-zone:is([data-hover], [aria-pressed="true"]) .body-organ[data-hollow] { fill: color-mix(in srgb, var(--fg) 16%, var(--panel)); }
+.body-zone[data-mark="direct"]:is([data-hover], [aria-pressed="true"]) .body-area { fill: color-mix(in srgb, var(--body-mark) 50%, var(--body-skin)); }
+.body-zone[data-mark="direct"]:is([data-hover], [aria-pressed="true"]) .body-organ { fill: color-mix(in srgb, var(--body-mark) 62%, var(--panel)); }
+.body-zone[data-mark="direct"] .body-organ[data-hollow] { fill: color-mix(in srgb, var(--body-mark) 22%, var(--panel)); }
+.body-zone[data-measured]:not([data-mark="direct"]):is([data-hover], [aria-pressed="true"]) .body-area { fill: color-mix(in srgb, var(--body-mark) 30%, var(--body-skin)); }
+.body-zone[data-measured]:not([data-mark="direct"]):is([data-hover], [aria-pressed="true"]) .body-organ:not([data-hollow], [data-behind]) { fill: color-mix(in srgb, var(--body-mark) 40%, var(--panel)); }
+.body-ring { fill: none; stroke-linejoin: round; pointer-events: none; }
+.body-ring.hover { stroke: var(--fg2); stroke-width: 1.25px; }
+.body-ring.selected { stroke: var(--accent); stroke-width: 1.75px; }
+.body-ring.focus { stroke: var(--focus); stroke-width: 2.5px; }
+.body-ring.inner.hover { stroke-width: 2.5px; }
+.body-ring.inner.selected { stroke-width: 3.5px; }
+.body-ring.inner.focus { stroke-width: 5px; }
+.body-hits > * { fill: transparent; pointer-events: all; cursor: pointer; }
+
+/* --- The panel beside the plates (BodyEntries.tsx): the entries of the selected body part ---------------- */
+.body-panel-slot { display: flex; flex-direction: column; min-width: 0; }
+.body-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+/* With a selection the panel is at least as tall as the plates and at most as tall as the window allows (the
+   height a plate may have); only beyond that its list scrolls inside. */
+.body-panel-slot[data-fill] .body-panel { flex: 1 1 auto; max-height: max(22rem, calc(100vh - var(--body-fig-reserve) + 2.1rem)); }
+.body-panel-hint { color: var(--fg2); font-size: var(--fs-md); line-height: 1.6; }
+.body-legend { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--fs-sm); }
+.body-legend li { display: flex; align-items: center; gap: var(--space-4); }
+.body-legend-mark {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid color-mix(in srgb, var(--body-mark) 55%, var(--line));
+  border-radius: var(--radius-xs);
+}
+.body-legend-mark[data-mark="none"] { border-color: var(--line-strong); }
+.body-legend-mark[data-mark="direct"] { background: color-mix(in srgb, var(--body-mark) 30%, var(--body-skin)); }
+.body-legend-mark[data-mark="direct"]::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--body-mark); }
+.body-legend-mark[data-mark="values"] { border-color: transparent; }
+.body-legend-mark[data-mark="values"]::after { content: ""; position: absolute; inset: 1px; border: 2px solid var(--body-mark); border-radius: 50%; }
+.body-legend-mark[data-mark="region"] {
+  background: repeating-linear-gradient(132deg, color-mix(in srgb, var(--body-mark) 60%, transparent) 0 1px, transparent 1px 4px), var(--body-skin);
+}
+.body-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.body-panel-head h2 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0; overflow-wrap: anywhere; }
+.body-panel-head .icon-btn { margin: -4px -6px 0 0; }
+.body-panel-count { margin-top: var(--space-1); color: var(--muted); font-size: var(--fs-md); }
+.body-panel-detail { align-self: flex-start; }
+.body-panel-actions { gap: var(--space-2); }
+.body-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.body-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 24px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+:is(a, button).body-chip:hover { border-color: var(--muted); color: var(--fg); }
+.body-chip:is([aria-current="true"], [aria-pressed="true"]) { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+.body-chip .body-count { margin-left: 0; }
+.body-panel-list { flex: 1 1 auto; min-height: 0; margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); overflow-y: auto; overscroll-behavior: contain; }
+.body-panel-empty, .body-panel-error { color: var(--muted); font-size: var(--fs-md); line-height: 1.6; }
+.body-panel-error { color: var(--info); }
+.body-group + .body-group { margin-top: var(--space-5); }
+.body-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.body-group-head .body-count { margin-left: 0; letter-spacing: 0; }
+.body-entry {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.body-entry:hover { background: var(--panel2); }
+.body-entry:focus-visible { outline-offset: -2px; }
+.body-entry[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.body-entry-title { color: var(--fg); font-size: var(--fs-md); font-weight: 550; overflow-wrap: anywhere; }
+.body-entry-meta { display: flex; gap: var(--space-3); min-width: 0; color: var(--muted); font-size: var(--fs-sm); }
+.body-entry-meta time { flex: none; }
+.body-entry-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body-entry-summary::before { content: "· "; }
+/* --- Measurements at the body part (BodyMeasurements.tsx): lab values and vital signs --------------------
+   A table whose rows are grids: two lines per value in a narrow panel, five columns where there is room.
+   Numbers are tabular and right-aligned. A value outside the reference of its lab carries the marking of the
+   lab matrix: warn tone and an arrow or "!", never colour alone and never red. */
+.body-meas { container: body-meas / inline-size; }
+.body-meas .body-group-head { flex-wrap: wrap; }
+.body-meas-source {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.body-meas-source:hover { color: var(--fg); }
+.body-meas-table { display: block; width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.body-meas-table :is(thead, tbody) { display: block; }
+.body-meas-table tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3.5rem;
+  column-gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.body-meas-table :is(th, td) { padding: 0; border: 0; background: none; font-weight: 400; text-align: left; }
+/* In two lines the column heads have no columns to stand above; they stay for screen readers. */
+.body-meas-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.body-meas-table tbody tr:hover { background: var(--panel2); }
+.body-meas-table tbody tr:has(a:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.body-meas-table .body-meas-name { grid-area: 1 / 1; color: var(--fg); font-size: var(--fs-md); font-weight: 550; overflow-wrap: anywhere; }
+.body-meas-name a { color: inherit; text-decoration: none; }
+/* The whole row leads to the value's own page. */
+.body-meas-name a::after { content: ""; position: absolute; inset: 0; }
+.body-meas-name a:focus-visible { outline: none; }
+.body-meas-table .body-meas-value { grid-area: 1 / 2; justify-self: end; color: var(--fg); font-size: var(--fs-md); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.body-meas-unit { color: var(--muted); font-size: var(--fs-sm); }
+/* Every value keeps room for the marker, so the numbers stay aligned. */
+.body-meas-mark { display: inline-block; width: .9em; color: var(--warn); font-weight: 700; text-align: right; }
+.body-meas-table tr[data-out] .body-meas-value { margin-right: -4px; padding-inline: 4px; border-radius: var(--radius-xs); background: var(--warn-bg); color: var(--warn); font-weight: 650; }
+.body-meas-table tr[data-out] .body-meas-unit { color: inherit; }
+.body-meas-table .body-meas-ref { grid-area: 2 / 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.body-meas-table td.body-meas-ref::before { content: attr(data-label) " "; }
+.body-meas-table .body-meas-date { grid-area: 2 / 2; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.body-meas-table .body-meas-spark { grid-area: 1 / 3 / 3 / 4; align-self: center; }
+.body-spark { display: block; width: 3.5rem; height: 18px; overflow: visible; }
+.body-spark-line { fill: none; stroke: var(--chart-axis); stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
+.body-spark-last { fill: none; stroke: var(--chart-1); stroke-width: 5px; stroke-linecap: round; }
+.body-meas-note { padding: var(--space-2) var(--space-3) 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+@container body-meas (min-width: 26rem) {
+  .body-meas-table tr { grid-template-columns: minmax(0, 1fr) 5.75rem 4rem 3.5rem 4rem; }
+  /* Vital signs have no reference, and their date carries the time. */
+  .body-meas:not([data-reference]) .body-meas-table tr { grid-template-columns: minmax(0, 1fr) 5.75rem 3.5rem 6.75rem; }
+  .body-meas-table thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .body-meas-table thead tr { padding-block: 0 var(--space-1); }
+  .body-meas-table :is(.body-meas-name, .body-meas-value, .body-meas-ref, .body-meas-spark, .body-meas-date) { grid-area: auto; }
+  .body-meas-table thead :is(th, .body-meas-value) { align-self: end; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; }
+  .body-meas-table td.body-meas-ref::before { content: none; }
+}
+
+.body-panel-foot { display: grid; gap: var(--space-2); margin: 0 calc(-1 * var(--space-3)); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.body-panel-foot .body-link { color: var(--fg2); font-size: var(--fs-md); padding-inline: var(--space-3); }
+.body-panel-foot .body-link:hover { background: var(--panel2); }
+.body-panel-foot .body-count { margin-left: var(--space-3); }
+.body-panel-note { padding: 0 var(--space-3); color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+.body-panel-timeline { justify-self: start; padding-inline: var(--space-3); color: var(--muted); font-size: var(--fs-sm); }
+.body-panel-timeline svg { width: 13px; height: 13px; }
+
+/* --- The body as a filter in the lists of other modules (BodyFilter.tsx) ---------------------------------
+   A button and the chip of the active filter for a toolbar; the popover holds a small figure, front and back,
+   marked where that list has entries, and below it the areas the figure does not draw as parts of their own. */
+.body-filter { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+/* In a toolbar it stands with the filters on the left; what follows (the search) keeps to the right. */
+.toolbar > .body-filter { margin-right: auto; }
+.body-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.body-filter-chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--fg2); }
+.body-filter-chip button:hover { background: var(--panel2); color: var(--fg); }
+.body-filter-chip svg { width: 13px; height: 13px; }
+.body-filter-loading { color: var(--muted); font-size: var(--fs-sm); }
+.body-filter-pop {
+  display: grid;
+  gap: var(--space-4);
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: calc(100vh - var(--body-filter-top, 0px) - 12px);
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+.body-filter-note { color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+/* Phone and touch: a dialog with one view as large as the screen allows and a front/back switch. */
+.body-filter-sheet { width: auto; max-height: none; padding: 0; overflow: visible; }
+.body-filter-views { justify-self: start; }
+.body-filter-views button { min-height: 44px; padding-inline: var(--space-6); }
+.body-filter-figure[data-single] { --body-plates: 1; --body-fig-h: clamp(17rem, calc(100dvh - 21rem), 36rem); }
+.body-filter-figure { --body-fig-h: 19rem; --body-panel-min: 0px; grid-template-columns: minmax(0, 1fr); }
+.body-filter-parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.body-filter-parts-title { flex-basis: 100%; color: var(--muted); font-size: var(--fs-sm); }
+
+/* Phone: the panel is below the plate. While it is out of sight, a bar at the bottom edge says what was
+   selected and brings it into view. It keeps to the left: the Thea pill sits at the bottom right. */
+.body-jump { display: none; position: sticky; bottom: var(--space-6); z-index: var(--z-sticky); height: 0; }
+.body-jump-button {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: calc(100% - 9.5rem);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  box-shadow: var(--shadow-pop);
+}
+/* A long name gives way; the number of entries is always readable. */
+.body-jump-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.body-jump-count { flex: none; white-space: nowrap; font-weight: 500; }
+.body-jump-button svg { flex: none; }
+
+/* Beside the docked context sidebar the figure shows one view with the switch, as on a phone: the panel is
+   what the person reads then, and it keeps a readable width. */
+@container body-figure (max-width: 900px) {
+  .body-figure-bar[data-single] .body-figure-views { display: inline-flex; }
+  .body-figure-main[data-single] { --body-plates: 1; }
+  .body-figure-main[data-single][data-view="front"] .body-fig[data-view="back"],
+  .body-figure-main[data-single][data-view="back"] .body-fig[data-view="front"] { display: none; }
+  .body-figure[data-layer="head"] .body-figure-main[data-single] .body-figure-stage {
+    min-width: min(var(--body-fig-h) * 380 / 836, 100cqw - var(--body-panel-min) - var(--space-4));
+  }
+}
+/* Narrow: panel below the plates, as long as its list. Phone: one view at a time with a switch. */
+@container body-figure (max-width: 640px) {
+  .body-figure-main { grid-template-columns: minmax(0, 1fr); }
+  .body-fig { width: min(calc(var(--body-fig-h) * var(--body-fig-ratio)), calc((100cqw - (var(--body-plates) - 1) * var(--space-4)) / var(--body-plates))); }
+  .body-figure[data-layer="head"] .body-figure-stage { min-width: 0; }
+  .body-panel-slot[data-fill] .body-panel { max-height: none; }
+  .body-panel-slot { scroll-margin-top: calc(var(--page-head-h) + var(--space-4)); }
+  .body-jump { display: block; }
+}
+@container frame (max-width: 720px) {
+  /* The last rows of the page can be moved clear of the Thea pill at the bottom right. */
+  .body-overview { padding-bottom: 4.5rem; }
+  /* The plate takes the height of the screen below the page head and as much width as that allows: the
+     larger the drawing, the easier it is to hit a wrist or an ear. */
+  .body-figure { --body-fig-h: clamp(360px, calc(100vh - 170px), 780px); --body-plates: 1; grid-template-columns: minmax(0, 1fr); }
+  .body-figure-views { display: inline-flex; }
+  .body-figure-main { grid-template-columns: minmax(0, 1fr); }
+  .body-figure[data-view="front"] .body-fig[data-view="back"],
+  .body-figure[data-view="back"] .body-fig[data-view="front"] { display: none; }
+  .body-fig { width: min(100cqw, calc(var(--body-fig-h) * var(--body-fig-ratio))); }
+  .body-figure[data-layer="head"] .body-figure-stage { min-width: 0; }
+  .body-panel-slot[data-fill] .body-panel { max-height: none; }
+  .body-jump { display: block; }
+}
+@media (pointer: coarse) {
+  .body-figure .seg button { min-height: 44px; padding-inline: var(--space-6); }
+  :is(.body-figure-whole, .body-choice) { min-height: 44px; }
+  .body-chip { min-height: 36px; padding-inline: var(--space-5); }
+  .body-entry { padding-block: var(--space-4); }
+  .body-panel .body-link { min-height: 2.75rem; }
+  .body-filter-chip { min-height: 36px; }
+  .body-filter-chip button { width: 32px; height: 32px; }
+  .body-nav { --body-nav-lead: 40px; }
+  .body-nav .body-nav-sub { min-height: 40px; }
+}

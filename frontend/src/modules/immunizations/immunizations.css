@@ -117,13 +117,26 @@
 .imm-source a { color: var(--fg2); overflow-wrap: anywhere; }
 .imm-toggle { display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start; }
 .imm-toggle svg { width: 13px; height: 13px; }
-.imm-doses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.imm-doses { list-style: none; margin: 0; padding: var(--space-2) 0; display: flex; flex-direction: column; }
 .imm-doses[hidden] { display: none; }
-.imm-dose {
-  display: grid; grid-template-columns: 88px 1fr auto; gap: var(--space-4); align-items: baseline; width: 100%;
-  padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-sm);
-  background: transparent; color: var(--fg2); text-align: left; cursor: pointer;
+.imm-doses > li { position: relative; padding-inline-start: var(--space-6); }
+.imm-doses > li::before {
+  content: ''; position: absolute; inset-inline-start: 5px; inset-block: 0; width: 1px; background: var(--line-strong);
 }
+.imm-doses > li:first-child::before { inset-block-start: 18px; }
+.imm-doses > li:last-child::before { inset-block-end: calc(100% - 18px); }
+.imm-doses > li::after {
+  content: ''; position: absolute; inset-inline-start: 1px; inset-block-start: 14px; width: 9px; height: 9px;
+  background: var(--panel); border: 2px solid var(--line-strong); border-radius: 50%; pointer-events: none;
+}
+.imm-doses > li:has(.imm-dose[aria-pressed='true'])::after { border-color: var(--accent); background: var(--accent); }
+.imm-dose {
+  display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; width: 100%;
+  padding: var(--space-3) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--fg2); text-align: left; cursor: pointer; min-height: 36px;
+}
+.imm-dose-date { flex: 0 0 88px; }
+.imm-dose-name { flex: 1 1 100px; overflow-wrap: anywhere; }
 .imm-dose:hover { background: var(--panel2); color: var(--fg); }
 .imm-dose[aria-pressed="true"] { border-color: var(--line-strong); background: var(--panel2); color: var(--fg); }
 

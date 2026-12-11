@@ -148,7 +148,8 @@ def create_preview(
     return row
 
 
-def preview_read(session: Session, row: AiEgress) -> AiPreviewRead:
+def preview_read(session: Session, row: AiEgress, *, covered: bool = False) -> AiPreviewRead:
+    """``covered``: an earlier confirmed package already holds everything in this one (Thea follow-ups)."""
     display = row.display_json or {}
     config = session.get(AiProviderConfig, row.provider_id) if row.provider_id else None
     return AiPreviewRead(
@@ -174,7 +175,7 @@ def preview_read(session: Session, row: AiEgress) -> AiPreviewRead:
         images=[EgressImageInfo.model_validate(i) for i in display.get("images", [])],
         schema=display.get("schema"),
         payload_text=display.get("payload", ""),
-        requires_confirmation=not row.is_local,
+        requires_confirmation=not row.is_local and not covered,
     )
 
 

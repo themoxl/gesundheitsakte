@@ -51,18 +51,32 @@
     "failed": "Thea konnte nicht antworten.",
     "unreachable": "{{provider}} antwortet nicht.",
     "theModel": "Das Modell",
-    "cloudHint": "Cloud-Anbieter: Vor jeder Nachricht siehst du das exakte Paket.",
+    "cloudHint": "Cloud-Anbieter: Bevor neue Daten rausgehen, siehst du das exakte Paket. Folgefragen gehen direkt raus.",
+    "followUpNote": "Folgefragen in diesem Gespräch gehen danach ohne Vorschau raus, solange keine neuen Daten mitgehen (andere Ansicht, geänderte Werte, neues Bild, anderer Anbieter).",
     "states": { "done": "Fertig", "refused": "Fertig", "cancelled": "Abgebrochen", "error": "Fehler", "streaming": "Schreibt …" }
   },
   "card": {
-    "kinds": { "arztfrage": "Frage für den Arzt", "erinnerung": "Erinnerung" },
+    "kinds": { "arztfrage": "Frage für den Arzt", "erinnerung": "Erinnerung", "erfassen": "Auslesen" },
     "states": { "offen": "Vorschlag", "uebernommen": "Übernommen", "verworfen": "Verworfen", "veraltet": "Veraltet" },
     "apply": "Übernehmen",
     "discard": "Verwerfen",
     "hide": "Ausblenden",
     "due": "Fällig am {{date}}",
     "staleText": "Die Person wurde gewechselt. Dieser Vorschlag gilt nicht mehr.",
-    "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+    "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+    "attachTo": "Wird angefügt an: {{label}}",
+    "startReading": "Jetzt auslesen",
+    "startReadingWhat": "{{what}} jetzt auslesen",
+    "readingStarted": "Auslesen gestartet. Danach prüfst du jeden Wert und übernimmst ihn.",
+    "readingStartedWhat": "{{what}} wird ausgelesen. Danach prüfst du jeden Wert und übernimmst ihn.",
+    "open": "Öffnen",
+    "readWhere": "Ausgelesen wird an den Fotos oder am Befundbericht dieser Untersuchung."
+  },
+  "topbar": {
+    "hide": "Thea ausblenden",
+    "show": "Thea einblenden",
+    "news_one": "{{count}} neuer Hinweis",
+    "news_other": "{{count}} neue Hinweise"
   },
   "pill": {
     "off": "Thea · Aus – Zum Einschalten klicken",

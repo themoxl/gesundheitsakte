@@ -11,8 +11,8 @@ import { VitalsWidget } from './VitalsWidget'
 
 export default defineModule({
   id: 'vitals',
-  nav: [{ id: 'vitals', to: '/vitals', label: 'vitals:nav.title', icon: 'heart', group: 'measurements', order: 20 }],
-  areaNav: { path: '/vitals', label: 'vitals:nav.title', component: TypeNav },
+  nav: [{ id: 'vitals', to: '/vitals', matchPaths: ['/ecg', '/trends'], label: 'vitals:nav.mainTitle', icon: 'heart', group: 'measurements', order: 20 }],
+  areaNav: { path: '/vitals', paths: ['/ecg', '/trends'], persistent: true, label: 'vitals:nav.mainTitle', component: TypeNav },
   routes: [
     { path: 'vitals', lazy: () => import('./VitalsPage').then((m) => ({ Component: m.default })) },
     { path: 'vitals/import', lazy: () => import('./ImportPage').then((m) => ({ Component: m.default })) },

@@ -15,6 +15,8 @@ export interface TheaPrefs {
   motion: boolean
   layout: 'dock' | 'float'
   open: boolean
+  /** Thea hidden via the top bar: neither pill nor window float over the page (`open` is kept) */
+  hidden: boolean
   dockWidth: number
   /** Top-left corner of the floating window; `null` = bottom right */
   position: TheaPoint | null
@@ -35,6 +37,7 @@ export function defaultPrefs(): TheaPrefs {
     motion: !reduced,
     layout: 'dock',
     open: wide,
+    hidden: false,
     dockWidth: DOCK_DEFAULT,
     position: null,
     pillPosition: null,
@@ -58,6 +61,7 @@ export function loadPrefs(): TheaPrefs {
       motion: typeof raw.motion === 'boolean' ? raw.motion : defaults.motion,
       layout: raw.layout === 'float' ? 'float' : 'dock',
       open: typeof raw.open === 'boolean' ? raw.open : defaults.open,
+      hidden: raw.hidden === true,
       dockWidth:
         typeof raw.dockWidth === 'number' && Number.isFinite(raw.dockWidth) && raw.dockWidth >= DOCK_MIN ? raw.dockWidth : defaults.dockWidth,
       position: point(raw.position),

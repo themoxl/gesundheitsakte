@@ -15,7 +15,7 @@ from app.core.ai.service import ensure_allowed, is_allowed
 from app.core.auth import AdminUser, CurrentUser, accessible_person_ids, require_person_access
 from app.core.auth.models import User
 from app.core.documents import inbox, service, summary
-from app.core.documents.contract import DocumentKind, DocumentStatus, DocumentText
+from app.core.documents.contract import DocumentKind, DocumentStatus, DocumentText, UploadKind
 from app.core.documents.files import INLINE_MIMES, content_disposition
 from app.core.documents.models import Document, DocumentSummary
 from app.core.documents.ocr import ocr_available
@@ -24,6 +24,7 @@ from app.core.documents.schemas import (
     BatchReprocessResult,
     DocumentDetail,
     DocumentFacets,
+    DocumentKindSuggestion,
     DocumentPageRead,
     DocumentRead,
     DocumentSettings,
@@ -62,6 +63,10 @@ def _read(document: Document) -> DocumentRead:
 
 def _detail(document: Document) -> DocumentDetail:
     data = DocumentDetail(**_read(document).model_dump(by_alias=False))
+    if document.kind == "other" and document.status == "ready":
+        guess = service.guess_document_kind(document)
+        if guess is not None:
+            data.kind_suggestion = DocumentKindSuggestion.model_validate({"kind": guess.kind, "cues": list(guess.cues)})
     data.pages = [
         DocumentPageRead(
             page_no=p.page_no,
@@ -236,7 +241,7 @@ def upload_document(
     session: SessionDep,
     file: UploadFile = File(...),
     person_id: str = Form(...),
-    kind: DocumentKind = Form("other"),
+    kind: UploadKind = Form("other"),
     title: str | None = Form(None),
     document_date: date | None = Form(None),
     provider_id: str | None = Form(None),
@@ -279,6 +284,8 @@ def update_document(document_id: str, body: DocumentUpdate, user: CurrentUser, s
         if key in {"kind", "title"} and value is None:
             continue
         setattr(document, key, value)  # metadata only - the original file is never touched or renamed
+        if key == "kind":
+            document.kind_auto = False  # a person chose (or confirmed) the kind
     session.commit()
     return _read(document)
 

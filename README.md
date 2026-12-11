@@ -19,6 +19,11 @@ Danach [http://127.0.0.1:8000](http://127.0.0.1:8000) öffnen und das erste Kont
 - [HTTPS und Zugriff im Heimnetz](docs/deploy/https.md)
 - [Sicherung und Wiederherstellung](docs/deploy/backups.md)
 - [Home Assistant](docs/home-assistant.md)
+- [Vitalwerte und Gesundheitsverläufe](docs/vitals-trends.md)
+
+## Android-App
+
+[`android/`](android/README.md) enthält eine schlanke Android-App (ab Android 10). Sie zeigt die Web-App des eigenen Servers im Vollbild und ergänzt App-Sperre, Kamera und Dateiauswahl für Uploads sowie Downloads in den Download-Ordner. Gesundheitsdaten speichert sie nicht.
 
 ## Datenschutz und Lizenz
 

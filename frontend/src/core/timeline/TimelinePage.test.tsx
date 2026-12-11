@@ -2,11 +2,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { demoPerson, installFakeApi, type FakeCall } from '@/test/fakeApi'
 import { renderApp } from '@/test/renderApp'
-import { groupByYear } from './TimelinePage'
 import type { TimelineEvent } from './api'
 
 const DAY = 86_400_000
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString()
+const now = new Date()
+const lastMonth = (day: number) => new Date(now.getFullYear(), now.getMonth() - 1, day, 12).toISOString()
 
 function event(id: string, days: number, extra: Partial<TimelineEvent> = {}): TimelineEvent {
   return {
@@ -29,8 +30,8 @@ function event(id: string, days: number, extra: Partial<TimelineEvent> = {}): Ti
 }
 
 const recent = [
-  event('doc1', 20, { title: 'Synthetischer Arztbrief', ref: { type: 'document', id: 'd1', label: 'Arztbrief' }, url: '/documents/d1' }),
-  event('lab1', 40, { module: 'labs', kind: 'lab_report', title: 'Synthetischer Laborbefund' }),
+  event('doc1', 20, { at: lastMonth(24), title: 'Synthetischer Arztbrief', ref: { type: 'document', id: 'd1', label: 'Arztbrief' }, url: '/documents/d1' }),
+  event('lab1', 40, { at: lastMonth(11), module: 'labs', kind: 'lab_report', title: 'Synthetischer Laborbefund' }),
 ]
 const older = [event('old1', 500, { title: 'Alter Befund' })]
 
@@ -47,7 +48,7 @@ function rangeHandler(events: TimelineEvent[]) {
 const overview = {
   total: 3,
   years: [
-    { year: new Date(ago(20)).getFullYear(), count: 2 },
+    { year: new Date(recent[0].at).getFullYear(), count: 2 },
     { year: new Date(ago(500)).getFullYear(), count: 1 },
   ],
   modules: [
@@ -55,14 +56,29 @@ const overview = {
     { module: 'labs', count: 1 },
   ],
   first: ago(500),
-  last: ago(20),
+  last: recent[0].at,
 }
 
 describe('timeline page', () => {
-  it('groups events by year and month', () => {
-    const groups = groupByYear([event('a', 1), event('b', 2), event('c', 800)])
-    expect(groups.length).toBeGreaterThanOrEqual(2)
-    expect(groups.at(-1)?.months.at(-1)?.items[0].id).toBe('c')
+  it('keeps empty calendar days between points and groups entries on the same day', { timeout: 30000 }, async () => {
+    const sameDay = event('doc2', 20, { at: lastMonth(24), title: 'Zweiter Arztbrief' })
+    installFakeApi({
+      'GET /api/v1/timeline': rangeHandler([recent[0], sameDay, recent[1]]),
+      'GET /api/v1/timeline/overview': () => ({ ...overview, first: recent[1].at }),
+    })
+    renderApp('/timeline')
+    expect(await screen.findByText('Zweiter Arztbrief', {}, { timeout: 15000 })).toBeInTheDocument()
+    expect(screen.getByText('Synthetischer Arztbrief')).toBeInTheDocument()
+    const earlier = screen.getByRole('button', { name: /11\..*1 Eintrag/ })
+    const later = screen.getByRole('button', { name: /24\..*2 Einträge/ })
+    const days = [...earlier.parentElement!.children]
+    expect(days.indexOf(later) - days.indexOf(earlier)).toBe(13)
+    expect(later).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(earlier)
+    expect(earlier).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Synthetischer Laborbefund')).toBeInTheDocument()
+    expect(screen.queryByText('Zweiter Arztbrief')).not.toBeInTheDocument()
   })
 
   it('shows the person view, filters modules and loads older entries', { timeout: 30000 }, async () => {
@@ -72,6 +88,7 @@ describe('timeline page', () => {
     })
     renderApp('/timeline')
     expect(await screen.findByText('Synthetischer Arztbrief', {}, { timeout: 15000 })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /11\..*1 Eintrag/ }))
     expect(screen.getByText('Synthetischer Laborbefund')).toBeInTheDocument()
     expect(screen.queryByText('Alter Befund')).not.toBeInTheDocument()
     const first = api.calls.find((c) => c.path === '/api/v1/timeline')
@@ -85,7 +102,12 @@ describe('timeline page', () => {
 
     // range loading: next page reaches one year further back
     fireEvent.click(screen.getByRole('button', { name: 'Ältere Einträge laden' }))
+    const previousMonth = screen.getByRole('button', { name: 'Zum vorherigen Monat mit Einträgen' })
+    await waitFor(() => expect(previousMonth).toBeEnabled())
+    fireEvent.click(previousMonth)
     expect(await screen.findByText('Alter Befund', {}, { timeout: 10000 })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Zum nächsten Monat mit Einträgen' }))
+    expect(screen.getByText('Synthetischer Arztbrief')).toBeInTheDocument()
     const pages = api.calls.filter((c) => c.path === '/api/v1/timeline')
     const second = pages.at(-1)!
     expect(second.query.get('end')).toBe(first?.query.get('start'))
@@ -96,7 +118,7 @@ describe('timeline page', () => {
   it('fills details, source and notes of the selected entry', { timeout: 30000 }, async () => {
     const api = installFakeApi({
       'GET /api/v1/timeline': rangeHandler(recent),
-      'GET /api/v1/timeline/overview': () => ({ ...overview, first: ago(40) }),
+      'GET /api/v1/timeline/overview': () => ({ ...overview, first: recent[1].at }),
     })
     renderApp('/timeline')
     const entry = await screen.findByRole('button', { name: /Synthetischer Arztbrief/ }, { timeout: 15000 })
@@ -122,8 +144,8 @@ describe('timeline page', () => {
     const api = installFakeApi({
       'GET /api/v1/persons': () => ({ items: [demoPerson, second], total: 2 }),
       'GET /api/v1/timeline': rangeHandler(recent),
-      'GET /api/v1/timeline/overview': () => ({ ...overview, first: ago(40) }),
-      'GET /api/v1/timeline/family': rangeHandler([...recent, event('fam1', 10, { personId: 'p2', title: 'Eintrag Erwachsener' })]),
+      'GET /api/v1/timeline/overview': () => ({ ...overview, first: recent[1].at }),
+      'GET /api/v1/timeline/family': rangeHandler([event('fam1', 10, { at: lastMonth(26), personId: 'p2', title: 'Eintrag Erwachsener' }), ...recent]),
     })
     renderApp('/timeline')
     await screen.findByText('Synthetischer Arztbrief', {}, { timeout: 15000 })
@@ -131,7 +153,7 @@ describe('timeline page', () => {
     expect(await screen.findByText('Eintrag Erwachsener', {}, { timeout: 10000 })).toBeInTheDocument()
     expect(api.calls.some((c) => c.path === '/api/v1/timeline/family')).toBe(true)
     expect(api.calls.some((c) => c.path === '/api/v1/timeline/overview' && !c.query.get('person_id'))).toBe(true)
-    const item = screen.getByText('Eintrag Erwachsener').closest('.timeline-item') as HTMLElement
+    const item = screen.getByText('Eintrag Erwachsener').closest('.tl-card') as HTMLElement
     expect(item.style.getPropertyValue('--tl-color')).toBe('var(--person-4)')
     expect(within(item).getByText('Demo Erwachsener')).toHaveClass('badge', 'person')
   })

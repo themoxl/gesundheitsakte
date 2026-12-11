@@ -4,11 +4,15 @@ Thea never evaluates findings or interprets images (thea.md §7)."""
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.body.catalog import Assignment
+from app.core.body.contract import BodyProvider
+from app.core.body.derive import derive_body_region
 from app.core.export.contract import ModelExportProvider
 from app.core.notes.models import Note
 from app.core.search.contract import SearchHit
@@ -26,7 +30,7 @@ from app.core.timeline.contract import TimelineEvent
 from app.entities import EntityType
 from app.i18n import format_date, translator
 from app.modules.procedures.models import Procedure
-from app.modules.procedures.service import imaging_refs, report_refs
+from app.modules.procedures.service import imaging_refs, is_about_hearing, report_refs
 from app.schemas import EntityRef
 
 MODULE = "procedures"
@@ -35,6 +39,24 @@ t = translator(__package__)
 procedure_entity = EntityType(name="procedure", model=Procedure, label=lambda p: p.title, url="/procedures/{id}")
 
 RECENT_DAYS = 730  # doctor-visit summary: procedures of the last 24 months (a display window, not a medical rule)
+
+
+def _procedure_assignments(session: Session, ids: Mapping[str, str]) -> dict[str, tuple[Assignment, ...]]:
+    query = select(Procedure.id, Procedure.person_id, Procedure.body_region, Procedure.title).where(
+        Procedure.id.in_(ids)
+    )
+    assignments = {}
+    for procedure_id, person_id, body_region, title in session.execute(query):
+        if ids[procedure_id] != person_id:
+            continue
+        # The region field is often empty; the title usually names the region or the method ("MRT Schädel").
+        derived = derive_body_region(body_region) or derive_body_region(title)
+        if derived:
+            assignments[procedure_id] = derived
+    return assignments
+
+
+procedure_body = BodyProvider(ref_type=procedure_entity.name, derive=_procedure_assignments)
 
 
 def _at(day: date) -> datetime:
@@ -211,9 +233,9 @@ class ProcedureThea:
         rows = session.scalars(
             select(Procedure).where(Procedure.person_id == ctx.person.id).order_by(Procedure.performed_on).limit(40)
         )
-        facts: list[TheaFact] = []
-        for index, row in enumerate(rows, start=1):
-            qid = f"Q{index}"
+        facts: list[TheaFact] = _hearing_facts(ctx, session)
+        for row in rows:
+            qid = f"Q{len(facts) + 1}"
             parts = [kind_label(row.kind, ctx.lang)]
             if row.body_region:
                 parts.append(row.body_region)
@@ -229,6 +251,33 @@ class ProcedureThea:
                 )
             )
         return facts
+
+
+def _hearing_facts(ctx: ResolvedTheaContext, session: Session) -> list[TheaFact]:
+    """What is stored for the hearing test in view: counts of values and linked photos/reports. Without it Thea could
+    only guess whether values were read already."""
+    selection = ctx.selection
+    if ctx.person is None or selection is None or selection.type != "procedure":
+        return []
+    row = session.get(Procedure, selection.id)
+    if row is None or row.person_id != ctx.person.id or not is_about_hearing(row):
+        return []
+    stored = row.hearing_measurements or {}
+
+    def count(key: str) -> int:
+        value = stored.get(key)
+        return len(value) if isinstance(value, list) else 0
+
+    value = t(
+        "thea.hearing_values",
+        ctx.lang,
+        audiogram=count("audiogram"),
+        teoae=count("teoae"),
+        caloric=count("caloric"),
+        reports=len(report_refs(session, [row.id]).get(row.id, [])),
+    )
+    label = t("thea.hearing_label", ctx.lang, title=_short(row.title))
+    return [TheaFact(id="Q1", label=label, value=value, at=_at(row.performed_on), source=_entry_source(row))]
 
 
 procedure_export = ModelExportProvider(module=MODULE, models=[Procedure])

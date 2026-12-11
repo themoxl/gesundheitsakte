@@ -4,11 +4,15 @@ Thea and search see trace metadata, analysis summaries and the user's comments -
 a model only through the AI selection with its egress preview).
 """
 
+from collections.abc import Mapping
 from datetime import UTC, datetime, time
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.body.catalog import Assignment
+from app.core.body.contract import BodyProvider
+from app.core.body.derive import derive_ecg
 from app.core.export.contract import ModelExportProvider
 from app.core.search.contract import SearchHit
 from app.core.summary.contract import SummaryItem, SummaryPurpose, SummarySection
@@ -33,6 +37,15 @@ METRICS = (
     ("axis_deg", "°"),
     ("duration_minutes", "min"),
 )
+
+
+def _ecg_assignments(session: Session, ids: Mapping[str, str]) -> dict[str, tuple[Assignment, ...]]:
+    query = select(EcgExam.id, EcgExam.person_id).where(EcgExam.id.in_(ids))
+    assignment = derive_ecg()
+    return {exam_id: assignment for exam_id, person_id in session.execute(query) if ids[exam_id] == person_id}
+
+
+ecg_body = BodyProvider(ref_type=ecg_entity.name, derive=_ecg_assignments)
 
 
 def _at(exam: EcgExam) -> datetime:

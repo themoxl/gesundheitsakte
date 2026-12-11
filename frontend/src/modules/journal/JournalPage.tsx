@@ -2,9 +2,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
 import { formatDate, formatDateTime, formatNumber, todayIso } from '@/core/format'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { ContextPanel, Page } from '@/core/layout/Portals'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson, type Person } from '@/core/persons/PersonProvider'
@@ -109,12 +110,14 @@ function EventDetails({ event, canWrite, onEdit, onRemove }: { event: JournalEve
     {event.description && <p className="journal-description">{event.description}</p>}
     <Tags tags={event.tags ?? []} />
     {canWrite && <div className="row wrap"><Button size="small" icon="pencil" onClick={onEdit}>{t('common:actions.edit')}</Button><Button size="small" icon="trash" variant="danger" onClick={onRemove}>{t('common:actions.delete')}</Button></div>}
+    <Link className="btn" to={`/trends?date=${dateOf(event.startAt)}`}><Icon name="activity" />{t('actions.trends')}</Link>
     <JournalContext event={event} />
   </section>
 }
 
 function PersonJournal({ person }: { person: Person }) {
   const { t } = useTranslation('journal')
+  const { openContext } = useLayout()
   const [params, setParams] = useSearchParams()
   const urlDate = params.get('date') ?? ''
   const dateFilter = params.get('new') !== '1' && /^\d{4}-\d{2}-\d{2}$/.test(urlDate) && dateOf(urlDate) === urlDate ? urlDate : ''
@@ -156,7 +159,7 @@ function PersonJournal({ person }: { person: Person }) {
     range: !invalidRange && (from || to) ? { from: from || null, to: to || null } : selected ? { from: dateOf(selected.startAt), to: dateOf(selected.endAt ?? selected.startAt) } : null,
     viewText: t('nav.title') })
 
-  function chooseEvent(id: string) { setParams({ event: id }); setTab('details') }
+  function chooseEvent(id: string) { setParams({ event: id }); setTab('details'); openContext() }
   function chooseNew() { setParams({ new: '1' }) }
   function closeForm() {
     setEditing(false)
@@ -190,7 +193,7 @@ function PersonJournal({ person }: { person: Person }) {
       </div>
       {!invalidRange && !query.isError && !query.isPending && <WeekOverview anchor={to || (rows.length ? dateOf(rows[0].startAt) : from || today)} events={visibleRows} from={from} to={to} onRange={setPeriod} />}
       {invalidRange ? <p role="alert" className="field-error">{t('errors.dateOrder')}</p> : query.isPending ? <LoadingLine label={t('common:state.loading')} /> : query.isError ? <EmptyState error icon="alert" title={errorMessage(query.error, t)} action={<Button onClick={() => void query.refetch()}>{t('common:actions.retry')}</Button>} /> : rows.length === 0 ? <EmptyState icon="calendar" title={t('list.empty')} text={t('list.emptyHint')} action={person.canWrite ? <Button icon="plus" onClick={chooseNew}>{t('actions.new')}</Button> : undefined} /> : <>
-        <div className="journal-list-head row"><span className="small muted">{t('list.total', { count: total })}{needle && ` · ${t('list.matches', { count: visibleRows.length })}`}</span></div>
+        <div className="journal-list-head row"><span className="small muted">{t('list.total', { count: total })}{needle && ` · ${t('list.matches', { count: visibleRows.length })}`}</span><Link className="small" to="/trends">{t('actions.allTrends')}</Link></div>
         {visibleRows.length ? <EventList events={visibleRows} selectedId={selectedId} onSelect={chooseEvent} /> : <EmptyState compact icon="search" title={t('list.noMatches')} action={<Button onClick={() => setSearch('')}>{t('filters.clearSearch')}</Button>} />}
       </>}
       {!invalidRange && total > PAGE_SIZE && <div className="row wrap journal-pagination">
@@ -199,7 +202,7 @@ function PersonJournal({ person }: { person: Person }) {
         <Button size="small" icon="chevron-right" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>{t('list.next')}</Button>
       </div>}
     </div>
-    <ContextPanel active={tab} onActiveChange={setTab} openOnPhone={!!selected} tabs={[
+    <ContextPanel active={tab} onActiveChange={setTab} selectionKey={selected?.id ?? null} initiallyOpen={false} tabs={[
       { id: 'details', content: selected ? <EventDetails event={selected} canWrite={person.canWrite} onEdit={() => setEditing(true)} onRemove={() => setConfirm(true)} /> : noSelection },
       { id: 'source', content: selected ? <JournalSources key={selected.id} event={selected} canWrite={person.canWrite} /> : noSelection },
       { id: 'notes', content: selected ? <NotesPanel key={selected.id} targetType="journal_event" targetId={selected.id} canWrite={person.canWrite} /> : noSelection },

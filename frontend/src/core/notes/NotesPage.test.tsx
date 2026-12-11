@@ -27,6 +27,22 @@ function note(id: string, extra: Partial<NoteRead> = {}): NoteRead {
 const notes = [note('n1', { level: 'flagged', tags: ['arztfrage'] }), note('n2', { text: 'Zweite Notiz', targetLabel: null, targetType: 'person', targetUrl: '/persons/p1' })]
 
 describe('notes page', () => {
+  it('lets the active person create a general note directly', async () => {
+    const api = installFakeApi({
+      'GET /api/v1/notes': () => ({ items: [], total: 0 }),
+      'GET /api/v1/notes/tags': () => [],
+      'POST /api/v1/notes': (call) => note('general', { ...(call.body as Partial<NoteRead>) }),
+    })
+    renderApp('/notes?new=1')
+    const form = await screen.findByRole('form', { name: 'Neue Notiz' }, { timeout: 10000 })
+    expect(screen.getByRole('heading', { name: 'Neue Notiz für Demo Kind' })).toBeInTheDocument()
+    fireEvent.change(within(form).getByRole('textbox', { name: /Notiz schreiben/ }), { target: { value: 'Frage für nächsten Termin' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Notiz speichern' }))
+    await waitFor(() => expect(api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/notes')?.body).toMatchObject({
+      targetType: 'person', targetId: 'p1', text: 'Frage für nächsten Termin',
+    }))
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Neue Notiz' })).not.toBeInTheDocument())
+  })
   it('lists notes with targets, filters by level/tag/text and has a nav entry', { timeout: 30000 }, async () => {
     const api = installFakeApi({
       'GET /api/v1/notes': () => ({ items: notes, total: 2 }),

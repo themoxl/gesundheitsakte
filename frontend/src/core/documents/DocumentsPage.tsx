@@ -8,6 +8,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api, errorMessage, unwrap } from '@/core/api'
+import { BodyFilter, useBodyFilter } from '@/core/body/BodyFilter'
 import { formatDate } from '@/core/format'
 import { ContextPanel, Page, SidebarSlot } from '@/core/layout/Portals'
 import { useActivePerson } from '@/core/persons/PersonProvider'
@@ -33,11 +34,12 @@ import {
   isProcessing,
   listQuery,
   thumbUrl,
+  UPLOAD_KINDS,
   useFacets,
-  type DocumentKind,
   type DocumentRead,
   type ListFilters,
   type TextState,
+  type UploadKind,
 } from './api'
 import { DocumentDetails, DocumentTextPanel, StatusBadge } from './DocumentPanels'
 import { DocumentNotesTab } from './DocumentSummary'
@@ -60,7 +62,7 @@ export default function DocumentsPage() {
   const { person, personId, persons } = useActivePerson()
   const [family, setFamily] = useState(false)
   const [filters, setFilters] = useState<ListFilters>(EMPTY_FILTERS)
-  const [uploadKind, setUploadKind] = useState<DocumentKind>('lab_report')
+  const [uploadKind, setUploadKind] = useState<UploadKind>('auto')
   const [dialog, setDialog] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const { upload, busy } = useUploader()
@@ -73,7 +75,9 @@ export default function DocumentsPage() {
     refetchInterval: (state) => (state.state.data?.items?.some(isProcessing) ? 2000 : false),
   })
   const facets = useFacets(scopeId, family || personId !== null)
-  const rows = useMemo(() => query.data?.items ?? [], [query.data])
+  // The body filter belongs to one person; the family view lists all documents.
+  const body = useBodyFilter('document', family ? null : personId)
+  const rows = useMemo(() => (query.data?.items ?? []).filter((d) => family || body.matches(d.id)), [query.data, family, body])
   const current = rows.find((d) => d.id === selected) ?? null
   const personById = useMemo(() => new Map(persons.map((p) => [p.id, p])), [persons])
   const canWriteDoc = (doc: DocumentRead | null) => Boolean(doc && personById.get(doc.personId)?.canWrite)
@@ -192,7 +196,7 @@ export default function DocumentsPage() {
           <div className="doc-upload-side stack">
             <div className="field doc-upload-kind">
               <label htmlFor="upload-kind">{t('upload.kind')}</label>
-              <Select id="upload-kind" value={uploadKind} onChange={(e) => setUploadKind(e.target.value as DocumentKind)} options={DOCUMENT_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
+              <Select id="upload-kind" value={uploadKind} onChange={(e) => setUploadKind(e.target.value as UploadKind)} options={UPLOAD_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} />
             </div>
             <Button icon="upload" onClick={() => setDialog(true)}>
               {t('upload.withDetails')}
@@ -212,6 +216,7 @@ export default function DocumentsPage() {
             </StatusChip>
           ))}
         </div>
+        {!family && <BodyFilter filter={body} />}
         <div className="row wrap">
           {family && anyWritable && (
             <Button icon="upload" onClick={() => setDialog(true)}>
@@ -239,7 +244,7 @@ export default function DocumentsPage() {
           selectedKey={selected}
           onRowClick={(d) => setSelected(d.id)}
           caption={t('nav.title')}
-          empty={<EmptyState icon="document" title={filtered ? t('noResults') : t('empty')} text={canWrite && !family ? t('emptyText') : undefined} />}
+          empty={(!family && body.empty) || <EmptyState icon="document" title={filtered ? t('noResults') : t('empty')} text={canWrite && !family ? t('emptyText') : undefined} />}
           columns={[
             { key: 'thumb', header: <span className="sr-only">{t('fields.preview')}</span>, render: (d) => <Thumb doc={d} />, className: 'doc-thumb-col' },
             { key: 'date', header: t('fields.date'), render: (d) => formatDate(d.documentDate ?? d.createdAt), className: 'num' },
@@ -278,7 +283,7 @@ export default function DocumentsPage() {
       )}
       {current && (
         <ContextPanel
-          openOnPhone
+          selectionKey={current.id}
           tabs={[
             {
               id: 'details',

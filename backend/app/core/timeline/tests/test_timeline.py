@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app.core.body.catalog import AREA_BY_ID, Assignment
 from tests.helpers import create_person, make_pdf, upload
 
 
@@ -45,6 +47,51 @@ def test_access(admin_client: TestClient, member_client: TestClient, person: dic
     assert member_client.get("/api/v1/timeline/family").json()["total"] == 1
     assert member_client.get("/api/v1/timeline/family", params={"person_ids": other["id"]}).status_code == 403
     assert member_client.get("/api/v1/timeline/overview", params={"person_id": other["id"]}).status_code == 403
+
+
+def test_body_filters_match_region_and_side_before_pagination(
+    admin_client: TestClient, person: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def document(day: int, kind: str = "letter") -> str:
+        return upload(
+            admin_client,
+            person["id"],
+            make_pdf([[str(day)]]),
+            f"report-{day}.pdf",
+            kind=kind,
+            document_date=f"2026-03-0{day}",
+        )["document"]["id"]
+
+    bilateral, right, endocrine, unassigned, unknown_side = (document(day) for day in (4, 3, 2, 1, 5))
+    document(6, kind="lab_report")  # never has a body area, so it is not left to assign
+    ear = AREA_BY_ID["ear"]
+    assignments = {
+        ("document", bilateral): (Assignment("ear", "bilateral", ear.system),),
+        ("document", right): (Assignment("ear", "right", ear.system), Assignment("knee", "left")),
+        ("document", endocrine): (Assignment(None, system="endocrine"),),
+        ("document", unknown_side): (Assignment("knee"),),
+    }
+    monkeypatch.setattr("app.core.timeline.api.matches_for_events", lambda _session, _events: assignments)
+
+    def person_events(**filters: str | int) -> tuple[int, list[str]]:
+        response = admin_client.get("/api/v1/timeline", params={"person_id": person["id"], **filters})
+        assert response.status_code == 200, response.text
+        data = response.json()
+        return data["total"], [event["ref"]["id"] for event in data["items"]]
+
+    assert person_events(body_area=ear.region, limit=1, offset=1) == (2, [right])
+    assert person_events(body_area="ear", body_side="left") == (1, [bilateral])
+    # an entry without a known side stays visible under either side
+    assert person_events(body_area="knee", body_side="right") == (1, [unknown_side])
+    assert person_events(body_area="knee", body_side="left") == (2, [unknown_side, right])
+    assert person_events(body_area="unassigned") == (1, [unassigned])
+
+    overview = admin_client.get(
+        "/api/v1/timeline/overview", params={"person_id": person["id"], "body_area": ear.region}
+    )
+    assert overview.json()["total"] == 2
+    family = admin_client.get("/api/v1/timeline/family", params={"body_system": "endocrine"})
+    assert [event["ref"]["id"] for event in family.json()["items"]] == [endocrine]
 
 
 def test_thea_timeline(admin_client: TestClient, person: dict) -> None:

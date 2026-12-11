@@ -6,7 +6,6 @@ import { api, errorMessage, unwrap } from '@/core/api'
 import { formatDate } from '@/core/format'
 import { NoteEditor, notesKeys, type NoteRead } from '@/core/notes'
 import { useActivePerson, type Person } from '@/core/persons/PersonProvider'
-import { useTheaContext } from '@/core/thea'
 import { Button, EmptyState, Field, LoadingLine, Panel, PersonBadge, Select, useToast } from '@/core/ui'
 import { labErrorMessage, type LabValue } from './api'
 import { formatValueWithUnit } from './units'
@@ -109,7 +108,6 @@ function RecommendationItem({ note, value, person }: { note: NoteRead; value?: L
 export default function Recommendations({ initialObservationId }: { initialObservationId?: string }) {
   const { t, i18n } = useTranslation('labs')
   const { person, personId } = useActivePerson()
-  useTheaContext({ module: 'labs', screen: 'recommendations', personId, viewText: t('recommendations.viewText') })
   const values = useQuery({
     queryKey: ['labs', 'values', personId, 'verified', i18n.language],
     queryFn: ({ signal }) => confirmedValues(personId!, signal),

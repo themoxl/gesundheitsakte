@@ -48,6 +48,31 @@ a.topbar-brand, a.topbar-tool { color: inherit; text-decoration: none; }
 .context-head { flex: none; display: flex; align-items: center; gap: 4px; padding-right: 8px; border-bottom: 1px solid var(--line); }
 .context-head .context-tabs { flex: 1; min-width: 0; }
 .context-head .tabs { border-bottom: 0; }
+.context-head > .icon-btn { margin: 3px 4px; }
+.context-toggle[aria-expanded="true"] { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+
+/* A wide workspace can retain the compact global navigation beside its area-specific navigation. */
+.workspace[data-split-nav="true"] { grid-template-columns: var(--sidebar-mini-w) var(--_left) minmax(0, 1fr) var(--_right); }
+.workspace[data-split-nav="true"] > .global-nav-rail { grid-column: 1; grid-row: 1; background: var(--rail); border-right: 1px solid var(--line); }
+.workspace[data-split-nav="true"] > .sidebar-left { grid-column: 2; }
+.workspace[data-split-nav="true"] > .main { grid-column: 3; }
+.workspace[data-split-nav="true"] > .sidebar-right { grid-column: 4; }
+.global-nav-rail > .sidebar-body { padding: 8px 6px; }
+.global-nav-rail .nav-section { font-size: 0; padding: 0; margin: 6px 5px 4px; border-top: 1px solid var(--line); height: 1px; overflow: hidden; }
+.global-nav-rail .nav-item { position: relative; justify-content: center; padding: 7px 0; }
+.global-nav-rail .nav-item svg { width: 18px; height: 18px; }
+.global-nav-rail .nav-label, .global-nav-rail .nav-count:not(.alert) { display: none; }
+.global-nav-rail .nav-count.alert { position: absolute; top: 0; right: 2px; margin: 0; min-width: 15px; height: 15px; padding: 0 3px; }
+@container frame (max-width: 720px) {
+  .context-toggle { padding-inline: 8px; }
+}
+@container frame (max-width: 420px) {
+  .topbar { gap: 1px; padding-inline: 4px; }
+  .topbar-tool { padding-inline: 7px; }
+  .topbar-brand { padding-inline: 5px; }
+  .person-switch { padding-inline: 6px; }
+  .topbar-sep { margin-inline: 3px; }
+}
 .auth-card .auth-subtitle { margin-bottom: 16px; }
 
 /* Dashboard */

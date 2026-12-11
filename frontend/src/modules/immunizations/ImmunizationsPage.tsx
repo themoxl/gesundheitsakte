@@ -39,7 +39,7 @@ export default function ImmunizationsPage() {
   const { immunizationId } = useParams()
   const [params, setParams] = useSearchParams()
   const { person, personId } = useActivePerson()
-  const { drawer, setDrawer, setRight } = useLayout()
+  const { drawer, setDrawer, openContext } = useLayout()
   const [selectedId, setSelectedId] = useState<string | null>(immunizationId ?? null)
   const [targetId, setTargetId] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>(params.get('new') === '1' ? 'create' : 'view')
@@ -91,13 +91,6 @@ export default function ImmunizationsPage() {
   const hasDetails = mode === 'create' || selected !== null || target !== null
 
   useEffect(() => {
-    if (!hasDetails || !window.matchMedia('(max-width: 720px)').matches) return
-    // The shell closes drawers on path changes. Open the selected details after that effect.
-    const frame = requestAnimationFrame(() => setDrawer('right'))
-    return () => cancelAnimationFrame(frame)
-  }, [hasDetails, immunizationId, setDrawer])
-
-  useEffect(() => {
     if (!hasDetails && drawer === 'right') setDrawer('')
   }, [drawer, hasDetails, setDrawer])
 
@@ -116,8 +109,7 @@ export default function ImmunizationsPage() {
 
   const showDetails = (entryId: string | null = null) => {
     setContext({ entryId, tab: 'details' })
-    if (window.matchMedia('(max-width: 720px)').matches) setDrawer('right')
-    else setRight('open')
+    openContext()
   }
   const selectEntry = (id: string | null) => {
     setSelectedId(id)
@@ -257,6 +249,7 @@ export default function ImmunizationsPage() {
       )}
       {hasDetails && (
         <ContextPanel
+          selectionKey={mode === 'create' ? 'new' : selected ? `${mode}:${selected.id}` : target ? `disease:${target.targetId}` : null}
           active={contextTab}
           onActiveChange={(tab) => setContext({ entryId: selected?.id ?? null, tab })}
           tabs={

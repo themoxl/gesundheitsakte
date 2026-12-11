@@ -1,0 +1,10 @@
+{
+  "code": {"bp_systolic": "Systolischer Blutdruck", "bp_diastolic": "Diastolischer Blutdruck", "heart_rate": "Puls", "heart_rate_resting": "Ruhepuls", "body_temperature": "Temperatur"},
+  "period": "Bestätigte Messwerte von {start} bis {end}; n = {count}",
+  "mean": "{name}: Mittelwert {value} {unit} aus {count} Messungen im gewählten Zeitraum [Q1].",
+  "ecg_latest": "Die letzte erfasste EKG-Untersuchung im gewählten Zeitraum war am {date} [Q1].",
+  "ecg_fact": "EKG: {title}",
+  "ecg_heart_rate": "Herzfrequenz laut ausgewähltem EKG-Befund",
+  "selected_day_mean": "{name}: Tagesmittel am EKG-Tag ({date})",
+  "fact": {"average": "{name}: Mittelwert im Zeitraum", "minimum": "{name}: Minimum im Zeitraum", "maximum": "{name}: Maximum im Zeitraum", "count": "{name}: Anzahl bestätigter Messwerte"}
+}

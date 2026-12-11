@@ -194,6 +194,10 @@
     "imageType": "Image type"
   },
   "notes": {
+    "scope": "Notes for",
+    "study": "Entire study",
+    "series": "Current series: {{label}}",
+    "hint": "For general observations and questions. Image-linked comments and marks remain in the Comments tab.",
     "noSeries": "No series selected",
     "anchorNone": "The slice is still loading.",
     "pointSet": "Point at {{x}} % / {{y}} %"

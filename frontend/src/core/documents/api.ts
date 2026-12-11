@@ -5,6 +5,9 @@ import { api, apiFetch, unwrap, type Schemas } from '@/core/api'
 export type DocumentRead = Schemas['DocumentRead']
 export type DocumentDetail = Schemas['DocumentDetail']
 export type DocumentKind = DocumentRead['kind']
+/** Upload/inbox choice: a kind, or `auto` (decided from the recognised text after processing; unclear stays `other`). */
+export type UploadKind = DocumentKind | 'auto'
+export type DocumentKindSuggestion = Schemas['DocumentKindSuggestion']
 export type DocumentUploadResult = Schemas['DocumentUploadResult']
 export type DocumentFacets = Schemas['DocumentFacets']
 export type DocumentSettings = Schemas['DocumentSettings']
@@ -14,6 +17,7 @@ export type BackupOverview = Schemas['BackupOverview']
 export const DOCUMENT_KINDS: DocumentKind[] = [
   'lab_report',
   'letter',
+  'examination_report',
   'imaging_report',
   'vaccination_record',
   'prescription',
@@ -24,6 +28,8 @@ export const DOCUMENT_KINDS: DocumentKind[] = [
   'photo',
   'other',
 ]
+
+export const UPLOAD_KINDS: UploadKind[] = ['auto', ...DOCUMENT_KINDS]
 
 export const ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp,image/tiff,.pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff'
 
@@ -86,7 +92,7 @@ export function useFacets(personId: string | null, enabled = true) {
 export interface UploadInput {
   file: File
   personId: string
-  kind: DocumentKind
+  kind: UploadKind
   title?: string
   documentDate?: string | null
   providerId?: string | null

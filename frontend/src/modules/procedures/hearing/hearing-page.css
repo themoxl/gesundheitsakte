@@ -1,0 +1,46 @@
+/* Hearing page: photo and values side by side; stacked with a "Foto | Werte" switch in a narrow column. */
+.proc-hearing {
+  container: proc-hearing / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.proc-hearing-head { gap: var(--space-2) var(--space-3); }
+
+.proc-hearing-switch { display: none; align-self: stretch; }
+.proc-hearing-switch button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+.proc-hearing-switch .badge { padding: 0 5px; font-size: var(--fs-xs); }
+
+.proc-hearing-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.proc-hearing-pane { min-width: 0; }
+/* The photo stays in view while the values scroll (below the sticky page head). */
+.proc-hearing-photo-pane { position: sticky; top: calc(var(--page-head-h) + var(--space-4)); }
+.proc-hearing-values-head { gap: var(--space-3); min-height: 32px; margin-bottom: var(--space-4); }
+.proc-hearing-values-head h2 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0; }
+.proc-hearing-values-head h2:focus { outline: none; }
+.proc-hearing-values-head h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.proc-hearing-waiting { align-items: center; flex-wrap: wrap; margin-bottom: var(--space-4); }
+
+@container proc-hearing (max-width: 719px) {
+  .proc-hearing-switch { display: inline-flex; }
+  .proc-hearing-workspace { grid-template-columns: minmax(0, 1fr); }
+  .proc-hearing-workspace[data-view='photo'] > .proc-hearing-values-pane,
+  .proc-hearing-workspace[data-view='values'] > .proc-hearing-photo-pane { display: none; }
+  .proc-hearing-photo-pane { position: static; }
+}
+
+@media (pointer: coarse) {
+  .proc-hearing-switch button { min-height: 44px; }
+}

@@ -172,6 +172,38 @@ def test_scan_without_vision_or_text_fails_clearly_and_uses_vision_when_availabl
     assert not [c for c in result["checks"] if c["rule"] == "value_in_text"]
 
 
+def test_page_images_always_go_along_with_the_text_when_a_vision_model_may(cclient: TestClient) -> None:
+    person = create_person(cclient)
+    doc = document(cclient, person["id"])  # a PDF with a text layer
+    add_local_provider(cclient, supportsVision=True)
+    fake = FakeLLM(openai_reply(json.dumps(GOOD)))
+    with fake.installed():
+        capture = cclient.post(
+            "/api/v1/capture/extract", json={"documentId": doc["id"], "kind": "template.entries"}
+        ).json()
+        assert capture["strategy"] == "vision"
+        run_jobs(cclient)
+    content = fake.bodies()[0]["messages"][-1]["content"]
+    assert any(part.get("type") == "image_url" for part in content)
+    text = " ".join(part.get("text", "") for part in content if part.get("type") == "text")
+    assert "Maßgeblich ist, was auf den Bildern steht" in text
+    assert "Text der Seiten aus der Datei" in text and "Kontrolltermin am 12.03.2026" in text
+    result = cclient.get(f"/api/v1/capture/{capture['id']}").json()
+    # the text is still there to compare with
+    assert [c["status"] for c in result["checks"] if c["rule"] == "value_in_text"]
+
+
+def _images_named(node: Any) -> Any:
+    """A vendor body with every image's data replaced by one name (the preview shows a checksum instead)."""
+    if isinstance(node, dict):
+        if node.get("type") == "base64" and "data" in node:
+            return {**node, "data": "<Bild>"}
+        return {key: _images_named(value) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_images_named(item) for item in node]
+    return node
+
+
 def test_cloud_extraction_needs_confirmed_preview(cclient: TestClient) -> None:
     person = create_person(cclient)
     doc = document(cclient, person["id"])
@@ -186,7 +218,8 @@ def test_cloud_extraction_needs_confirmed_preview(cclient: TestClient) -> None:
     )
     assert preview.status_code == 201, preview.text
     data = preview.json()
-    assert data["strategy"] == "text" and data["preview"]["provider"]["kind"] == "anthropic"
+    # Claude reads images: the page images go along with the text; the preview shows both
+    assert data["strategy"] == "vision" and data["preview"]["provider"]["kind"] == "anthropic"
     assert "Kontrolltermin" in data["preview"]["messages"][0]["text"]
     fake = FakeLLM({"content": [{"type": "text", "text": json.dumps(GOOD)}], "stop_reason": "end_turn"})
     with fake.installed():
@@ -213,7 +246,10 @@ def test_cloud_extraction_needs_confirmed_preview(cclient: TestClient) -> None:
         assert started.status_code == 202, started.text
         run_jobs(cclient)
     assert len(fake.content_requests) == 1
-    assert json.loads(fake.content_requests[0].content) == json.loads(data["preview"]["payloadText"])
+    # exactly the confirmed package was sent; the preview names images by checksum instead of their bytes
+    assert _images_named(json.loads(fake.content_requests[0].content)) == _images_named(
+        json.loads(data["preview"]["payloadText"])
+    )
     result = cclient.get(f"/api/v1/capture/{started.json()['id']}").json()
     assert result["status"] == "review" and result["model"] == "claude-sonnet-5-5"
 

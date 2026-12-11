@@ -10,22 +10,34 @@ import { parseSse } from './api'
 import { TheaDock } from './TheaDock'
 import { resetPointerForTest } from './TheaPointer'
 import { TheaRoot } from './TheaRoot'
-import { useTheaContext } from './useTheaContext'
+import { TheaTopbarButton } from './TheaTopbarButton'
+import { useTheaContext, useTheaReader } from './useTheaContext'
 
 const WAIT = { timeout: 10000 }
 
+// The page can read "Foto 2" of examination pr1 in place (like the hearing page).
+const reader = { starts: [] as string[], result: true }
+
 function Page({ personId }: { personId: string }) {
   useTheaContext({ module: 'labs', screen: 'trend', personId, viewText: 'Labor › Verlauf' })
+  useTheaReader({ type: 'procedure', id: 'pr1' }, {
+    label: 'Foto 2',
+    start: async () => {
+      reader.starts.push('Foto 2')
+      return reader.result
+    },
+  })
   return <div data-thea-ref="observation:o1">Zielwert</div>
 }
 
-function Harness() {
+function Harness({ topbar = false }: { topbar?: boolean }) {
   const [personId, setPersonId] = useState('p1')
   return (
     <QueryClientProvider client={createQueryClient()}>
       <AuthProvider>
         <PersonProvider>
           <TheaRoot>
+            {topbar && <TheaTopbarButton />}
             <Page personId={personId} />
             <button type="button" onClick={() => setPersonId('p2')}>
               switch-person
@@ -62,10 +74,10 @@ const card = {
   status: 'offen', statementId: null, resultType: null, resultId: null, createdAt: '2026-12-03T10:00:00Z', updatedAt: '2026-12-03T10:00:00Z',
 }
 
-function open(handlers: Record<string, FakeHandler> = {}) {
+function open(handlers: Record<string, FakeHandler> = {}, topbar = false) {
   localStorage.setItem('gesundheitsakte.thea.v1', JSON.stringify({ open: true }))
   const api = installFakeApi(handlers)
-  render(<Harness />)
+  render(<Harness topbar={topbar} />)
   return api
 }
 
@@ -163,6 +175,25 @@ describe('Thea dock', () => {
     expect(call.body).toMatchObject({ previewId: 'pv1', previewSha256: 'a'.repeat(64), threadId: 't9' })
   })
 
+  it('cloud: a follow-up the server finds covered goes out without the dialog', async () => {
+    const preview = {
+      id: 'pv2', sha256: 'b'.repeat(64), expiresAt: '2026-12-03T10:10:00Z', purpose: 'thea.ask', personId: 'p1',
+      provider: { id: 'x', name: 'Claude', kind: 'anthropic', model: 'claude-sonnet-5-5', isLocal: false, host: 'api.anthropic.com' },
+      method: 'POST', url: 'https://api.anthropic.com/v1/messages', task: 'chat', bytes: 1200, system: 'Du bist Thea …',
+      messages: [{ role: 'user', text: 'Und was heißt das?' }], images: [], schema: null, payloadText: '{}', requiresConfirmation: false,
+    }
+    const api = open({
+      'GET /api/v1/thea/status': status('cloud'),
+      'POST /api/v1/thea/ask/preview': () => ({ preview, threadId: 't9' }),
+      'POST /api/v1/thea/ask': () => sse([['delta', { text: 'Folgeantwort.' }], ['done', { status: 'done', threadId: 't9' }]]),
+    })
+    await ask('Und was heißt das?')
+    expect(await screen.findByText('Folgeantwort.', {}, WAIT)).toBeInTheDocument()
+    expect(screen.queryByTestId('egress-preview')).not.toBeInTheDocument()
+    const call = api.calls.find((c) => c.path === '/api/v1/thea/ask')!
+    expect(call.body).toMatchObject({ previewId: 'pv2', previewSha256: 'b'.repeat(64), threadId: 't9' })
+  })
+
   it('refusal with card: Übernehmen applies for the active person; a person switch makes open cards stale', async () => {
     const api = open({
       'GET /api/v1/thea/status': status('lokal'),
@@ -179,6 +210,29 @@ describe('Thea dock', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Übernehmen' }))
     expect(await screen.findByText('Übernommen')).toBeInTheDocument()
     expect(api.calls.find((c) => c.path === '/api/v1/thea/cards/c1/apply')?.body).toEqual({ personId: 'p1' })
+  })
+
+  it('a reading card that arrives starts the reading of the page in view; a cancelled preview leaves the button', async () => {
+    const reading = {
+      ...card, id: 'c2', kind: 'erfassen', title: 'Synthetischer Hörtest',
+      targetType: 'procedure', targetId: 'pr1', targetLabel: 'Synthetischer Hörtest', targetUrl: '/procedures/pr1',
+    }
+    reader.starts = []
+    reader.result = false // e.g. the egress preview of the photo was cancelled
+    const api = open({
+      'GET /api/v1/thea/status': status('lokal'),
+      'POST /api/v1/thea/ask': () => sse([['delta', { text: 'Ich lese das Foto jetzt aus.' }], ['card', reading], ['done', { status: 'done', threadId: 't1' }]]),
+      'POST /api/v1/thea/cards/c2/apply': () => ({ ...reading, status: 'uebernommen', resultType: 'capture', resultId: 'pr1' }),
+    })
+    await ask('mach doch')
+    const button = await screen.findByRole('button', { name: 'Foto 2 jetzt auslesen' }, WAIT)
+    expect(reader.starts).toEqual(['Foto 2'])
+    expect(api.calls.some((c) => c.path === '/api/v1/thea/cards/c2/apply')).toBe(false)
+    reader.result = true
+    fireEvent.click(button)
+    expect(await screen.findByText('Foto 2 wird ausgelesen. Danach prüfst du jeden Wert und übernimmst ihn.', {}, WAIT)).toBeInTheDocument()
+    expect(reader.starts).toEqual(['Foto 2', 'Foto 2'])
+    expect(api.calls.find((c) => c.path === '/api/v1/thea/cards/c2/apply')?.body).toEqual({ personId: 'p1' })
   })
 
   it('marks open cards as stale when the person changes', async () => {
@@ -232,6 +286,64 @@ describe('Thea dock', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Thea genauer fragen' }, WAIT))
     expect(await screen.findByRole('button', { name: 'Thea denkt nach …' }, WAIT)).toBeDisabled()
     expect(api.calls.find((c) => c.path === '/api/v1/thea/statements/ai')?.body).toMatchObject({ previewId: null })
+  })
+})
+
+describe('Thea in the top bar', () => {
+  const statements = { 'POST /api/v1/thea/statements': () => ({ statements: [statement], dataVersion: 1, ai: { state: 'off', jobId: null } }) }
+  const stored = () => JSON.parse(localStorage.getItem('gesundheitsakte.thea.v1') ?? '{}') as { open?: boolean; hidden?: boolean }
+
+  it('hides the pill, counts the new statements while hidden and shows Thea again', async () => {
+    installFakeApi(statements)
+    render(<Harness topbar />)
+    const pill = await screen.findByRole('button', { name: 'Thea öffnen' })
+    expect(await within(pill).findByText('1', {}, WAIT)).toBeInTheDocument()
+    const toggle = screen.getByRole('button', { name: 'Thea ausblenden' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle.querySelector('.thea-topbar-count')).toBeNull()
+
+    fireEvent.click(toggle)
+    expect(screen.queryByRole('button', { name: 'Thea öffnen' })).not.toBeInTheDocument()
+    expect(document.querySelector('[data-thea]')).toBeNull()
+    const hidden = screen.getByRole('button', { name: 'Thea einblenden – 1 neuer Hinweis' })
+    expect(hidden).toHaveAttribute('aria-pressed', 'false')
+    expect(hidden).toHaveAttribute('title', 'Thea einblenden')
+    expect(hidden.querySelector('.thea-topbar-count')).toHaveTextContent('1')
+    expect(stored().hidden).toBe(true)
+
+    fireEvent.click(hidden)
+    expect(await screen.findByRole('button', { name: 'Thea öffnen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thea ausblenden' })).toHaveAttribute('aria-pressed', 'true')
+    expect(stored().hidden).toBe(false)
+  })
+
+  it('an open dock gives its space back while hidden and comes back open', async () => {
+    open(statements, true)
+    expect(await screen.findByText('Wert steht nicht wörtlich im Text [Q1].', {}, WAIT)).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-thea-docked')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thea ausblenden' }))
+    expect(screen.queryByRole('complementary', { name: 'Thea' })).not.toBeInTheDocument()
+    await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-thea-docked'))
+    expect(stored()).toMatchObject({ open: true, hidden: true })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thea einblenden – 1 neuer Hinweis' }))
+    expect(await screen.findByRole('complementary', { name: 'Thea' })).toBeInTheDocument()
+    expect(screen.getByText('Wert steht nicht wörtlich im Text [Q1].')).toBeInTheDocument()
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-thea-docked'))
+  })
+
+  it('Alt+T on a hidden Thea shows and opens her', async () => {
+    localStorage.setItem('gesundheitsakte.thea.v1', JSON.stringify({ hidden: true }))
+    installFakeApi()
+    render(<Harness topbar />)
+    expect(await screen.findByRole('button', { name: 'Thea einblenden' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thea öffnen' })).not.toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 't', code: 'KeyT', altKey: true })
+    expect(await screen.findByRole('complementary', { name: 'Thea' })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('data-thea-docked')
+    expect(screen.getByRole('button', { name: 'Thea ausblenden' })).toBeInTheDocument()
+    expect(stored()).toMatchObject({ open: true, hidden: false })
   })
 })
 

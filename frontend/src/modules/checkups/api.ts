@@ -22,7 +22,6 @@ export const checkupKeys = {
   entries: (personId: string) => ['checkups', 'entries', personId] as const,
   status: (personId: string) => ['checkups', 'status', personId] as const,
   bonus: (personId: string) => ['checkups', 'bonus', personId] as const,
-  providers: ['checkups', 'providers'] as const,
   documents: (personId: string) => ['checkups', 'documents', personId] as const,
 }
 
@@ -44,8 +43,6 @@ export const updateEntry = (entryId: string, body: CheckupEntryUpdate) =>
 
 export const deleteEntry = (entryId: string) =>
   unwrap(api.DELETE('/api/v1/checkups/entries/{entry_id}', { params: { path: { entry_id: entryId } } }))
-
-export const listProviders = () => unwrap(api.GET('/api/v1/providers'))
 
 export const listDocuments = (personId: string) =>
   unwrap(api.GET('/api/v1/documents', { params: { query: { person_id: personId } } }))

@@ -13,6 +13,7 @@
     "retry": "Erneut versuchen",
     "undo": "Rückgängig",
     "download": "Herunterladen",
+    "share": "Teilen",
     "upload": "Hochladen",
     "search": "Suchen",
     "confirm": "Bestätigen"
@@ -49,10 +50,12 @@
     "toggleLeft": "Navigation ein-/ausblenden",
     "toggleRight": "Seitenleiste ein-/ausblenden",
     "sidePanel": "Kontext",
+    "closeContext": "Kontext schließen",
     "tabs": {
       "details": "Details",
       "source": "Quelle",
-      "notes": "Notizen"
+      "notes": "Notizen",
+      "explanation": "Erklärung"
     },
     "demoBanner": "Demo-Modus: Familie Beispiel mit erfundenen Daten. Keine echten Gesundheitsdaten eintragen.",
     "offline": "Offline",

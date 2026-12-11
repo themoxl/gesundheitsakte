@@ -67,6 +67,10 @@ class TheaCardRead(ApiModel):
     statement_id: str | None
     result_type: str | None
     result_id: str | None
+    target_type: str | None = None
+    target_id: str | None = None
+    target_label: str | None = None
+    target_url: str | None = None
     created_at: datetime
     updated_at: datetime
 

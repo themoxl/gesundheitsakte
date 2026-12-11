@@ -7,7 +7,9 @@ Importable from every test (``from tests.helpers import make_pdf``), including m
 from __future__ import annotations
 
 import io
+import sqlite3
 from collections.abc import Sequence
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -79,3 +81,17 @@ def upload(client: TestClient, person_id: str, data: bytes, filename: str = "bef
     )
     assert response.status_code in (200, 201), response.text
     return response.json()
+
+
+def other_connection_can_write(db_path: Path) -> bool:
+    """What a concurrent upload sees: can another connection start a write transaction right now (0.2 s wait)?
+    For the tests of "no write lock across slow work" (docs/architecture.md)."""
+    connection = sqlite3.connect(db_path, timeout=0.2)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        connection.rollback()
+        return True
+    except sqlite3.OperationalError:
+        return False
+    finally:
+        connection.close()

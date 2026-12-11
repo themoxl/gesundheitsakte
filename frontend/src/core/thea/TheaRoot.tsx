@@ -31,7 +31,7 @@ import {
 } from './api'
 import { loadPrefs, savePrefs, type TheaPrefs } from './prefs'
 import { pointAtRef } from './TheaPointer'
-import type { CardStatus, ChatMessage, TheaAction, TheaCard, TheaContextInput, TheaMessage, TheaSettings, TheaStatement, TheaStatus } from './types'
+import type { CardStatus, ChatMessage, TheaAction, TheaCard, TheaContextInput, TheaMessage, TheaReader, TheaSettings, TheaStatement, TheaStatus } from './types'
 import { toContextBody } from './useTheaContext'
 import { dockWidth, viewSize, type ViewSize } from './windowGeometry'
 
@@ -56,8 +56,13 @@ export interface ConversationState {
 export interface TheaRootState {
   prefs: TheaPrefs
   open: boolean
+  /** Opening also shows a hidden Thea */
   setOpen: (open: boolean) => void
+  /** Like Alt+T: a hidden Thea is shown and opened */
   toggle: () => void
+  /** Hidden via the top bar: no pill, no window; showing again restores the pill or the open window */
+  hidden: boolean
+  toggleHidden: () => void
   /** Docked and open on a wide screen: the app frame makes room (`--thea-dock-breite`) */
   docked: boolean
   narrow: boolean
@@ -93,6 +98,11 @@ export interface TheaRootState {
   waiting: boolean
   pointAtRef: typeof pointAtRef
   resetDismissed: () => Promise<void>
+  /** Pages that can read values in place register here (`useTheaReader`); a reading card starts them. */
+  registerReader: (key: string, reader: TheaReader) => () => void
+  readerFor: (type: string | null | undefined, id: string | null | undefined) => TheaReader | null
+  /** True once for a reading card that just arrived in the conversation: that card starts the reading itself. */
+  takeAutoStart: (cardId: string) => boolean
 }
 
 const TheaRootContext = createContext<TheaRootState | null>(null)
@@ -148,6 +158,9 @@ export function TheaRoot({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const { confirm: confirmEgress, dialog: egressDialog } = useEgressPreview()
   const [prefs, setPrefsState] = useState<TheaPrefs>(loadPrefs)
+  const readers = useRef(new Map<string, TheaReader>())
+  const [readerVersion, setReaderVersion] = useState(0)
+  const freshCards = useRef(new Set<string>())
   const [stack, setStack] = useState<Entry[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(loadDismissed)
   const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW_QUERY).matches)
@@ -182,8 +195,9 @@ export function TheaRoot({ children }: { children: ReactNode }) {
       return next
     })
   }, [])
-  const setOpen = useCallback((open: boolean) => updatePrefs({ open }), [updatePrefs])
-  const toggle = useCallback(() => setOpen(!prefs.open), [prefs.open, setOpen])
+  const setOpen = useCallback((open: boolean) => updatePrefs(open ? { open, hidden: false } : { open }), [updatePrefs])
+  const toggle = useCallback(() => setOpen(prefs.hidden || !prefs.open), [prefs.hidden, prefs.open, setOpen])
+  const toggleHidden = useCallback(() => updatePrefs({ hidden: !prefs.hidden }), [prefs.hidden, updatePrefs])
 
   // --- server settings + status ------------------------------------------------------------------
   // TheaRoot also lives above the login page: only query once logged in (a 401 would otherwise stick)
@@ -207,7 +221,7 @@ export function TheaRoot({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
-  const docked = prefs.open && prefs.layout === 'dock' && !narrow && settings.enabled
+  const docked = prefs.open && !prefs.hidden && prefs.layout === 'dock' && !narrow && settings.enabled
   const dockWidthPx = dockWidth(prefs.dockWidth, viewport)
   useEffect(() => {
     const root = document.documentElement
@@ -216,14 +230,14 @@ export function TheaRoot({ children }: { children: ReactNode }) {
     root.style.setProperty('--thea-dock-breite', `${dockWidthPx}px`)
   }, [docked, dockWidthPx])
 
-  // Alt+T toggles (not with Ctrl/AltGr/Shift/Meta, no key repeat) - thea.md §8 "Tastatur"
+  // Alt+T toggles (not with Ctrl/AltGr/Shift/Meta, no key repeat), a hidden Thea opens - thea.md §8 "Tastatur"
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat || !event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return
       if (event.key.toLowerCase() !== 't' && event.code !== 'KeyT') return
       event.preventDefault()
       setPrefsState((p) => {
-        const next = { ...p, open: !p.open }
+        const next = { ...p, open: p.hidden || !p.open, hidden: false }
         savePrefs(next)
         return next
       })
@@ -346,7 +360,7 @@ export function TheaRoot({ children }: { children: ReactNode }) {
               threadId = result.threadId
               return result.preview
             },
-            { always: true },
+            { note: t('chat.followUpNote') },
           )
         } catch (cause) {
           setConversation((c) => ({
@@ -402,6 +416,7 @@ export function TheaRoot({ children }: { children: ReactNode }) {
             patchMessage(answerId, (m) => ({ ...m, warnings: [...m.warnings, event.data.text] }))
             break
           case 'card':
+            if (event.data.kind === 'erfassen') freshCards.current.add(event.data.id)
             patchMessage(answerId, (m) => ({ ...m, card: event.data }))
             break
           case 'done':
@@ -527,12 +542,30 @@ export function TheaRoot({ children }: { children: ReactNode }) {
 
   const removeCard = useCallback((cardId: string) => setCards((list) => list.filter((c) => c.id !== cardId)), [])
 
+  const registerReader = useCallback((key: string, reader: TheaReader) => {
+    readers.current.set(key, reader)
+    setReaderVersion((version) => version + 1)
+    return () => {
+      if (readers.current.get(key) !== reader) return
+      readers.current.delete(key)
+      setReaderVersion((version) => version + 1)
+    }
+  }, [])
+  // readerVersion: a new function whenever a page registers or leaves, so open cards re-render
+  const readerFor = useCallback(
+    (type: string | null | undefined, id: string | null | undefined) => (type && id && readerVersion >= 0 ? readers.current.get(`${type}:${id}`) ?? null : null),
+    [readerVersion],
+  )
+  const takeAutoStart = useCallback((cardId: string) => freshCards.current.delete(cardId), [])
+
   const value = useMemo<TheaRootState>(
     () => ({
       prefs,
       open: prefs.open,
       setOpen,
       toggle,
+      hidden: prefs.hidden,
+      toggleHidden,
       docked,
       narrow,
       context,
@@ -561,11 +594,15 @@ export function TheaRoot({ children }: { children: ReactNode }) {
       waiting,
       pointAtRef,
       resetDismissed,
+      registerReader,
+      readerFor,
+      takeAutoStart,
     }),
     [
       prefs,
       setOpen,
       toggle,
+      toggleHidden,
       docked,
       narrow,
       context,
@@ -593,6 +630,9 @@ export function TheaRoot({ children }: { children: ReactNode }) {
       confirmEgress,
       waiting,
       resetDismissed,
+      registerReader,
+      readerFor,
+      takeAutoStart,
     ],
   )
   return (

@@ -1,0 +1,14 @@
+/* Facility field of the forms (ProviderPicker.tsx): input with a list of facilities and "save as new". */
+.provider-picker { position: relative; }
+.provider-picker > .input { width: 100%; }
+.provider-picker-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: var(--z-popover);
+  margin: 0; padding: 3px 0; list-style: none; max-height: 260px; overflow: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-pop);
+}
+.provider-picker-option { display: flex; gap: var(--space-3); align-items: baseline; justify-content: space-between; padding: 6px 10px; cursor: pointer; color: var(--fg2); }
+.provider-picker-option.is-active, .provider-picker-option[aria-selected="true"] { background: var(--panel2); color: var(--fg); }
+.provider-picker-option.is-create { border-top: 1px solid var(--line2); color: var(--fg); font-weight: 500; }
+.provider-picker-option.is-create:first-child { border-top: 0; }
+.provider-picker-name { min-width: 0; overflow-wrap: anywhere; }
+.provider-picker-note { margin-top: var(--space-1); }

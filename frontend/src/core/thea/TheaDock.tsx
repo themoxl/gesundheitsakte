@@ -1,13 +1,14 @@
 /**
  * Thea UI (docs/thea.md §8): docked side panel / floating window / bottom sheet (< 900 px), pill when collapsed,
- * off-pill when Thea is switched off. Rendered once by the app shell; pages only call useTheaContext().
+ * off-pill when Thea is switched off; nothing while hidden via the top bar (TheaTopbarButton). Rendered once by the
+ * app shell; pages only call useTheaContext().
  */
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router-dom'
 import { TheaPanel } from './TheaPanel'
 import { TheaPille } from './TheaPille'
 import { useThea } from './TheaRoot'
-import type { TheaUiState } from './types'
+import type { TheaStatement, TheaUiState } from './types'
 import { useTheaStatements } from './useTheaContext'
 import './thea.css'
 
@@ -23,12 +24,18 @@ function NavBridge({ target }: { target: MutableRefObject<((to: string) => void)
   return null
 }
 
+/** Statements of the current view the person has not dismissed (pill counter, top bar badge while hidden). */
+export function visibleStatements(data: { statements?: unknown } | undefined, dismissed: ReadonlySet<string>): TheaStatement[] {
+  const list = Array.isArray(data?.statements) ? (data.statements as TheaStatement[]) : []
+  return list.filter((s) => !dismissed.has(s.id))
+}
+
 export function TheaDock() {
   const thea = useThea()
   const inRouter = useInRouterContext()
   const navigate = useRef<((to: string) => void) | null>(null)
   const statements = useTheaStatements({ enabled: thea.settings.enabled })
-  const visible = (Array.isArray(statements.data?.statements) ? statements.data.statements : []).filter((s) => !thea.dismissed.has(s.id))
+  const visible = visibleStatements(statements.data, thea.dismissed)
   const conversation = thea.conversation
   const aiState = statements.data?.ai?.state
   const openCards = [...conversation.messages.map((m) => m.card), ...thea.cards].some((c) => c && thea.cardStatus(c) === 'offen')
@@ -50,6 +57,7 @@ export function TheaDock() {
   const open = (url: string) => navigate.current?.(url)
   const bridge = inRouter ? <NavBridge target={navigate} /> : null
 
+  if (thea.hidden) return bridge
   if (!thea.settings.enabled) {
     return (
       <>

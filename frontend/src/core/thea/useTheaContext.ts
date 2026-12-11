@@ -12,7 +12,7 @@ import { useEffect, useId, useRef } from 'react'
 import { api, unwrap } from '@/core/api'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaOptional } from './TheaRoot'
-import type { TheaContextBody, TheaContextInput } from './types'
+import type { TheaContextBody, TheaContextInput, TheaReader } from './types'
 
 export const DEBOUNCE_MS = 300
 
@@ -50,6 +50,27 @@ export function useTheaContext(ctx: TheaContextInput): void {
   }, [id, unpublish])
 }
 
+/**
+ * The page can read values of what it shows (a document, an examination's photos) in place:
+ *
+ *   useTheaReader({ type: 'procedure', id }, canRead ? { label: 'Foto 2', start: () => readPhoto(id) } : null)
+ *
+ * When the person asks Thea to enter or read values, her reading card starts it here, without leaving the page.
+ * The review stays: the person checks every value before anything is stored.
+ */
+export function useTheaReader(target: { type: string; id: string }, reader: TheaReader | null): void {
+  const register = useTheaOptional()?.registerReader
+  const latest = useRef(reader)
+  latest.current = reader
+  const key = `${target.type}:${target.id}`
+  const available = reader !== null
+  const label = reader?.label
+  useEffect(() => {
+    if (!register || !available) return
+    return register(key, { label, start: () => latest.current?.start() ?? Promise.resolve(false) })
+  }, [register, key, available, label])
+}
+
 export function toContextBody(ctx: TheaContextInput): TheaContextBody {
   return {
     module: ctx.module,
@@ -72,7 +93,7 @@ export function useTheaStatements(options?: { enabled?: boolean }) {
   const dataVersion = ctx?.personId ? persons.find((p) => p.id === ctx.personId)?.dataVersion ?? 0 : 0
   const ids = (ctx?.entities ?? []).map((e) => `${e.type}:${e.id}`).join(',')
   return useQuery({
-    queryKey: ['thea', 'statements', ctx?.personId ?? null, ctx?.module, ctx?.screen, ids, ctx?.selection?.id ?? null, ctx?.field?.name ?? null, dataVersion],
+    queryKey: ['thea', 'statements', ctx?.personId ?? null, ctx?.module, ctx?.screen, ids, ctx?.selection?.id ?? null, ctx?.field?.name ?? null, ctx?.range?.from ?? null, ctx?.range?.to ?? null, dataVersion],
     queryFn: () => unwrap(api.POST('/api/v1/thea/statements', { body: toContextBody(ctx!) })),
     enabled: ctx !== null && options?.enabled !== false,
     staleTime: 60_000,

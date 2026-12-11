@@ -40,7 +40,13 @@ def _run_import(args: argparse.Namespace, ctx: CliContext) -> int:
 
         try:
             stats = import_paths(
-                session, person, ctx.settings, [path], progress=progress, thumbnails=not args.no_thumbnails
+                session,
+                person,
+                ctx.settings,
+                [path],
+                progress=progress,
+                thumbnails=not args.no_thumbnails,
+                checkpoint=session.commit,  # a running server keeps accepting uploads meanwhile
             )
         except ImportInputError as exc:
             print(f"\n{exc}", file=sys.stderr)

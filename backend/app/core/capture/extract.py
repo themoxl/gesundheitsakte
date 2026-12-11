@@ -1,9 +1,11 @@
 """AI extraction of a document into a capture (plan.md §7 steps 2-6), job ``capture.extract``.
 
 Strategy:
-* text layer / OCR text sufficient -> page-tagged text prompt to the ``extract`` provider
-* scan without usable text -> page images to the ``vision`` provider, if one exists and is allowed
-  ("Nur lokal" may forbid a cloud vision model); otherwise whatever OCR text exists
+* a vision model exists and may be used ("Nur lokal" may forbid a cloud one) -> the page images always go along,
+  together with the page text as a help (text layer: exact; OCR: may be wrong, tables and curves especially);
+  the image is what counts
+* otherwise text layer / OCR text sufficient -> page-tagged text prompt to the ``extract`` provider
+* otherwise whatever OCR text exists
 * nothing usable -> clear error (``no_usable_text``)
 
 The provider answers JSON against the schema's payload JSON schema; the result is validated, normalised and
@@ -104,7 +106,8 @@ def _system(schema: CaptureSchema[Any], ctx: CaptureContext) -> str:
     return SYSTEM_DE + (f"\n\nHinweise zu diesem Dokumenttyp:\n{extra}" if extra else "")
 
 
-def _page_image(session: Session, document: Document, page_no: int) -> AiImage:
+def page_image(session: Session, document: Document, page_no: int) -> AiImage:
+    """One page as a PNG for a vision model (also Thea's view of an open document page)."""
     path = render_page_image(session, document.id, page_no, VISION_DPI)
     from PIL import Image
 
@@ -135,6 +138,36 @@ def plan_extraction(
     text_ok = pages > 0 and chars / pages >= MIN_CHARS_PER_PAGE
     schema_json = schema.json_schema()
     extract_provider = get_provider(session, person_id=person_id, purpose="extract")
+    vision_provider = get_provider(session, person_id=person_id, purpose="vision")
+    vision_ok = (
+        isinstance(vision_provider, HttpProvider)
+        and vision_provider.supports_vision
+        and is_allowed(session, vision_provider, person_id)
+        and pages > 0
+    )
+    if vision_ok:
+        assert isinstance(vision_provider, HttpProvider)
+        count = min(pages, max(1, schema.max_vision_pages))
+        images = [page_image(session, document, n) for n in range(1, count + 1)] if with_images else []
+        note = "" if count == pages else f" (nur die ersten {count} von {pages} Seiten)"
+        content = f"Die Seiten des Dokuments als Bilder{note}. Maßgeblich ist, was auf den Bildern steht."
+        if chars > 0 and text is not None:
+            head = (
+                "Zur Hilfe der Text der Seiten aus der Datei"
+                if document.text_source == "text_layer"
+                else "Zur Hilfe der erkannte Text der Seiten (Texterkennung, kann Fehler enthalten, besonders in "
+                "Tabellen und Kurven)"
+            )
+            content += f"\n\n{head}:\n\n{_text_block(text)}"
+        request = AiRequest(
+            task="vision",
+            system=_system(schema, ctx),
+            messages=[AiMessage(role="user", content=content)],
+            images=images,
+            output_schema=schema_json,
+            schema_name=schema.kind.replace(".", "_"),
+        )
+        return ExtractionPlan(vision_provider, request, "vision", pages)
     if text_ok and text is not None:
         if extract_provider is None:
             raise CaptureExtractError("ai_off")
@@ -147,25 +180,6 @@ def plan_extraction(
             schema_name=schema.kind.replace(".", "_"),
         )
         return ExtractionPlan(extract_provider, request, "text", pages)
-    vision_provider = get_provider(session, person_id=person_id, purpose="vision")
-    if (
-        isinstance(vision_provider, HttpProvider)
-        and vision_provider.supports_vision
-        and is_allowed(session, vision_provider, person_id)
-        and pages > 0
-    ):
-        count = min(pages, max(1, schema.max_vision_pages))
-        images = [_page_image(session, document, n) for n in range(1, count + 1)] if with_images else []
-        note = "" if count == pages else f" (nur die ersten {count} von {pages} Seiten)"
-        request = AiRequest(
-            task="vision",
-            system=_system(schema, ctx),
-            messages=[AiMessage(role="user", content=f"Die Seiten des Dokuments als Bilder{note}.")],
-            images=images,
-            output_schema=schema_json,
-            schema_name=schema.kind.replace(".", "_"),
-        )
-        return ExtractionPlan(vision_provider, request, "vision", pages)
     if chars > 0 and text is not None:
         if extract_provider is None:
             raise CaptureExtractError("ai_off")

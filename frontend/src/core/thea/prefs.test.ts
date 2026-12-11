@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOCK_DEFAULT, loadPrefs, PREFS_KEY, savePrefs, type TheaPrefs } from './prefs'
+import { defaultPrefs, DOCK_DEFAULT, loadPrefs, PREFS_KEY, savePrefs, type TheaPrefs } from './prefs'
 
 describe('Thea preferences', () => {
   it('falls back to defaults for unknown or broken values', () => {
@@ -11,6 +11,7 @@ describe('Thea preferences', () => {
         motion: 'yes',
         layout: 'side',
         open: 1,
+        hidden: 'yes',
         dockWidth: 100,
         position: { x: 'a', y: 2 },
         pillPosition: [1, 2],
@@ -22,6 +23,7 @@ describe('Thea preferences', () => {
     expect(typeof prefs.motion).toBe('boolean')
     expect(prefs.layout).toBe('dock')
     expect(typeof prefs.open).toBe('boolean')
+    expect(prefs.hidden).toBe(false)
     expect(prefs.dockWidth).toBe(DOCK_DEFAULT)
     expect(prefs.position).toBeNull()
     expect(prefs.pillPosition).toBeNull()
@@ -34,12 +36,20 @@ describe('Thea preferences', () => {
     expect(loadPrefs().layout).toBe('dock')
   })
 
+  it('Thea is shown unless hidden via the top bar', () => {
+    expect(defaultPrefs().hidden).toBe(false)
+    expect(loadPrefs().hidden).toBe(false)
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ open: true }))
+    expect(loadPrefs().hidden).toBe(false)
+  })
+
   it('round-trips valid values including window and pill positions', () => {
     const prefs: TheaPrefs = {
       ...loadPrefs(),
       concept: 'pulsar',
       palette: 'polarlicht',
       layout: 'float',
+      hidden: true,
       dockWidth: 500,
       position: { x: 40, y: 60 },
       pillPosition: { x: 900, y: 700 },

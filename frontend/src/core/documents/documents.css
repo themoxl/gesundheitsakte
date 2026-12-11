@@ -83,3 +83,15 @@
 }
 .doc-summary-quote .text-btn { font-size: var(--fs-sm); }
 .doc-summary-meta { margin: 0; }
+
+
+/* Kind suggested by the recognised text (detail panel): text left, "Übernehmen" right */
+.doc-kind-suggestion { align-items: center; }
+.doc-kind-suggestion > span { flex: 1; font-size: var(--fs-sm); }
+
+/* „Teilen“ / „Herunterladen“ (DocumentShareActions): the buttons join the surrounding row or .page-actions.
+   In the page head the title keeps at least ~9em; when that does not fit (phone), the actions move to a
+   second row of the head instead of squeezing the title to nothing. */
+.doc-share-actions { display: contents; }
+.page-head:has(.doc-share-actions) { flex-wrap: wrap; row-gap: var(--space-3); padding-block: var(--space-2); }
+.page-head:has(.doc-share-actions) > h1 { flex: 1 1 0; min-width: min(9em, 100%); }

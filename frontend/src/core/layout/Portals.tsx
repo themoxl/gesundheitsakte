@@ -4,12 +4,12 @@
  *   <SidebarSlot>…</SidebarSlot>                     -> `.sidebar-slot` in the left sidebar (sources of the page)
  *   <Page title=… actions=… fill>                     -> `.page-head` + `.page-body` (fill = `.main.fill`)
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useOutletContext } from 'react-router-dom'
 import { Button, IconButton, Tabs } from '@/core/ui'
-import { useLayout } from './LayoutProvider'
+import { DRAWER_BREAKPOINT, useLayout } from './LayoutProvider'
 
 export interface ContextTab {
   id: 'details' | 'source' | 'notes' | string
@@ -23,22 +23,36 @@ export interface ContextPanelProps {
   /** Controlled active tab (optional) */
   active?: string
   onActiveChange?: (id: string) => void
-  /** Phone: open the full-screen drawer when this value changes to true (e.g. a row was selected) */
+  /** Legacy phone-only opening. Prefer selectionKey for a record selection. */
   openOnPhone?: boolean
+  /** Open on a deliberate selection, including a change from one selected record to another. */
+  selectionKey?: string | number | null
+  /** An optional panel may begin closed even on a wide frame. */
+  initiallyOpen?: boolean
 }
 
 /** Fills the right sidebar. The sidebar only exists while at least one ContextPanel is mounted. */
-export function ContextPanel({ tabs, active, onActiveChange, openOnPhone }: ContextPanelProps) {
+export function ContextPanel({ tabs, active, onActiveChange, openOnPhone, selectionKey, initiallyOpen = true }: ContextPanelProps) {
   const layout = useLayout()
   const { t } = useTranslation()
   const [internal, setInternal] = useState(tabs[0]?.id ?? 'details')
   const current = active ?? internal
-  const { registerContext, setDrawer } = layout
+  const { registerContext, openContext, closeContext } = layout
+  const mobile = layout.workspaceWidth <= DRAWER_BREAKPOINT
+  const tabBase = useId()
 
-  useEffect(() => registerContext(), [registerContext])
+  useEffect(() => registerContext(initiallyOpen), [registerContext, initiallyOpen])
+  // Wait until the shell has handled route navigation; that may close an existing drawer.
   useEffect(() => {
-    if (openOnPhone && window.matchMedia('(max-width: 720px)').matches) setDrawer('right')
-  }, [openOnPhone, setDrawer])
+    if (selectionKey == null) return
+    const frame = requestAnimationFrame(openContext)
+    return () => cancelAnimationFrame(frame)
+  }, [selectionKey, openContext])
+  useEffect(() => {
+    if (!openOnPhone || !mobile || selectionKey != null) return
+    const frame = requestAnimationFrame(openContext)
+    return () => cancelAnimationFrame(frame)
+  }, [openOnPhone, mobile, selectionKey, openContext])
 
   if (!layout.rightBody) return null
   const change = (id: string) => {
@@ -49,18 +63,21 @@ export function ContextPanel({ tabs, active, onActiveChange, openOnPhone }: Cont
   return createPortal(
     <div className="context-panel">
       <div className="context-head">
-        <IconButton icon="chevron-left" label={t('common:actions.back')} className="mobile-menu" onClick={() => setDrawer('')} />
+        {mobile && <IconButton icon="chevron-left" label={t('common:actions.back')} onClick={closeContext} />}
         <div className="context-tabs">
           <Tabs
             side
             label={t('common:shell.sidePanel')}
+            idBase={tabBase}
+            panelId={`${tabBase}-panel`}
             active={selected?.id ?? ''}
             onChange={change}
             tabs={tabs.map((tab) => ({ id: tab.id, label: tab.label ?? t(`common:shell.tabs.${tab.id}`, { defaultValue: tab.id }) }))}
           />
         </div>
+        {!mobile && <IconButton icon="x" label={t('common:shell.closeContext')} onClick={closeContext} />}
       </div>
-      <div className="sidebar-body" role="tabpanel">
+      <div className="sidebar-body" role="tabpanel" id={`${tabBase}-panel`} aria-labelledby={selected ? `${tabBase}-${selected.id}` : undefined}>
         {selected?.content}
       </div>
     </div>,
@@ -77,11 +94,11 @@ export function SidebarSlot({ children }: { children: ReactNode }) {
 
 /** Opens the area's sidebar when the main workspace hides or collapses it. */
 export function AreaNavButton({ children }: { children: ReactNode }) {
-  const area = useOutletContext<{ openAreaNav: (button: HTMLButtonElement) => void; drawer: string | undefined } | null>()
+  const area = useOutletContext<{ openAreaNav: (button: HTMLButtonElement) => void; areaExpanded?: boolean; drawer: string | undefined } | null>()
   if (!area) return null
   return (
     <Button size="small" icon="menu" className="area-nav-trigger" aria-controls="app-left-sidebar"
-      aria-expanded={area.drawer === 'left'} onClick={(event) => area.openAreaNav(event.currentTarget)}>
+      aria-expanded={area.areaExpanded ?? area.drawer === 'left'} onClick={(event) => area.openAreaNav(event.currentTarget)}>
       {children}
     </Button>
   )

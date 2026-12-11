@@ -5,6 +5,7 @@
     "title": "Illness episodes",
     "empty": "No illness episode recorded yet.",
     "emptyAction": "Start the first episode",
+    "loadError": "Illness episodes could not be loaded.",
     "new": "New episode",
     "open": "running",
     "closed": "ended"
@@ -66,6 +67,7 @@
     "fromVitals": "from vitals",
     "recordOnly": "Record only – the app gives no dosing or timing recommendations.",
     "facts": "Overview",
+    "episodeNotes": "Episode notes",
     "selected": "Selected entry",
     "deleteReading": "Delete reading",
     "deleteEntry": "Delete entry",

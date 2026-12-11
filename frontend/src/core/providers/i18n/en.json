@@ -22,5 +22,12 @@
     "radiologie": "Radiology",
     "apotheke": "Pharmacy",
     "sonstige": "Other"
+  },
+  "picker": {
+    "placeholder": "Type or choose a name",
+    "list": "Facilities",
+    "create": "Save “{{name}}” as a new facility",
+    "freeText": "Noted with this entry only.",
+    "saveFreeText": "Save as facility"
   }
 }

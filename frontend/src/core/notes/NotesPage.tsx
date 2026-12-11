@@ -11,9 +11,10 @@ import { useAuth } from '@/core/auth/AuthProvider'
 import { Page, SidebarSlot } from '@/core/layout/Portals'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
-import { Button, EmptyState, Icon, LoadingLine, Select, StatusChip } from '@/core/ui'
+import { Button, Dialog, EmptyState, Icon, LoadingLine, Select, StatusChip } from '@/core/ui'
 import { NOTE_LEVELS, notesKeys, type NoteLevel, type NoteRead } from './model'
 import { NoteCard } from './NoteCard'
+import { NoteEditor } from './NoteEditor'
 import './notes.css'
 
 const PAGE_SIZE = 50
@@ -31,7 +32,8 @@ export default function NotesPage() {
   const { t } = useTranslation('notes')
   const { person, personId, persons } = useActivePerson()
   const { isAdmin } = useAuth()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const creating = params.get('new') === '1'
   const focusId = params.get('note')
   const [scope, setScope] = useState<'person' | 'all'>(() => (focusId ? 'all' : 'person'))
   const [level, setLevel] = useState<NoteLevel | 'all'>('all')
@@ -95,9 +97,17 @@ export default function NotesPage() {
   }, [focusId, notes])
 
   const filtered = level !== 'all' || Boolean(tag) || Boolean(q)
+  const setCreating = (open: boolean) => setParams((previous) => {
+    const next = new URLSearchParams(previous)
+    if (open) next.set('new', '1')
+    else next.delete('new')
+    return next
+  }, { replace: true })
 
   return (
-    <Page title={t('nav.title')}>
+    <Page title={t('nav.title')} actions={person?.canWrite ? (
+      <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>{t('newTitle')}</Button>
+    ) : undefined}>
       <SidebarSlot>
         <div className="nav-section">{t('scope')}</div>
         <div className="seg notes-scope" role="group" aria-label={t('scope')}>
@@ -164,6 +174,17 @@ export default function NotesPage() {
           )}
         </>
       )}
+      {person?.canWrite && <Dialog open={creating} title={t('personNoteTitle', { person: person.displayName })} onClose={() => setCreating(false)}>
+        <p className="muted small">{t('personNoteHint')}</p>
+        <NoteEditor key={person.id} targetType="person" targetId={person.id} onCancel={() => setCreating(false)} autoFocus onSaved={() => {
+          setScope('person')
+          setLevel('all')
+          setTag('')
+          setInput('')
+          setCreating(false)
+        }} />
+      </Dialog>}
+      {creating && !person?.canWrite && <EmptyState compact icon="note" title={t('noWritablePerson')} />}
     </Page>
   )
 }

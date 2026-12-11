@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Gesundheitsakte</string>
+
+    <string name="setup_intro">This app shows your self-hosted Gesundheitsakte. Enter the address of your server.</string>
+    <string name="setup_address_label">Server address</string>
+    <string name="setup_address_hint" translatable="false">https://akte.example.org</string>
+    <string name="setup_vpn_hint">Away from home you usually need a VPN connection to your home network, for example Tailscale.</string>
+    <string name="setup_lock">Protect the app with fingerprint or screen lock</string>
+    <string name="setup_lock_unavailable">No screen lock is set up on this device.</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_connect_anyway">Connect anyway</string>
+    <string name="setup_checking">Checking the connection …</string>
+    <string name="setup_invalid">Please enter an address like https://akte.example.org.</string>
+    <string name="setup_http_warning">Without HTTPS your data travels unencrypted, and the camera does not work in the app. Use HTTPS if you can.</string>
+    <string name="setup_version">Version %1$s</string>
+
+    <string name="check_http_status">The server answered with HTTP %1$d. Is this the address of your Gesundheitsakte?</string>
+    <string name="check_not_akte">No Gesundheitsakte answers at this address.</string>
+    <string name="check_certificate">The server\'s certificate is not accepted.</string>
+    <string name="check_unknown_host">Address not found. Is the VPN connection (e.g. Tailscale) on?</string>
+    <string name="check_timeout">The server does not respond. Is it running and reachable from this phone?</string>
+    <string name="check_failed">Connection failed: %1$s</string>
+
+    <string name="error_title">Server not reachable</string>
+    <string name="error_body">Check that the server is running and, away from home, that the VPN connection is on.</string>
+    <string name="error_certificate">The server\'s certificate is not accepted.</string>
+    <string name="error_retry">Try again</string>
+    <string name="error_settings">Change server address</string>
+
+    <string name="lock_title">Gesundheitsakte locked</string>
+    <string name="lock_subtitle">Unlock with fingerprint or screen lock</string>
+    <string name="lock_unlock">Unlock</string>
+
+    <string name="choose_file">Choose file</string>
+    <string name="download_started">Downloading %1$s</string>
+    <string name="download_saved">Saved to Downloads: %1$s</string>
+    <string name="download_failed">The file could not be saved.</string>
+    <string name="no_app_for_link">No app found to open this link.</string>
+
+    <string name="shortcut_settings_short">Server</string>
+    <string name="shortcut_settings_long">Change server address</string>
+</resources>

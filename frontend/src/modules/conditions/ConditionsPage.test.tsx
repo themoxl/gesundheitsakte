@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { makeOverview } from '@/core/body/figure/overview.fixture'
 import { installFakeApi, type FakeCall } from '@/test/fakeApi'
 import { renderApp } from '@/test/renderApp'
 import conditionsModule from './index'
@@ -129,7 +130,8 @@ describe('conditions module', () => {
     await user.type(await screen.findByLabelText('Diagnose', {}, T), 'Neue synthetische Diagnose')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'suspected')
     await user.type(screen.getByLabelText('Beginn'), '03.2019')
-    await user.type(screen.getByLabelText('Arzt / Einrichtung (Freitext)'), 'Synthetische Klinik')
+    // A name that is not a facility of the record stays free text of this diagnosis.
+    await user.type(screen.getByRole('combobox', { name: 'Arzt / Einrichtung' }), 'Synthetische Klinik')
     await user.click(screen.getByRole('button', { name: 'Speichern' }))
     await waitFor(() => expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/conditions')).toBe(true))
     const post = api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/conditions')!
@@ -208,5 +210,26 @@ describe('conditions module', () => {
     expect(screen.getByText('ClaML (XML)')).toBeInTheDocument()
     expect(screen.getByText('importiert')).toBeInTheDocument()
     expect(screen.getByText(/app import-icd10gm <Datei>/)).toBeInTheDocument()
+  })
+
+  it('narrows the list to a body part with the body filter and keeps it while a row is chosen', async () => {
+    const api = fake({
+      'GET /api/v1/body/overview': () => makeOverview({ knee: [0, 1] }),
+      'GET /api/v1/body/refs': () => ({ ids: ['c2'] }),
+    })
+    const { router } = renderApp('/conditions?body=knee&side=right')
+    expect(await screen.findByText('Verdacht synthetisch', {}, T)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Asthma (synthetisch)')).not.toBeInTheDocument())
+    expect(screen.queryByText('Ausgeheilt synthetisch')).not.toBeInTheDocument()
+    const asked = api.calls.find((c) => c.path === '/api/v1/body/refs')!.query
+    expect(Object.fromEntries(asked)).toEqual({ person_id: 'p1', ref_type: 'condition', body_area: 'knee', body_side: 'right' })
+    expect(api.calls.find((c) => c.path === '/api/v1/body/overview')!.query.get('ref_type')).toBe('condition')
+
+    await userEvent.click(screen.getByText('Verdacht synthetisch'))
+    expect(router.state.location.pathname + router.state.location.search).toBe('/conditions/c2?body=knee&side=right')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Körperfilter Knie · rechts entfernen' }))
+    expect(await screen.findByText('Asthma (synthetisch)')).toBeInTheDocument()
+    expect(screen.getByText('Ausgeheilt synthetisch')).toBeInTheDocument()
   })
 })

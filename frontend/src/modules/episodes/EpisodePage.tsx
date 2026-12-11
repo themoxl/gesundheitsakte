@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { formatDateTime, formatNumber } from '@/core/format'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -383,6 +384,7 @@ export default function EpisodePage() {
   const { t } = useTranslation('episodes')
   const { episodeId = '' } = useParams()
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const queryClient = useQueryClient()
   const toast = useToast()
   const [selection, setSelection] = useState<Selection>(null)
@@ -426,6 +428,18 @@ export default function EpisodePage() {
 
   const sheetProps = { personId: episode.personId, episodeId: episode.id, onClose: () => setSheet(null) }
   const clearSelection = () => setSelection(null)
+  const selectEntry = (kind: NonNullable<Selection>['kind'], id: string) => {
+    setSelection({ kind, id })
+    openContext()
+  }
+  const entryNotes = selectedReading
+    ? { type: 'observation', id: selectedReading.id, label: `${t('fields.temperature')} · ${formatDateTime(selectedReading.at)}` }
+    : selectedSymptom
+      ? { type: 'episode_symptom', id: selectedSymptom.id, label: `${selectedSymptom.display} · ${formatDateTime(selectedSymptom.at)}` }
+      : selectedAdministration
+        ? { type: 'episode_administration', id: selectedAdministration.id, label: `${selectedAdministration.medicationLabel} · ${formatDateTime(selectedAdministration.at)}` }
+        : null
+  const noteCanWrite = canWrite && person.id === episode.personId
 
   return (
     <Page
@@ -476,7 +490,7 @@ export default function EpisodePage() {
                 administrations={data.administrations}
                 symptoms={data.symptoms}
                 now={now}
-                onSelect={(kind, id) => setSelection({ kind, id })}
+                onSelect={selectEntry}
               />
             </div>
           )}
@@ -489,7 +503,7 @@ export default function EpisodePage() {
               rows={[...data.readings].reverse()}
               rowKey={(r) => r.id}
               selectedKey={selection?.kind === 'reading' ? selection.id : null}
-              onRowClick={(r) => setSelection({ kind: 'reading', id: r.id })}
+              onRowClick={(r) => selectEntry('reading', r.id)}
               empty={<p className="muted small">{t('detail.noReadings')}</p>}
               columns={[
                 { key: 'at', header: t('fields.time'), render: (r) => formatDateTime(r.at) },
@@ -509,7 +523,7 @@ export default function EpisodePage() {
               rows={[...data.symptoms].reverse()}
               rowKey={(s) => s.id}
               selectedKey={selection?.kind === 'symptom' ? selection.id : null}
-              onRowClick={(s) => setSelection({ kind: 'symptom', id: s.id })}
+              onRowClick={(s) => selectEntry('symptom', s.id)}
               empty={<p className="muted small">{t('detail.noSymptoms')}</p>}
               columns={[
                 { key: 'at', header: t('fields.time'), render: (s) => formatDateTime(s.at) },
@@ -530,7 +544,7 @@ export default function EpisodePage() {
               rows={[...data.administrations].reverse()}
               rowKey={(a) => a.id}
               selectedKey={selection?.kind === 'administration' ? selection.id : null}
-              onRowClick={(a) => setSelection({ kind: 'administration', id: a.id })}
+              onRowClick={(a) => selectEntry('administration', a.id)}
               empty={<p className="muted small">{t('detail.noAdministrations')}</p>}
               columns={[
                 { key: 'at', header: t('fields.time'), render: (a) => formatDateTime(a.at) },
@@ -543,7 +557,7 @@ export default function EpisodePage() {
         </div>
       </div>
       <ContextPanel
-        openOnPhone={selection !== null}
+        selectionKey={selection ? `${selection.kind}:${selection.id}` : null}
         tabs={[
           {
             id: 'details',
@@ -563,7 +577,16 @@ export default function EpisodePage() {
                 <Overview detail={data} canWrite={canWrite} />
               ),
           },
-          { id: 'notes', content: <NotesPanel targetType="episode" targetId={episode.id} canWrite={canWrite} /> },
+          {
+            id: 'notes',
+            content: entryNotes ? (
+              <div className="stack">
+                <h4>{entryNotes.label}</h4>
+                <NotesPanel key={`${entryNotes.type}:${entryNotes.id}`} targetType={entryNotes.type} targetId={entryNotes.id} canWrite={noteCanWrite} />
+              </div>
+            ) : <NotesPanel key={episode.id} targetType="episode" targetId={episode.id} canWrite={noteCanWrite} />,
+          },
+          ...(entryNotes ? [{ id: 'episode-notes', label: t('detail.episodeNotes'), content: <NotesPanel key={episode.id} targetType="episode" targetId={episode.id} canWrite={noteCanWrite} /> }] : []),
         ]}
       />
       {sheet === 'fever' && <FeverSheet {...sheetProps} />}

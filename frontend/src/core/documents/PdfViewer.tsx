@@ -3,9 +3,11 @@
  * (default export) so pdfjs-dist never loads in tests or on pages that do not show PDFs.
  * pdf.js v6 no longer evaluates code (`isEvalSupported` was removed); the worker is served from our origin
  * (CSP worker-src 'self').
+ * Legacy build on purpose: the modern build needs very new JS (Map.getOrInsert, Math.sumPrecise,
+ * Uint8Array.toHex, Float16Array) and fails in older browsers and Android WebViews (e.g. Chrome 133).
  */
-import * as pdfjs from 'pdfjs-dist'
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState, LoadingLine } from '@/core/ui'

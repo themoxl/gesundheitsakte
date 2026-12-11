@@ -7,12 +7,12 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Person } from '@/core/persons/PersonProvider'
 import { formatDate, todayIso } from '@/core/format'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Button, DateInput, Field, Input, PersonBadge, Select, Textarea, useToast } from '@/core/ui'
 import {
   checkupKeys,
   createEntry,
   listDocuments,
-  listProviders,
   updateEntry,
   type CheckupEntry,
   type CheckupRule,
@@ -47,7 +47,6 @@ export function EntryForm({ person, rules, entry = null, presetRuleId = null, on
   const [notes, setNotes] = useState(entry?.notes ?? '')
   const [problem, setProblem] = useState<string | null>(null)
 
-  const providers = useQuery({ queryKey: checkupKeys.providers, queryFn: listProviders })
   const documents = useQuery({ queryKey: checkupKeys.documents(person.id), queryFn: () => listDocuments(person.id) })
 
   const ruleOptions = useMemo(() => {
@@ -139,15 +138,14 @@ export function EntryForm({ person, rules, entry = null, presetRuleId = null, on
         )}
       </div>
       <Field label={t('form.provider')}>
-        <Select
-          value={providerId}
-          onChange={(e) => setProviderId(e.target.value)}
-          placeholder={t('form.providerNone')}
-          options={(providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))}
+        <ProviderPicker
+          providerId={providerId}
+          text={providerName}
+          onChange={(choice) => {
+            setProviderId(choice.providerId)
+            setProviderName(choice.text)
+          }}
         />
-      </Field>
-      <Field label={t('form.providerName')}>
-        <Input value={providerName} onChange={(e) => setProviderName(e.target.value)} maxLength={200} />
       </Field>
       <Field label={t('form.document')}>
         <Select

@@ -22,7 +22,6 @@ export const conditionKeys = {
   list: (personId: string) => ['conditions', 'list', personId] as const,
   icd: (q: string) => ['conditions', 'icd', q] as const,
   icdStatus: ['conditions', 'icd-status'] as const,
-  providers: ['conditions', 'providers'] as const,
   documents: (personId: string) => ['conditions', 'documents', personId] as const,
 }
 
@@ -56,8 +55,6 @@ export const searchIcd = (q: string) =>
   unwrap(api.GET('/api/v1/conditions/icd10gm', { params: { query: { q, limit: 12 } } }))
 
 export const icdStatus = () => unwrap(api.GET('/api/v1/conditions/icd10gm/status'))
-
-export const listProviders = () => unwrap(api.GET('/api/v1/providers'))
 
 export const listDocuments = (personId: string) =>
   unwrap(api.GET('/api/v1/documents', { params: { query: { person_id: personId, limit: 500 } } }))

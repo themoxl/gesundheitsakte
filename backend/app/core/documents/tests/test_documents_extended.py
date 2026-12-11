@@ -158,6 +158,22 @@ def test_facets_and_filters(admin_client: TestClient, person: dict, app: FastAPI
     assert listed(has_text=True) == 2
 
 
+def test_examination_report_is_filterable_and_offered_for_capture(admin_client: TestClient, person: dict) -> None:
+    document = upload(admin_client, person["id"], make_pdf([["Hörtest"]]), "hoertest.pdf", kind="examination_report")[
+        "document"
+    ]
+    assert document["kind"] == "examination_report"
+    params = {"person_id": person["id"]}
+    facets = admin_client.get("/api/v1/documents/facets", params=params).json()
+    assert facets["kinds"] == [{"value": "examination_report", "label": "Untersuchungsbefund", "count": 1}]
+    listed = admin_client.get("/api/v1/documents", params={**params, "kind": "examination_report"}).json()
+    assert [item["id"] for item in listed["items"]] == [document["id"]]
+
+    schemas = admin_client.get("/api/v1/capture/schemas").json()
+    compatible_kinds = {schema["kind"] for schema in schemas if "examination_report" in schema["documentKinds"]}
+    assert {"conditions.arztbrief", "procedures.befund"} <= compatible_kinds
+
+
 def test_batch_reprocess_only_without_text(admin_client: TestClient, person: dict, app: FastAPI, run_jobs) -> None:
     upload(admin_client, person["id"], make_pdf(), "a.pdf")
     upload(admin_client, person["id"], make_scanned_pdf(), "b.pdf")

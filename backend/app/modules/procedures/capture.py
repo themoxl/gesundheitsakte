@@ -67,7 +67,7 @@ def _norm(text: str) -> str:
 class BefundSchema(CaptureSchema[BefundPayload]):
     kind: ClassVar[str] = "procedures.befund"
     module: ClassVar[str] = "procedures"
-    document_kinds: ClassVar[list[str]] = ["imaging_report", "letter", "other"]
+    document_kinds: ClassVar[list[str]] = ["imaging_report", "examination_report", "letter", "other"]
     payload_model = BefundPayload
     label: ClassVar[dict[str, str]] = {"de": "Befundbrief", "en": "Examination report"}
     # core "value_in_text" check: not for the reviewer's provider choice; title and findings_summary have their

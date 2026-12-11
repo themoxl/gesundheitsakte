@@ -1,0 +1,146 @@
+{
+  "nav": {
+    "title": "Body"
+  },
+  "view": {
+    "label": "Body view",
+    "regions": "Body regions",
+    "systems": "Body systems"
+  },
+  "filter": {
+    "back": "Back to Body",
+    "clear": "Clear body filter",
+    "area": "Body area {{label}}",
+    "system": "Body system {{label}}",
+    "side": "Side {{label}}",
+    "sideAny": "All sides",
+    "empty": "No entries for this selection",
+    "button": "Body",
+    "title": "Filter by body part",
+    "hint": "Marked where this list has entries. Tap a body part to see only those.",
+    "nothing": "No entry of this list is assigned to a body part yet.",
+    "parts": "Organs and other areas",
+    "remove": "Remove body filter {{label}}",
+    "loading": "Applying the body filter …",
+    "emptyFor": "No entries for {{label}} in this list",
+    "areasMore": "{{list}} and {{count}} more"
+  },
+  "overview": {
+    "unassigned": "No body assignment",
+    "toggle": "Subareas of {{label}}",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "managePersons": "Manage people",
+    "noPerson": "Choose a person at the top or add someone."
+  },
+  "figure": {
+    "label": "Body figure",
+    "title": {
+      "front": "Body from the front",
+      "back": "Body from the back",
+      "head": "Head and neck from the front"
+    },
+    "view": {
+      "label": "View",
+      "front": "Front",
+      "back": "Back"
+    },
+    "layer": {
+      "label": "Layer",
+      "outer": "Surface",
+      "organs": "Organs",
+      "head": "Head & neck"
+    },
+    "side": {
+      "left": "left",
+      "right": "right",
+      "leftShort": "L",
+      "rightShort": "R",
+      "leftFull": "Left side of the body",
+      "rightFull": "Right side of the body"
+    },
+    "keys": "Use the arrow keys to move between body parts, Enter to select one and Escape to clear the selection.",
+    "hint": "Tap a body part to see what the record holds for it.",
+    "legend": {
+      "direct": "Entries for this body part",
+      "region": "Entries for the whole region",
+      "values": "Lab values or vital signs for this body part"
+    },
+    "selection": "Selection",
+    "clear": "Clear selection",
+    "none": "No entries",
+    "noneSpoken": "no entries",
+    "inAreas_one": "Entries in {{count}} area",
+    "inAreas_other": "Entries in {{count}} areas",
+    "regionAll": "Everything in {{label}}",
+    "regionWide_one": "{{count}} entry concerns {{label}} as a whole",
+    "regionWide_other": "{{count}} entries concern {{label}} as a whole",
+    "measured": "measurements on record"
+  },
+  "panel": {
+    "all": "All",
+    "narrow": "Narrow down to one area",
+    "empty": "No entries for {{name}}.",
+    "more": "More than {{count}} entries",
+    "detail": "{{label}} in detail",
+    "timeline": "Show in the timeline"
+  },
+  "measurements": {
+    "labs": "Lab values",
+    "vitals": "Vital signs",
+    "count_one": "{{count}} measurement",
+    "count_other": "{{count}} measurements",
+    "from": "from {{module}}",
+    "columns": {
+      "name": "Measurement",
+      "value": "Latest",
+      "reference": "Reference",
+      "history": "History",
+      "date": "Date"
+    },
+    "referenceShort": "Ref.",
+    "noteLabs": "The latest verified value of each lab test. The history shows the last values, eight at most.",
+    "noteVitals": "The value is the latest measurement. The history shows daily means of the last 30 days.",
+    "historyLabs": "History of {{name}}: {{count}} values from {{from}} to {{to}}, between {{low}} and {{high}}{{unit}}",
+    "historyVitals": "History of {{name}}: daily means on {{count}} days from {{from}} to {{to}}, between {{low}} and {{high}}{{unit}}",
+    "loading": "Loading measurements",
+    "error": "The measurements could not be loaded."
+  },
+  "index": {
+    "label": "Body areas",
+    "open": "Show body areas"
+  },
+  "lists": {
+    "title": "All body areas"
+  },
+  "assignment": {
+    "title": "Body assignment",
+    "empty": "No body area or system assigned yet.",
+    "edit": "Edit assignment",
+    "add": "Add assignment",
+    "row": "Assignment {{number}}",
+    "remove": "Remove assignment {{number}}",
+    "target": "Assign to",
+    "kindArea": "Body area",
+    "kindSystem": "Body system",
+    "area": "Body area",
+    "system": "Body system",
+    "side": "Side",
+    "chooseArea": "Choose a body area",
+    "chooseSystem": "Choose a body system",
+    "chooseSide": "No side specified",
+    "cancel": "Cancel",
+    "save": "Save assignment",
+    "reset": "Use automatic assignment",
+    "manualEmpty": "This entry stays unassigned until you save an assignment or use automatic assignment again.",
+    "rowsError": "Choose an area or system for every row and remove duplicate assignments.",
+    "saved": "Body assignment saved.",
+    "resetDone": "Automatic body assignment enabled again.",
+    "auto": "Assigned automatically"
+  },
+  "sides": {
+    "left": "Left",
+    "right": "Right",
+    "bilateral": "Both sides"
+  }
+}

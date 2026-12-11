@@ -4,6 +4,7 @@ export function fakeDocument(overrides: Record<string, unknown> = {}) {
     id: 'd1',
     personId: 'p1',
     kind: 'lab_report',
+    kindAuto: false,
     title: 'Synthetischer Laborbefund',
     documentDate: '2026-03-12',
     providerId: null,

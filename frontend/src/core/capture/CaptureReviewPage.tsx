@@ -12,8 +12,11 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '@/core/api'
 import { aiErrorMessage } from '@/core/ai'
+import { bodyKeys } from '@/core/body/api'
 import { formatDateTime } from '@/core/format'
-import { Page, SidebarSlot } from '@/core/layout/Portals'
+import { ContextPanel, Page, SidebarSlot } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
+import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { captureReviewerFor } from '@/core/registry'
 import { useTheaContext } from '@/core/thea'
@@ -63,6 +66,7 @@ export default function CaptureReviewPage() {
   const queryClient = useQueryClient()
   const toast = useToast()
   const { persons } = useActivePerson()
+  const { openContext } = useLayout()
 
   const captureQuery = useQuery({
     queryKey: captureKeys.detail(captureId),
@@ -212,6 +216,10 @@ export default function CaptureReviewPage() {
     onSuccess: async (next) => {
       queryClient.setQueryData(captureKeys.detail(next.id), next)
       await finish(next.module)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ['timeline'] }),
+      ])
       toast(t('review.applied'))
       goNext()
     },
@@ -278,7 +286,7 @@ export default function CaptureReviewPage() {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return
       const target = event.target as HTMLElement | null
-      if (target?.closest?.('[data-thea]') || document.querySelector('dialog[open]')) return
+      if (target?.closest?.('[data-thea], .context-panel') || document.querySelector('dialog[open]')) return
       const typing = Boolean(target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable))
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.altKey) {
         event.preventDefault()
@@ -371,6 +379,7 @@ export default function CaptureReviewPage() {
       actions={
         <>
           {person && <PersonBadge name={person.displayName} color={person.color} />}
+          <Button size="small" icon="note" onClick={openContext}>{t('common:shell.tabs.notes')}</Button>
           {!readOnly && (
             <Button size="small" icon="check" disabled={!dirty} busy={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
               {t('review.save')}
@@ -518,6 +527,7 @@ export default function CaptureReviewPage() {
           </div>
         </div>
       </CaptureReviewProvider>
+      <ContextPanel initiallyOpen={false} tabs={[{ id: 'notes', content: <NotesPanel targetType="capture" targetId={capture.id} canWrite={person?.canWrite ?? false} /> }]} />
       <Dialog
         open={discarding}
         title={t('review.discardTitle')}

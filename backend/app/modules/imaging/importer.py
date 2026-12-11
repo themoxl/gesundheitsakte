@@ -240,7 +240,10 @@ def _file_sha(path: Path) -> str:
 
 class ImportRun:
     """One import into one person. ``progress`` (optional) is called every ``progress_every`` files and per
-    phase; the job handler commits there. Without ``progress`` nothing is committed (caller commits)."""
+    phase; the job handler commits there. ``checkpoint`` (optional, e.g. ``session.commit``) is called after
+    each file's rows and before thumbnails, so header reads, hashing, copying and rendering never run inside an
+    open write transaction (that would block every upload meanwhile). Without both nothing is committed (caller
+    commits)."""
 
     def __init__(
         self,
@@ -251,6 +254,7 @@ class ImportRun:
         progress: ProgressFn | None = None,
         progress_every: int = 25,
         thumbnails: bool = True,
+        checkpoint: Callable[[], None] | None = None,
     ) -> None:
         self.session = session
         self.person = person
@@ -258,6 +262,7 @@ class ImportRun:
         self.progress = progress
         self.progress_every = max(1, progress_every)
         self.thumbnails = thumbnails
+        self.checkpoint = checkpoint
         self.stats = ImportStats()
         self.studies: dict[str, ImagingStudy] = {}
         self.series: dict[tuple[str, str], ImagingSeries] = {}
@@ -268,6 +273,10 @@ class ImportRun:
     def _report(self, phase: str) -> None:
         if self.progress is not None:
             self.progress(self.stats, phase)
+
+    def _checkpoint(self) -> None:
+        if self.checkpoint is not None:
+            self.checkpoint()
 
     def run(self, roots: list[Path], staging: Path) -> ImportStats:
         staging.mkdir(parents=True, exist_ok=True)
@@ -280,6 +289,7 @@ class ImportRun:
             self._report("import")
             for number, path in enumerate(candidates, start=1):
                 self._import_file(path)
+                self._checkpoint()
                 self.stats.processed = number
                 if number % self.progress_every == 0:
                     self.session.flush()
@@ -288,6 +298,7 @@ class ImportRun:
             self._report("index")
             self.finalize()
             self.session.flush()
+            self._checkpoint()  # removing the staging folder below runs without the write lock
             self.stats.study_ids = sorted(self.touched_studies)
             return self.stats
         finally:
@@ -308,7 +319,8 @@ class ImportRun:
                 return path
         return study_relpath(self.person.slug, legacy_study_folder(header.study_uid))  # unique by constraint
 
-    def _study(self, header: dicom.InstanceHeader) -> ImagingStudy:
+    def _known_study(self, header: dicom.InstanceHeader) -> ImagingStudy | None:
+        """The person's study of this object, if it exists (read only)."""
         study = self.studies.get(header.study_uid)
         if study is None:
             study = self.session.scalar(
@@ -316,6 +328,10 @@ class ImportRun:
                     ImagingStudy.person_id == self.person.id, ImagingStudy.study_uid == header.study_uid
                 )
             )
+        return study
+
+    def _study(self, header: dicom.InstanceHeader, study: ImagingStudy | None, storage_path: str) -> ImagingStudy:
+        """Create the study (at ``storage_path``) or complete the known one."""
         if study is None:
             study = ImagingStudy(
                 person_id=self.person.id,
@@ -326,7 +342,7 @@ class ImportRun:
                 modalities=[],
                 accession_number=header.accession_number or None,
                 institution=header.institution or None,
-                storage_path=self._study_path(header),
+                storage_path=storage_path,
             )
             self.session.add(study)
             self.session.flush()
@@ -395,10 +411,12 @@ class ImportRun:
             self.stats.duplicates += 1
             return
         try:
-            study = self._study(header)
-            series = self._series(study, header)
+            # Slow file work first (hashing, copying), database rows afterwards: nothing is written before the copy,
+            # so no write transaction is open while it runs (the previous file's rows are already committed).
+            known = self._known_study(header)
+            storage_path = known.storage_path if known is not None else self._study_path(header)
             relpath = instance_relpath(
-                study.storage_path,
+                storage_path,
                 header.series_uid,
                 header.series_number,
                 header.sop_uid,
@@ -412,6 +430,8 @@ class ImportRun:
                 sha, size = _file_sha(dest), dest.stat().st_size  # leftover of an interrupted run
             else:
                 sha, size = _copy_hashed(path, dest)
+            study = self._study(header, known, storage_path)
+            series = self._series(study, header)
             instance = ImagingInstance(
                 person_id=self.person.id,
                 series_id=series.id,
@@ -469,6 +489,8 @@ class ImportRun:
                 apply_presentation_states(self.session, study)
                 refresh_study(self.session, study)
         if self.thumbnails:
+            self.session.flush()
+            self._checkpoint()  # the index is written; frame decoding and PNG encoding run without the write lock
             for series_id in sorted(self.touched_series):
                 series = self.session.get(ImagingSeries, series_id)
                 if series is not None and series.is_image and series.frame_count:
@@ -567,10 +589,11 @@ def import_paths(
     *,
     progress: ProgressFn | None = None,
     thumbnails: bool = True,
+    checkpoint: Callable[[], None] | None = None,
 ) -> ImportStats:
-    """Import files/folders/ZIPs synchronously (CLI, demo). The caller commits."""
+    """Import files/folders/ZIPs synchronously (CLI, demo). The caller commits (``checkpoint``: see ImportRun)."""
     staging = settings.tmp_dir / f"imaging-staging-{new_id()[:12]}"
-    run = ImportRun(session, person, settings, progress=progress, thumbnails=thumbnails)
+    run = ImportRun(session, person, settings, progress=progress, thumbnails=thumbnails, checkpoint=checkpoint)
     return run.run(paths, staging)
 
 
@@ -590,12 +613,14 @@ def import_job(ctx: JobContext) -> dict[str, Any] | None:
             job.result = stats.as_dict(phase)
         ctx.session.commit()
 
-    run = ImportRun(ctx.session, person, ctx.settings, progress=progress)
+    run = ImportRun(ctx.session, person, ctx.settings, progress=progress, checkpoint=ctx.session.commit)
     try:
         stats = run.run([upload.files_dir], upload.root / "staging")
     except ImportInputError as exc:
+        ctx.session.rollback()
         drop_session(upload)
         raise PermanentJobError(str(exc)) from exc
+    ctx.session.commit()  # deleting the upload folder (possibly GBs) must not hold the write lock
     drop_session(upload)
     ctx.log.info("Imaging import done: %d new, %d duplicates", stats.new_instances, stats.duplicates)
     return stats.as_dict("done")

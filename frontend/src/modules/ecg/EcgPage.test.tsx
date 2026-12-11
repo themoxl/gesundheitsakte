@@ -67,6 +67,49 @@ async function openTab(name: RegExp | string) {
 }
 
 describe('Herz & EKG', () => {
+  it('keeps archive compact and opens contextual explanations and persistent personal notes', async () => {
+    const api = install({
+      'GET /api/v1/notes': () => ({ items: [], total: 0 }),
+      'POST /api/v1/notes': (call) => ({ id: 'n1', personId: 'p1', ...(call.body as object), version: 1, createdAt: NOW, updatedAt: NOW }),
+    })
+    renderApp('/ecg/ecg1')
+    const collapse = await screen.findByRole('button', { name: 'Archiv einklappen' }, { timeout: 10000 })
+    fireEvent.click(collapse)
+    expect(screen.queryByRole('table', { name: 'EKG-Archiv' })).not.toBeInTheDocument()
+    expect(screen.getByText('Synthetischer Befund.', { exact: false })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Archiv anzeigen' }))
+    expect(screen.getByRole('table', { name: 'EKG-Archiv' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'EKG erklärt' }))
+    expect(await screen.findByRole('img', { name: /Schematische EKG-Welle/ })).toBeVisible()
+    expect(screen.getByText('Schematische Illustration ohne Maßstab; kein persönliches EKG und keine Referenzkurve.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Eigene Notizen öffnen' }))
+    fireEvent.change(await screen.findByRole('textbox', { name: /Notiz schreiben/ }), { target: { value: 'Eine Frage für den nächsten Termin' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Notiz speichern' }))
+    await waitFor(() => expect(api.calls.find((c) => c.method === 'POST' && c.path === '/api/v1/notes')?.body).toMatchObject({ targetType: 'ecg_exam', targetId: 'ecg1', text: 'Eine Frage für den nächsten Termin' }))
+  })
+
+  it('supports a keyboard time selection in the curve viewer without pointer dragging', async () => {
+    install()
+    renderApp('/ecg/ecg1?tab=traces')
+    const disclosure = await screen.findByText('Zeitpunkt oder Bereich eingeben', {}, { timeout: 10000 })
+    fireEvent.click(disclosure)
+    fireEvent.change(screen.getByLabelText('Von (ms)'), { target: { value: '800' } })
+    fireEvent.change(screen.getByLabelText('Bis (ms)'), { target: { value: '1800' } })
+    const apply = screen.getByRole('button', { name: 'Auswahl setzen' })
+    expect(apply).toBeEnabled()
+    fireEvent.click(apply)
+    expect(document.querySelector('.ecg-selection-bar')).toHaveTextContent(/Auswahl: 0[,.]8 s [–-] 1[,.]8 s/)
+  })
+
+  it('shows the journal of the examination day without inventing an examination time', async () => {
+    const journalEvent = { id: 'journal1', personId: 'p1', kind: 'sport', title: 'Radfahren Demo', startAt: '2026-03-12T08:00:00Z', endAt: '2026-03-12T09:00:00Z', description: null, tags: [], source: 'manual', sourceRef: null, details: null, documents: [], createdAt: NOW, updatedAt: NOW }
+    const api = install({ 'GET /api/v1/journal/events': () => ({ items: [journalEvent, { ...journalEvent, id: 'foreign', title: 'Andere Person', personId: 'p2' }], total: 2 }) })
+    renderApp('/ecg/ecg1')
+    expect(await screen.findByRole('link', { name: /Radfahren Demo/ }, { timeout: 10000 })).toHaveAttribute('href', '/journal?event=journal1')
+    expect(screen.queryByText('Andere Person')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ereignis an diesem Tag erfassen' })).toHaveAttribute('href', '/journal?new=1&date=2026-03-12')
+    expect(api.calls.some((call) => call.path === '/api/v1/journal/events' && call.query.get('person_id') === 'p1')).toBe(true)
+  })
   it('shows recorded values, links and the comparison without inventing missing values', async () => {
     install({}, { traces: [] })
     renderApp('/ecg/ecg1')
@@ -79,6 +122,24 @@ describe('Herz & EKG', () => {
     expect(within(table).getByText('68')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('checkbox', { name: /EKG Beispiel B/ }))
     expect(within(table).queryByText('EKG Beispiel B')).not.toBeInTheDocument()
+  })
+
+  it('keeps long findings verbatim behind an expandable excerpt, with original and trend shortcuts', async () => {
+    const findings = ['Synthetische Überschrift', '', ...Array.from({ length: 10 }, (_, i) => `Testzeile ${i + 1}`), 'Synthetische letzte Zeile'].join('\n')
+    install({}, { exam: { findings } })
+    renderApp('/ecg/ecg1')
+    const expand = await screen.findByRole('button', { name: 'Vollständigen Text anzeigen' }, { timeout: 10000 })
+    expect(expand).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('Wörtlicher Textauszug')).toBeInTheDocument()
+    expect(screen.queryByText(/Synthetische letzte Zeile/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Nicht erfasst:/)).toHaveTextContent('PQ-Zeit')
+    fireEvent.click(expand)
+    expect(screen.getByText(/Synthetische Überschrift/).textContent).toBe(findings)
+    fireEvent.click(screen.getByRole('button', { name: 'Text einklappen' }))
+    expect(screen.queryByText(/Synthetische letzte Zeile/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Verläufe zu diesem EKG' })).toHaveAttribute('href', '/trends?date=2026-03-12')
+    fireEvent.click(screen.getByRole('button', { name: 'Im EKG ansehen' }))
+    expect(await screen.findByRole('tab', { name: /^Original/, selected: true })).toBeInTheDocument()
   })
 
   it('records an examination with optional metrics and correct person', async () => {
@@ -114,6 +175,31 @@ describe('Herz & EKG', () => {
     expect(screen.getByText('93 %')).toBeInTheDocument()
   })
 
+  it('filters the drawn lead, its markers and annotations, and navigates to a selected time window', async () => {
+    install({}, { comments: [comment({ target: 'trace', traceId: 't1', traceLabel: 'Streifen 1', lead: 'I', fromMs: 2000, toMs: 4000 })] })
+    renderApp('/ecg/ecg1?tab=traces')
+    const paper = await screen.findByRole('img', { name: 'EKG-Kurve Streifen 1' }, { timeout: 10000 })
+    await waitFor(() => expect(paper.querySelector('.ecg-beat[data-lead="I"]')).not.toBeNull())
+    expect(paper.querySelectorAll('.ecg-ink')).toHaveLength(2)
+    expect(paper.querySelector('.ecg-range')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ableitung II' }))
+    expect(screen.getByRole('button', { name: 'Ableitung II' })).toHaveAttribute('aria-pressed', 'true')
+    expect(paper.querySelectorAll('.ecg-ink')).toHaveLength(1)
+    expect(paper.querySelector('g[data-lead="I"]')).toBeNull()
+    expect(paper.querySelector('.ecg-beat')).toBeNull() // no analysis for II in this fixture
+    expect(paper.querySelector('.ecg-range')).toBeNull() // comment belonging to I may not move to II
+    fireEvent.click(screen.getByRole('button', { name: 'Alle Ableitungen' }))
+    expect(paper.querySelectorAll('.ecg-ink')).toHaveLength(2)
+    const viewport = screen.getByTestId('ecg-sbs')
+    Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: 200 })
+    Object.defineProperty(viewport, 'scrollWidth', { configurable: true, value: 500 })
+    fireEvent.scroll(viewport)
+    const slider = await screen.findByRole('slider', { name: 'Sichtbarer Zeitbereich' })
+    fireEvent.change(slider, { target: { value: '1000' } })
+    expect(viewport.scrollLeft).toBe(100) // 1 s = 25 mm × 4 px/mm
+    expect(slider).toHaveAttribute('aria-valuetext', '1 s – 3 s')
+  })
+
   it('labels the signal analysis as calculated, next to the reported values, without rhythm labels', async () => {
     install()
     renderApp('/ecg/ecg1')
@@ -124,6 +210,8 @@ describe('Herz & EKG', () => {
     const hr = within(table).getByRole('row', { name: /Herzfrequenz \(Mittel\)/ })
     expect(within(hr).getByText('75 /min', { selector: 'td:nth-child(2)' })).toBeInTheDocument()
     expect(within(table).getByRole('row', { name: /SDNN/ })).toHaveTextContent('4 ms')
+    expect(screen.getByRole('img', { name: 'Herzfrequenz während der Aufzeichnung' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'RR-Tachogramm' })).toBeInTheDocument()
     expect(screen.getByText(/keine Diagnose\. Ohne Rhythmus- oder Krankheitsbezeichnungen/)).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/Sinus|flimmern|Tachykardie|Bradykardie|normal/i)
   })

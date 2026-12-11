@@ -3,11 +3,13 @@
  * `.main.fill`, and portal targets for <SidebarSlot> (left) and <ContextPanel> (right).
  * Persisted per device in localStorage `gesundheitsakte.layout.v1` = {left, right, leftWidth, rightWidth}.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 export type LeftState = 'full' | 'mini' | 'hidden'
 export type RightState = 'open' | 'hidden'
 export type DrawerState = 'left' | 'right' | ''
+export const DRAWER_BREAKPOINT = 720
+export const OVERLAY_BREAKPOINT = 1050
 
 interface Persisted {
   left: LeftState
@@ -40,6 +42,9 @@ function load(): Persisted {
 export interface LayoutState extends Persisted {
   /** `undefined` until first use on the phone (prevents drawers sliding on load) */
   drawer: DrawerState | undefined
+  /** Available frame width, including any space taken by a docked Thea. */
+  workspaceWidth: number
+  contextVisible: boolean
   fill: boolean
   contextCount: number
   leftSlot: HTMLElement | null
@@ -51,8 +56,11 @@ export interface LayoutState extends Persisted {
   setLeftWidth: (px: number) => void
   setRightWidth: (px: number) => void
   setDrawer: (state: DrawerState) => void
+  setWorkspaceWidth: (px: number) => void
+  openContext: () => void
+  closeContext: () => void
   setFill: (fill: boolean) => void
-  registerContext: () => () => void
+  registerContext: (initiallyOpen?: boolean) => () => void
   setLeftSlot: (el: HTMLElement | null) => void
   setRightBody: (el: HTMLElement | null) => void
 }
@@ -62,6 +70,10 @@ const LayoutContext = createContext<LayoutState | null>(null)
 export function LayoutProvider({ children }: { children: ReactNode }) {
   const [persisted, setPersisted] = useState<Persisted>(load)
   const [drawer, setDrawerState] = useState<DrawerState | undefined>(undefined)
+  const [workspaceWidth, setWorkspaceWidthState] = useState(() => window.innerWidth)
+  const widthRef = useRef(workspaceWidth)
+  const [contextInitiallyOpen, setContextInitiallyOpen] = useState(true)
+  const [contextOverride, setContextOverride] = useState<RightState | null>(null)
   const [fill, setFill] = useState(false)
   const [contextCount, setContextCount] = useState(0)
   const [leftSlot, setLeftSlot] = useState<HTMLElement | null>(null)
@@ -76,32 +88,67 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   }, [persisted])
 
   const update = useCallback((patch: Partial<Persisted>) => setPersisted((p) => ({ ...p, ...patch })), [])
-  const registerContext = useCallback(() => {
-    setContextCount((c) => c + 1)
-    return () => setContextCount((c) => c - 1)
+  const setWorkspaceWidth = useCallback((px: number) => {
+    const previous = widthRef.current
+    // Drop a transient drawer when crossing layout modes instead of leaving it to reopen later.
+    if ((previous <= OVERLAY_BREAKPOINT) !== (px <= OVERLAY_BREAKPOINT) || (previous <= DRAWER_BREAKPOINT && px > DRAWER_BREAKPOINT)) {
+      setDrawerState((current) => current === 'right' || (current === 'left' && px > DRAWER_BREAKPOINT) ? '' : current)
+    }
+    widthRef.current = px
+    setWorkspaceWidthState(px)
   }, [])
+  const registerContext = useCallback((initiallyOpen = true) => {
+    setContextCount((c) => c + 1)
+    setContextInitiallyOpen(initiallyOpen)
+    return () => {
+      setContextCount((c) => c - 1)
+      setContextOverride(null)
+    }
+  }, [])
+
+  // A narrow frame overlays content, so only open its panel in response to an explicit action.
+  // Keep the user's docked-desktop preference when opening/closing a narrow drawer.
+  const setRight = useCallback((right: RightState) => {
+    if (widthRef.current <= OVERLAY_BREAKPOINT) {
+      setDrawerState((current) => right === 'open' ? 'right' : current === 'right' ? '' : current)
+    } else {
+      update({ right })
+      setContextOverride(right)
+      setDrawerState((current) => current === 'right' ? '' : current)
+    }
+  }, [update])
+  const openContext = useCallback(() => setRight('open'), [setRight])
+  const closeContext = useCallback(() => setRight('hidden'), [setRight])
+  const contextVisible = contextCount > 0 && (workspaceWidth <= OVERLAY_BREAKPOINT
+    ? drawer === 'right'
+    : (contextOverride ?? (contextInitiallyOpen ? persisted.right : 'hidden')) === 'open')
 
   const value = useMemo<LayoutState>(
     () => ({
       ...persisted,
       drawer,
+      workspaceWidth,
+      contextVisible,
       fill,
       contextCount,
       leftSlot,
       rightBody,
       setLeft: (left) => update({ left }),
-      setRight: (right) => update({ right }),
+      setRight,
       toggleLeft: () => update({ left: persisted.left === 'full' ? 'mini' : persisted.left === 'mini' ? 'hidden' : 'full' }),
-      toggleRight: () => update({ right: persisted.right === 'open' ? 'hidden' : 'open' }),
+      toggleRight: () => { if (contextCount) contextVisible ? closeContext() : openContext() },
       setLeftWidth: (px) => update({ leftWidth: clamp(px, LEFT_LIMITS) }),
       setRightWidth: (px) => update({ rightWidth: clamp(px, RIGHT_LIMITS) }),
       setDrawer: setDrawerState,
+      setWorkspaceWidth,
+      openContext,
+      closeContext,
       setFill,
       registerContext,
       setLeftSlot,
       setRightBody,
     }),
-    [persisted, drawer, fill, contextCount, leftSlot, rightBody, update, registerContext],
+    [persisted, drawer, workspaceWidth, contextVisible, fill, contextCount, leftSlot, rightBody, update, registerContext, setWorkspaceWidth, setRight, openContext, closeContext],
   )
   return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>
 }

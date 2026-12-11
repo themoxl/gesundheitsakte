@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage, unwrap, type Schemas } from '@/core/api'
 import { useAuth } from '@/core/auth/AuthProvider'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { NotesPanel } from '@/core/notes'
 import { useTheaContext } from '@/core/thea'
 import { Badge, Button, EmptyState, Field, Icon, Input, LoadingLine, Select, Table, Textarea, useToast } from '@/core/ui'
 
@@ -133,6 +134,7 @@ function ProviderForm({ provider, onDone }: { provider: Provider | null; onDone:
 
 export default function ProvidersPage() {
   const { t } = useTranslation('providers')
+  const { isAdmin } = useAuth()
   const [q, setQ] = useState('')
   const [kind, setKind] = useState<ProviderKind | ''>('')
   const [selected, setSelected] = useState<string | 'new' | null>(null)
@@ -198,12 +200,13 @@ export default function ProvidersPage() {
       )}
       {selected && (
         <ContextPanel
-          openOnPhone
+          selectionKey={selected}
           tabs={[
             {
               id: 'details',
               content: <ProviderForm key={current?.id ?? 'new'} provider={current} onDone={(saved) => setSelected(saved ? saved.id : null)} />,
             },
+            ...(current ? [{ id: 'notes', content: <NotesPanel targetType="provider" targetId={current.id} canWrite={isAdmin} /> }] : []),
           ]}
         />
       )}

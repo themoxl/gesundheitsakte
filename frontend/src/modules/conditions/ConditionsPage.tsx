@@ -7,7 +7,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@/core/api'
+import { BodyFilter, useBodyFilter } from '@/core/body/BodyFilter'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
@@ -34,11 +36,13 @@ export default function ConditionsPage() {
   const { conditionId } = useParams()
   const [params, setParams] = useSearchParams()
   const { person, personId } = useActivePerson()
+  const { openContext } = useLayout()
   const [selectedId, setSelectedId] = useState<string | null>(conditionId ?? null)
   const [mode, setMode] = useState<Mode>(params.get('new') === '1' ? 'create' : 'view')
   const [filter, setFilter] = useState<ConditionStatus | 'all'>('all')
   const [q, setQ] = useState('')
   const canWrite = person?.canWrite ?? false
+  const body = useBodyFilter('condition', personId)
 
   useEffect(() => {
     if (conditionId) {
@@ -61,7 +65,7 @@ export default function ConditionsPage() {
     for (const c of all) map.set(c.status, (map.get(c.status) ?? 0) + 1)
     return map
   }, [all])
-  const rows = all.filter((c) => (filter === 'all' || c.status === filter) && matches(c, q.trim()))
+  const rows = all.filter((c) => (filter === 'all' || c.status === filter) && matches(c, q.trim()) && body.matches(c.id))
   const selected = all.find((c) => c.id === selectedId) ?? null
 
   useTheaContext({
@@ -74,11 +78,13 @@ export default function ConditionsPage() {
   })
 
   const select = (id: string | null) => {
+    if (id) openContext()
     setSelectedId(id)
     setMode('view')
-    navigate(id ? `/conditions/${id}` : '/conditions', { replace: true })
+    navigate(`${id ? `/conditions/${id}` : '/conditions'}${body.search}`, { replace: true })
   }
   const startCreate = () => {
+    openContext()
     setMode('create')
     setSelectedId(null)
   }
@@ -153,6 +159,7 @@ export default function ConditionsPage() {
             </StatusChip>
           ))}
         </div>
+        <BodyFilter filter={body} />
         <label className="search">
           <Icon name="search" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} aria-label={t('search')} />
@@ -181,7 +188,7 @@ export default function ConditionsPage() {
             rowKey={(c) => c.id}
             selectedKey={selectedId}
             onRowClick={(c) => select(c.id)}
-            empty={<EmptyState compact icon="filter" title={t('empty.noResults')} />}
+            empty={body.empty ?? <EmptyState compact icon="filter" title={t('empty.noResults')} />}
             columns={[
               {
                 key: 'displayText',
@@ -213,7 +220,8 @@ export default function ConditionsPage() {
           />
         ))}
       <ContextPanel
-        openOnPhone={selected !== null || mode !== 'view'}
+        initiallyOpen={false}
+        selectionKey={mode !== 'view' ? `${mode}:${selected?.id ?? 'new'}` : selected?.id ?? null}
         tabs={
           selected && mode === 'view'
             ? [

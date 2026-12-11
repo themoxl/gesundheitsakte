@@ -6,10 +6,12 @@ import json
 from collections.abc import Iterator
 from datetime import UTC, datetime
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.config import Settings
 from app.core.ai.tests.fakes import (
     FakeLLM,
     add_cloud_provider,
@@ -26,8 +28,9 @@ from app.core.thea.contract import (
     TheaStatement,
     statement_id,
 )
+from app.core.thea.models import TheaMessage
 from app.plugins import Plugin
-from tests.helpers import ORIGIN, PASSWORD, create_person
+from tests.helpers import ORIGIN, PASSWORD, create_person, other_connection_can_write
 
 
 class FactsThea:
@@ -156,6 +159,108 @@ def test_boundary_violation_gets_correction_round_then_refusal_and_card(tclient:
     assert again.status_code == 409
 
 
+def test_offered_doctor_questions_and_reading_come_with_a_card_for_the_open_record(tclient: TestClient) -> None:
+    from tests.helpers import make_pdf, upload
+
+    person = create_person(tclient)
+    add_local_provider(tclient)
+    pdf = make_pdf([["Synthetischer Befund"]])
+    doc = upload(tclient, person["id"], pdf, kind="examination_report", title="Ohrtest")
+    document = doc["document"]
+    on_document = {
+        **ctx(person["id"]),
+        "entities": [{"type": "document", "id": document["id"], "label": "Ohrtest"}],
+        "selection": {"type": "document_page", "id": f"{document['id']}:1", "label": "Seite 1"},
+    }
+
+    def ask(context: dict, reply: str) -> list[tuple[str, object]]:
+        with FakeLLM(openai_reply(reply)).installed():
+            return events(tclient.post("/api/v1/thea/ask", json={"context": context, "message": "Mach das"}).text)
+
+    # Questions for the doctor become a note proposal attached to the open document (source ids dropped).
+    reply = "Gern.\n\n**Fragen für den Arzt:**\n- Was heißt der Hinweis zur Tabelle [Q1]?\n- Folgt ein Termin?"
+    evts = ask(on_document, reply)
+    card = next(data for name, data in evts if name == "card")
+    assert card == {  # type: ignore[comparison-overlap]
+        **card,  # type: ignore[dict-item]
+        "kind": "arztfrage",
+        "title": "Fragen für den Arzt – Ohrtest",
+        "details": "- Was heißt der Hinweis zur Tabelle?\n- Folgt ein Termin?",
+        "targetType": "document",
+        "targetId": document["id"],
+        "status": "offen",
+    }
+    applied = tclient.post(f"/api/v1/thea/cards/{card['id']}/apply", json={"personId": person["id"]}).json()  # type: ignore[index]
+    notes = tclient.get("/api/v1/notes", params={"target_type": "document", "target_id": document["id"]}).json()
+    assert [n["id"] for n in notes["items"]] == [applied["resultId"]] and notes["items"][0]["tags"] == ["arztfrage"]
+
+    # Asked to enter values, Thea points to reading the document; the marker line never reaches the person.
+    evts = ask(on_document, "Das macht das Auslesen: Die KI liest das Dokument, du prüfst jeden Wert.\n[[AUSLESEN]]")
+    assert answer_of(evts) == "Das macht das Auslesen: Die KI liest das Dokument, du prüfst jeden Wert."
+    card = next(data for name, data in evts if name == "card")
+    assert (card["kind"], card["title"], card["targetUrl"]) == ("erfassen", "Ohrtest", f"/documents/{document['id']}")  # type: ignore[index]
+    done = tclient.post(f"/api/v1/thea/cards/{card['id']}/apply", json={"personId": person["id"]}).json()  # type: ignore[index]
+    assert (done["status"], done["resultType"]) == ("uebernommen", "capture")
+    stored = tclient.get(f"/api/v1/thea/threads/{evts[-1][1]['threadId']}").json()["messages"][-1]  # type: ignore[index]
+    assert "AUSLESEN" not in stored["text"]
+
+    # Without an open document there is nothing to read: no card; plain answers get none either.
+    assert not [name for name, _ in ask(ctx(person["id"]), "Das macht das Auslesen.\n[[AUSLESEN]]") if name == "card"]
+    assert not [name for name, _ in ask(on_document, "Dein Befund ist vom 12.03.2026 [Q1].") if name == "card"]
+
+
+def test_reading_a_hearing_examination_comes_with_a_card_and_thea_knows_what_is_stored(tclient: TestClient) -> None:
+    person = create_person(tclient)
+    add_local_provider(tclient)
+    body = {"personId": person["id"], "kind": "function_test", "title": "Synthetischer Hörtest"}
+    procedure = tclient.post("/api/v1/procedures", json={**body, "performedOn": "2026-03-10"}).json()
+    values = {"audiogram": [{"ear": "right", "conduction": "air", "frequencyHz": 1000, "dbHl": 10}]}
+    assert tclient.put(f"/api/v1/procedures/{procedure['id']}/hearing", json=values).status_code == 200
+    on_hearing = {
+        "module": "procedures",
+        "screen": "hearing",
+        "personId": person["id"],
+        "entities": [{"type": "procedure", "id": procedure["id"], "label": "Synthetischer Hörtest"}],
+        "selection": {"type": "procedure", "id": procedure["id"], "label": "Synthetischer Hörtest"},
+        "viewText": "Untersuchungen › Synthetischer Hörtest › Hörtest",
+    }
+    fake = FakeLLM(openai_reply("Ich lese das Foto jetzt aus, danach prüfst du jeden Wert.\n[[AUSLESEN]]"))
+    with fake.installed():
+        evts = events(tclient.post("/api/v1/thea/ask", json={"context": on_hearing, "message": "mach doch"}).text)
+    assert "Tonaudiogramm 1 Werte, TEOAE 0, Kalorik 0 Spülungen" in fake.bodies()[0]["messages"][0]["content"]
+    assert answer_of(evts) == "Ich lese das Foto jetzt aus, danach prüfst du jeden Wert."
+    card = next(data for name, data in evts if name == "card")
+    assert (card["kind"], card["targetType"], card["targetId"]) == ("erfassen", "procedure", procedure["id"])  # type: ignore[index]
+    done = tclient.post(f"/api/v1/thea/cards/{card['id']}/apply", json={"personId": person["id"]}).json()  # type: ignore[index]
+    assert (done["status"], done["resultType"]) == ("uebernommen", "capture")
+
+
+def test_the_open_document_page_goes_along_as_an_image_for_a_model_that_reads_images(tclient: TestClient) -> None:
+    from tests.helpers import make_pdf, upload
+
+    person = create_person(tclient)
+    document = upload(tclient, person["id"], make_pdf([["Synthetischer Befund"]]), kind="examination_report")[
+        "document"
+    ]
+    tclient.app.state.job_runner.run_until_idle()  # type: ignore[attr-defined]  # the page is ready to be shown
+    on_page = {
+        **ctx(person["id"]),
+        "entities": [{"type": "document", "id": document["id"], "label": "Befund"}],
+        "selection": {"type": "document_page", "id": f"{document['id']}:1", "label": "Seite 1"},
+    }
+
+    def last_content() -> object:
+        with FakeLLM(openai_reply("Gern.")).installed() as fake:
+            tclient.post("/api/v1/thea/ask", json={"context": on_page, "message": "Was steht da?"})
+        return fake.bodies()[0]["messages"][-1]["content"]
+
+    add_local_provider(tclient, supportsVision=False)
+    assert last_content() == "Was steht da?"  # without a vision model only the page text goes along
+    add_local_provider(tclient, name="Vision", model="vision-model", supportsVision=True, isDefault=True)
+    content = last_content()
+    assert isinstance(content, list) and any(part.get("type") == "image_url" for part in content)
+
+
 def test_unverified_number_gets_warning(tclient: TestClient) -> None:
     person = create_person(tclient)
     add_local_provider(tclient)
@@ -198,6 +303,49 @@ def test_cloud_chat_needs_preview_and_sends_stored_package(tclient: TestClient) 
         )
     assert answer_of(events(response.text)) == "Dein HbA1c lag bei 5,9 % [Q1]."
     assert json.loads(fake.content_requests[0].content) == json.loads(preview["preview"]["payloadText"])
+
+
+def _send_previewed(tclient: TestClient, body: dict, preview: dict, reply: str) -> tuple[FakeLLM, list]:
+    fake = FakeLLM(anthropic_reply(reply))
+    with fake.installed():
+        response = tclient.post(
+            "/api/v1/thea/ask",
+            json={**body, "previewId": preview["preview"]["id"], "previewSha256": preview["preview"]["sha256"]},
+        )
+    return fake, events(response.text)
+
+
+def test_cloud_follow_up_needs_no_second_preview(tclient: TestClient) -> None:
+    person = create_person(tclient)
+    add_cloud_provider(tclient)
+    set_local_only(tclient, False)
+    first = {"context": ctx(person["id"]), "message": "Wie war mein HbA1c?"}
+    preview = tclient.post("/api/v1/thea/ask/preview", json=first).json()
+    assert preview["preview"]["requiresConfirmation"] is True
+    thread_id = preview["threadId"]
+    _send_previewed(tclient, {**first, "threadId": thread_id}, preview, "Dein HbA1c lag bei 5,9 % [Q1].")
+
+    # Same facts, same view, the answer came from this provider: only the typed question is new.
+    follow = {"context": ctx(person["id"]), "message": "Und was heißt das?", "threadId": thread_id}
+    second = tclient.post("/api/v1/thea/ask/preview", json=follow).json()
+    assert second["preview"]["requiresConfirmation"] is False
+    fake, evts = _send_previewed(tclient, follow, second, "HbA1c ist ein Langzeitwert [Q1].")
+    assert answer_of(evts) == "HbA1c ist ein Langzeitwert [Q1]."
+    assert json.loads(fake.content_requests[0].content) == json.loads(second["preview"]["payloadText"])
+    third = {**follow, "message": "Danke"}
+    assert tclient.post("/api/v1/thea/ask/preview", json=third).json()["preview"]["requiresConfirmation"] is False
+
+    # New data in the package brings the preview back: another view, another conversation, a foreign answer.
+    other_view = {**follow, "context": {**ctx(person["id"]), "viewText": "Labor › Matrix"}}
+    assert tclient.post("/api/v1/thea/ask/preview", json=other_view).json()["preview"]["requiresConfirmation"] is True
+    fresh = tclient.post("/api/v1/thea/threads", json={"personId": person["id"]}).json()
+    fresh_body = {**follow, "threadId": fresh["id"]}
+    assert tclient.post("/api/v1/thea/ask/preview", json=fresh_body).json()["preview"]["requiresConfirmation"] is True
+    with tclient.app.state.db.session() as session:  # type: ignore[attr-defined]
+        session.add(TheaMessage(thread_id=thread_id, role="user", text="Frage an ein lokales Modell", status="done"))
+        session.add(TheaMessage(thread_id=thread_id, role="assistant", text="Lokale Antwort", status="done"))
+        session.commit()
+    assert tclient.post("/api/v1/thea/ask/preview", json=third).json()["preview"]["requiresConfirmation"] is True
 
 
 def test_family_context_has_no_facts_and_ai_off_message(tclient: TestClient) -> None:
@@ -246,6 +394,27 @@ def test_ai_statements_local_job_and_cache(tclient: TestClient) -> None:
     assert result["ai"]["state"] == "ready"
     assert [s["text"] for s in ki] == ["Dein HbA1c lag zuletzt bei 5,9 % [Q1]."]
     assert ki[0]["sources"][0]["id"] == "Q1"
+
+
+def test_ai_statements_model_calls_hold_no_write_lock(tclient: TestClient, settings: Settings) -> None:
+    """Both local calls (first answer and correction round) run without an open write transaction."""
+    person = create_person(tclient)
+    add_local_provider(tclient)
+    tclient.put("/api/v1/thea/settings", json={"aiStatements": True})
+    body = ctx(person["id"])
+    tclient.post("/api/v1/thea/statements", json=body)
+    reply = {"statements": [{"kind": "hinweis", "text": "Das ist harmlos.", "sourceIds": []}]}  # needs a correction
+    could_write: list[bool] = []
+
+    def answer(_request: httpx.Request) -> httpx.Response:
+        could_write.append(other_connection_can_write(settings.db_path))
+        return httpx.Response(200, json=openai_reply(json.dumps(reply)))
+
+    fake = FakeLLM(answer)
+    with fake.installed():
+        assert tclient.post("/api/v1/thea/statements/ai", json={"context": body}).status_code == 202
+        tclient.app.state.job_runner.run_until_idle()  # type: ignore[attr-defined]
+    assert could_write == [True, True]
 
 
 def test_ai_statements_cloud_only_with_preview(tclient: TestClient) -> None:

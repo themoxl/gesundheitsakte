@@ -201,6 +201,14 @@ class HttpProvider:
     def supports_native_schema(self) -> bool:
         return True
 
+    def native_schema_for(self, request: AiRequest) -> bool:
+        """Whether this request's schema goes out as the vendor's structured output (else: in the prompt)."""
+        return self.supports_native_schema()
+
+    def truncated(self, data: Any) -> bool:
+        """The answer stopped at the output limit (``max_tokens``)."""
+        return False
+
     # --- request building -----------------------------------------------------------------------
     def model_for(self, request: AiRequest) -> str:
         if request.images and self.vision_model:
@@ -221,7 +229,7 @@ class HttpProvider:
         if request.images and not self.supports_vision:
             raise ProviderError("no_vision", "Das gewählte Modell kann keine Bilder lesen.")
         structured = request.output_schema is not None
-        native = structured and (self.supports_native_schema() if native_schema is None else native_schema)
+        native = structured and (self.native_schema_for(request) if native_schema is None else native_schema)
         model = self.model_for(request)
         path, body = self.build_body(request, model, native)
         task: AiTask = "vision" if request.images else ("extract" if structured else "chat")
@@ -316,6 +324,11 @@ class HttpProvider:
                 )
             )
         if prepared.structured:
+            if self.truncated(result.data):
+                raise ProviderError(
+                    "answer_truncated",
+                    "Die Antwort des Modells war länger als erlaubt und wurde abgeschnitten.",
+                )
             try:
                 data = parse_json_object(answer)
             except ProviderError as exc:

@@ -153,7 +153,7 @@ PRESETS: tuple[Preset, ...] = (
         parallel_requests=4,
         listers=("anthropic",),
         reasoning=False,
-        streaming=False,
+        streaming=True,
     ),
 )
 BY_ID: dict[str, Preset] = {p.id: p for p in PRESETS}

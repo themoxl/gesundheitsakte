@@ -7,12 +7,16 @@ import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { useToast, Tabs } from '@/core/ui'
+import { useLayout } from '@/core/layout/LayoutProvider'
+import { ContextPanel } from '@/core/layout/Portals'
+import { Button, useToast, Tabs } from '@/core/ui'
 import type { EcgExam } from './api'
 import { AnalysisTab } from './AnalysisTab'
 import { BasketTab, basketKey, EMPTY_DRAFT, type BasketDraft, type BasketItem } from './BasketTab'
 import { CommentDialog, type CommentAnchor } from './CommentDialog'
 import { CommentsTab } from './CommentsTab'
+import { EcgDetailsContext, EcgHelp, EcgNotesContext, type EcgContextTab } from './EcgContext'
+import { EcgSources } from './EcgSources'
 import { OriginalTab } from './OriginalTab'
 import { ReconstructDialog, type ReconstructMode } from './ReconstructDialog'
 import { listComments, listTraces, MAX_BASKET, studioKeys, type AiItem, type Comment, type Rect, type SourceDoc } from './studio'
@@ -21,9 +25,11 @@ import { TracesTab } from './TracesTab'
 export const STUDIO_TABS = ['report', 'original', 'traces', 'analysis', 'comments', 'basket'] as const
 export type StudioTab = (typeof STUDIO_TABS)[number]
 
-export function EcgStudio({ exam, canWrite, report }: { exam: EcgExam; canWrite: boolean; report: ReactNode }) {
+export function EcgStudio({ exam, canWrite, report }: { exam: EcgExam; canWrite: boolean; report: (openOriginal: () => void, openContextTab: (tab: EcgContextTab) => void) => ReactNode }) {
   const { t } = useTranslation('ecg')
   const toast = useToast()
+  const { openContext, closeContext } = useLayout()
+  const [contextTab, setContextTab] = useState<EcgContextTab>('details')
   const [params] = useSearchParams()
   const initial = params.get('tab')
   const [tab, setTab] = useState<StudioTab>(STUDIO_TABS.includes(initial as StudioTab) ? (initial as StudioTab) : 'report')
@@ -37,6 +43,14 @@ export function EcgStudio({ exam, canWrite, report }: { exam: EcgExam; canWrite:
   const comments = useQuery({ queryKey: studioKeys.comments(exam.id), queryFn: () => listComments(exam.id) })
   const traceList = traces.data ?? []
   const commentList = comments.data?.items ?? []
+  const openContextTab = (next: EcgContextTab) => {
+    setContextTab(next)
+    openContext()
+  }
+  const showStudioTab = (next: StudioTab) => {
+    setTab(next)
+    closeContext()
+  }
 
   const addToBasket = (item: AiItem, label: string, extra: { reconstructed?: boolean } = {}) => {
     const key = basketKey(item)
@@ -74,8 +88,14 @@ export function EcgStudio({ exam, canWrite, report }: { exam: EcgExam; canWrite:
   return (
     <div className="stack ecg-studio">
       <Tabs tabs={tabs} active={tab} onChange={(id) => setTab(id as StudioTab)} label={t('studio.label')} />
+      <div className="row wrap ecg-context-actions" role="group" aria-label={t('context.title')}>
+        <Button size="small" variant="ghost" icon="panel-right" onClick={() => openContextTab('details')}>{t('context.openDetails')}</Button>
+        <Button size="small" variant="ghost" icon="document" onClick={() => openContextTab('source')}>{t('context.openSources')}</Button>
+        <Button size="small" variant="ghost" icon="note" onClick={() => openContextTab('notes')}>{t('context.openNotes')}</Button>
+        <Button size="small" variant="ghost" icon="info" onClick={() => openContextTab('help')}>{t('context.openHelp')}</Button>
+      </div>
       <div className="ecg-studio-body" role="tabpanel" aria-label={tabs.find((x) => x.id === tab)?.label as string}>
-        {tab === 'report' ? report : null}
+        {tab === 'report' ? report(() => setTab('original'), openContextTab) : null}
         {tab === 'original' ? (
           <OriginalTab
             examId={exam.id}
@@ -146,6 +166,12 @@ export function EcgStudio({ exam, canWrite, report }: { exam: EcgExam; canWrite:
           />
         ) : null}
       </div>
+      <ContextPanel initiallyOpen={false} active={contextTab} onActiveChange={(id) => setContextTab(id as EcgContextTab)} tabs={[
+        { id: 'details', content: <EcgDetailsContext exam={exam} onOpenReport={() => showStudioTab('report')} onOpenTraces={() => showStudioTab('traces')} onOpenComments={() => showStudioTab('comments')} /> },
+        { id: 'source', content: <EcgSources exam={exam} canWrite={canWrite} onOpenOriginal={() => showStudioTab('original')} /> },
+        { id: 'notes', content: <EcgNotesContext exam={exam} canWrite={canWrite} onOpenComments={() => showStudioTab('comments')} /> },
+        { id: 'help', label: t('help.tab'), content: <EcgHelp /> },
+      ]} />
       {commentDialog && canWrite ? (
         <CommentDialog
           examId={exam.id}

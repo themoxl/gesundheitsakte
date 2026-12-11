@@ -4,8 +4,9 @@
 * local endpoints: no proxies from the environment, every resolved address must be private
 * response size limit, short German error hints, upstream bodies are never echoed or logged
 * retries for connection errors, 429 and 5xx (``retry-after`` honoured up to 10 s)
-* streaming (``stream=True``, OpenAI server-sent events): the timeout is an **inactivity** timeout - a model may
-  think for minutes as long as tokens keep coming; the stream is assembled into the non-streaming answer shape.
+* streaming (``stream=True``, server-sent events of OpenAI or Anthropic): the timeout is an **inactivity** timeout -
+  a model may think for minutes as long as tokens keep coming; the stream is assembled into the non-streaming
+  answer shape of that vendor.
   A loop guard hangs up when the answer or the reasoning repeats the same block over and over.
 * tests inject an ``httpx.MockTransport`` with :func:`use_transport`
 """
@@ -110,6 +111,8 @@ def find_loop(text: str) -> int | None:
 class _StreamAssembler:
     """OpenAI ``chat.completion.chunk`` events -> one ``chat.completion``-shaped dict."""
 
+    guard_content = True  # loop guard on the answer text, not only on the reasoning
+
     def __init__(self) -> None:
         self.content: list[str] = []
         self.reasoning: list[str] = []
@@ -119,6 +122,7 @@ class _StreamAssembler:
         self.usage: dict[str, Any] | None = None
         self.model: str | None = None
         self.error = False
+        self.busy = False  # the error is a temporary overload (retry), not a rejected request
         self._checked = {"content": 0, "reasoning": 0}
 
     def feed(self, event: Any) -> None:
@@ -153,6 +157,8 @@ class _StreamAssembler:
             ("content", self.content_len, self.content),
             ("reasoning", self.reasoning_len, self.reasoning),
         ):
+            if name == "content" and not self.guard_content:
+                continue
             if length - self._checked[name] < LOOP_CHECK_EVERY:
                 continue
             self._checked[name] = length
@@ -176,6 +182,76 @@ class _StreamAssembler:
         if self.model:
             data["model"] = self.model
         return data
+
+
+class _AnthropicAssembler(_StreamAssembler):
+    """Anthropic Messages events (``message_start`` ... ``message_stop``) -> one ``message``-shaped dict.
+
+    The loop guard watches only the thinking: a structured answer may rightly repeat a block (identical empty table
+    rows), and Claude does not get stuck in loops like small local models."""
+
+    guard_content = False
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.stop_reason: str | None = None
+
+    def feed(self, event: Any) -> None:
+        if not isinstance(event, dict):
+            return
+        kind = event.get("type")
+        if kind == "error" or event.get("error"):
+            self.error = True
+            error = event.get("error")
+            self.busy = isinstance(error, dict) and error.get("type") in _ANTHROPIC_BUSY
+        elif kind == "message_start" and isinstance(event.get("message"), dict):
+            message = event["message"]
+            if isinstance(message.get("model"), str):
+                self.model = message["model"]
+            if isinstance(message.get("usage"), dict):
+                self.usage = dict(message["usage"])
+        elif kind == "content_block_delta" and isinstance(event.get("delta"), dict):
+            delta = event["delta"]
+            piece = delta.get("text") if delta.get("type") == "text_delta" else None
+            if isinstance(piece, str) and piece:
+                self.content.append(piece)
+                self.content_len += len(piece)
+            thought = delta.get("thinking") if delta.get("type") == "thinking_delta" else None
+            if isinstance(thought, str) and thought:
+                self.reasoning.append(thought)
+                self.reasoning_len += len(thought)
+        elif kind == "message_delta":
+            delta = event.get("delta")
+            if isinstance(delta, dict) and delta.get("stop_reason"):
+                self.stop_reason = str(delta["stop_reason"])
+            if isinstance(event.get("usage"), dict):
+                self.usage = {**(self.usage or {}), **event["usage"]}
+
+    def result(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "type": "message",
+            "content": [{"type": "text", "text": "".join(self.content)}],
+            "stop_reason": self.stop_reason,
+        }
+        if self.usage is not None:
+            data["usage"] = self.usage
+        if self.model:
+            data["model"] = self.model
+        return data
+
+
+# streamed counterparts of 429/5xx/529 (an error event after HTTP 200): worth a retry, not a verdict on the input
+_ANTHROPIC_BUSY = frozenset({"overloaded_error", "api_error", "rate_limit_error"})
+_ANTHROPIC_EVENTS = frozenset(
+    {"message_start", "ping", "content_block_start", "content_block_delta", "content_block_stop", "message_delta"}
+)
+
+
+def _assembler_for(event: Any) -> _StreamAssembler:
+    """Chosen by the first event: Anthropic events carry a ``type`` such as ``message_start``, OpenAI chunks not."""
+    if isinstance(event, dict) and event.get("type") in _ANTHROPIC_EVENTS and "choices" not in event:
+        return _AnthropicAssembler()
+    return _StreamAssembler()
 
 
 async def request_json(
@@ -270,7 +346,7 @@ async def request_json(
 
 
 async def _read_events(response: httpx.Response, body: bytearray, max_bytes: int) -> dict[str, Any]:
-    assembler = _StreamAssembler()
+    assembler: _StreamAssembler | None = None
     async for line in response.aiter_lines():
         body.extend(line.encode("utf-8"))
         if len(body) > max_bytes:
@@ -285,7 +361,13 @@ async def _read_events(response: httpx.Response, body: bytearray, max_bytes: int
             event = json.loads(payload)
         except ValueError as exc:
             raise ProviderError("invalid_response", "Der KI-Server hat einen ungültigen Datenstrom geliefert.") from exc
+        if assembler is None:
+            assembler = _assembler_for(event)
         assembler.feed(event)
+        if assembler.busy:
+            raise ProviderError(
+                "overloaded", "Der KI-Anbieter ist gerade überlastet. Bitte später erneut versuchen.", retryable=True
+            )
         if assembler.error:
             raise ProviderError(
                 "stream_error",
@@ -293,7 +375,7 @@ async def _read_events(response: httpx.Response, body: bytearray, max_bytes: int
                 "prüfen.",
             )
         assembler.check_loop()
-    return assembler.result()
+    return (assembler or _StreamAssembler()).result()
 
 
 def _retry_delay(response: httpx.Response, attempt: int) -> float:

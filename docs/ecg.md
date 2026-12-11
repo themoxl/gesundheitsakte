@@ -8,7 +8,7 @@ PDFs und Bilder werden über die Dokumentenakte hochgeladen oder mit bestehenden
 
 | Bereich | Inhalt |
 |---|---|
-| **Befund** | Messwerte laut Befund, Befundtext, verknüpfte Originalbefunde, Notizen |
+| **Befund** | Gruppierte dokumentierte Messwerte, kompakte Liste fehlender Angaben, wörtlicher Text mit ausklappbarem Volltext, verknüpfte Originale und Notizen; Link zu Gesundheitsverläufen am Untersuchungstag |
 | **Original** | Seiten der verknüpften Befunde (Scan, Foto, PDF-Seite). Ziehen markiert einen Bereich, ein Klick setzt einen Punkt. Ein Bereich lässt sich **übersetzen** (Kurve rekonstruieren), als **Vektorkurve** lesen (PDF), **kommentieren** oder **zur KI-Auswahl** geben. Kommentare und rekonstruierte Bereiche sind auf der Seite eingezeichnet. |
 | **Kurven** | Alle Kurven des EKGs auf EKG-Papier (25 mm/s · 10 mm/mV, 1-mm-/5-mm-Raster) mit Zoom, Schlagmarken und Kommentarbereichen. Rekonstruierte und Vektorkurven zeigen **Original \| Rekonstruiert** – übereinander (zeitgleich, eine Bildlaufleiste) oder nebeneinander (synchronisiert). Ziehen wählt ein Zeitfenster, ein Klick einen Zeitpunkt. Dazu Herkunft und Parameter, Import von Smartwatch-Export und CSV. |
 | **Analyse** | Signalanalyse je Kurve und Ableitung – „automatisch berechnet (Signalanalyse) – keine Diagnose“ – neben den Werten „laut Befund“, dazu das RR-Tachogramm |
@@ -16,6 +16,8 @@ PDFs und Bilder werden über die Dokumentenakte hochgeladen oder mit bestehenden
 | **KI-Auswahl** | Bis zu sechs Seitenausschnitte und Kurvenfenster, eine Frage, Ausgangsvorschau, Antwort mit Antwortprüfung; speicherbar als Kommentar der Art „KI“ |
 
 Die Archivansicht bietet zusätzlich **Smartwatch-EKG importieren**: aus einem Apple-Health-Export entsteht ein neuer Eintrag (Art „Smartwatch-EKG“, Datum aus der Aufzeichnung, Gerät als „Praxis / Gerät“).
+
+Im Befund erscheint das [Gesundheitsjournal](journal.md) für den Untersuchungstag mit den überlappenden dokumentierten Ereignissen. Da das EKG-Datum keine Uhrzeit voraussetzt, wird keine zeitliche Reihenfolge innerhalb dieses Tages erfunden.
 
 ## Kurven als eigene Daten
 

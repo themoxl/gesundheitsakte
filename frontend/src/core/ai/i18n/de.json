@@ -14,6 +14,8 @@
     "image": "Bild {{n}}",
     "schema": "JSON-Schema der Antwort",
     "payload": "Exaktes Paket (Bilder als Prüfsumme)",
+    "history_one": "Bisheriger Verlauf ({{count}} Nachricht)",
+    "history_other": "Bisheriger Verlauf ({{count}} Nachrichten)",
     "roles": { "user": "Du", "assistant": "Modell", "system": "System" }
   },
   "presets": {

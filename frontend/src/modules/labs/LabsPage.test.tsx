@@ -322,16 +322,16 @@ describe('labs module', () => {
     expect(router.state.location.search).toBe('?report=r1')
   })
 
-  it('carries the selected measurement into recommendations opened from the sidebar', async () => {
+  it('opens the comprehensive report from the sidebar even with a measurement selected', async () => {
     installFakeApi(handlers)
     const { router } = renderApp('/labs')
     const table = await findMatrix()
     fireEvent.click(within(table).getByText('16,8').closest('td')!)
     const section = screen.getByRole('navigation', { name: 'Labor' })
-    fireEvent.click(within(section).getByRole('link', { name: 'Empfehlungen' }))
-    await screen.findByRole('heading', { name: 'Empfehlungen', level: 1 })
-    expect(router.state.location.search).toBe('?tab=recommendations&observation=v1')
-    expect(within(section).getByRole('link', { name: 'Empfehlungen' })).toHaveAttribute('aria-current', 'page')
+    fireEvent.click(within(section).getByRole('link', { name: 'Bericht' }))
+    await screen.findByRole('heading', { name: 'Bericht', level: 1 })
+    expect(router.state.location.search).toBe('?tab=report')
+    expect(within(section).getByRole('link', { name: 'Bericht' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows an empty state with one action', { timeout: 30000 }, async () => {

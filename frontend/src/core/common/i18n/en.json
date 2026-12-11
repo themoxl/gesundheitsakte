@@ -13,6 +13,7 @@
     "retry": "Try again",
     "undo": "Undo",
     "download": "Download",
+    "share": "Share",
     "upload": "Upload",
     "search": "Search",
     "confirm": "Confirm"
@@ -49,10 +50,12 @@
     "toggleLeft": "Toggle navigation",
     "toggleRight": "Toggle side panel",
     "sidePanel": "Context",
+    "closeContext": "Close context",
     "tabs": {
       "details": "Details",
       "source": "Source",
-      "notes": "Notes"
+      "notes": "Notes",
+      "explanation": "Explanation"
     },
     "demoBanner": "Demo mode: the Beispiel family with made-up data. Do not enter real health data.",
     "offline": "Offline",

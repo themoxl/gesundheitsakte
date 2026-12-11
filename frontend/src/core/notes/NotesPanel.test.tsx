@@ -64,6 +64,25 @@ describe('notes helpers', () => {
 })
 
 describe('NotesPanel', () => {
+  it('does not carry an unsaved draft to a different medical record', async () => {
+    const api = installFakeApi({ 'GET /api/v1/notes': () => ({ items: [], total: 0 }) })
+    const client = createQueryClient()
+    const panel = (id: string) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <ToastProvider><NotesPanel targetType="document" targetId={id} canWrite /></ToastProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    )
+    const { rerender } = render(panel('document-a'))
+    await screen.findByText('Noch keine Notizen')
+    const draft = screen.getByRole('textbox', { name: /Notiz schreiben/ })
+    fireEvent.change(draft, { target: { value: 'Nur zu Dokument A' } })
+    rerender(panel('document-b'))
+    expect(screen.getByRole('textbox', { name: /Notiz schreiben/ })).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Notiz speichern' })).toBeDisabled()
+    await waitFor(() => expect(api.calls.some((c) => c.query.get('target_id') === 'document-b')).toBe(true))
+  })
   it('creates a note with level and tags', { timeout: 20000 }, async () => {
     const api = installFakeApi({
       'GET /api/v1/notes': () => ({ items: [], total: 0 }),

@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '@/core/api'
+import { ProviderPicker } from '@/core/providers/ProviderPicker'
 import { Button, DateInput, Field, Input, PersonBadge, Select, Textarea, useToast } from '@/core/ui'
 import {
   conditionKeys,
@@ -13,7 +14,6 @@ import {
   icdStatus,
   invalidFields,
   listDocuments,
-  listProviders,
   STATUSES,
   updateCondition,
   type Condition,
@@ -48,7 +48,6 @@ export function ConditionForm({ personId, personName, personColor, initial, onSa
   const [note, setNote] = useState(initial?.note ?? '')
   const [sourceDocumentId, setSourceDocumentId] = useState('')
 
-  const providers = useQuery({ queryKey: conditionKeys.providers, queryFn: listProviders, staleTime: 300_000 })
   const icd = useQuery({ queryKey: conditionKeys.icdStatus, queryFn: icdStatus, staleTime: 300_000 })
   const documents = useQuery({
     queryKey: conditionKeys.documents(personId),
@@ -89,7 +88,6 @@ export function ConditionForm({ personId, personName, personColor, initial, onSa
     mutation.mutate()
   }
 
-  const providerOptions = (providers.data?.items ?? []).map((p) => ({ value: p.id, label: p.name }))
   const documentOptions = (documents.data?.items ?? []).map((d) => ({ value: d.id, label: d.title || d.originalFilename }))
 
   return (
@@ -129,14 +127,16 @@ export function ConditionForm({ personId, personName, personColor, initial, onSa
       <Field label={t('fields.recordedOn')} hint={t('hints.recordedOn')} error={fieldError('recordedOn')}>
         <DateInput value={recordedOn} onValueChange={setRecordedOn} />
       </Field>
-      <Field label={t('fields.provider')}>
-        <Select value={providerId} onChange={(e) => setProviderId(e.target.value)} options={providerOptions} placeholder={t('form.noProvider')} />
+      <Field label={t('fields.provider')} error={fieldError('providerText')}>
+        <ProviderPicker
+          providerId={providerId}
+          text={providerText}
+          onChange={(choice) => {
+            setProviderId(choice.providerId)
+            setProviderText(choice.text)
+          }}
+        />
       </Field>
-      {!providerId && (
-        <Field label={t('fields.providerText')} hint={t('hints.providerText')} error={fieldError('providerText')}>
-          <Input value={providerText} onChange={(e) => setProviderText(e.target.value)} maxLength={200} />
-        </Field>
-      )}
       {!initial && documentOptions.length > 0 && (
         <Field label={t('fields.sourceDocument')}>
           <Select value={sourceDocumentId} onChange={(e) => setSourceDocumentId(e.target.value)} options={documentOptions} placeholder={t('form.noDocument')} />

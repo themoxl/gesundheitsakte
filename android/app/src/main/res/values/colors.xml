@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dämmerung palette of the web app (frontend/src/styles/theme.css, Thea panel). -->
+<resources>
+    <color name="bg">#17141C</color>
+    <color name="panel">#231E2B</color>
+    <color name="line">#3B3248</color>
+    <color name="ink">#EFE7EF</color>
+    <color name="soft">#C9BDCC</color>
+    <color name="muted">#A395AB</color>
+    <color name="accent">#C8B5FC</color>
+    <color name="accent_ink">#1C1823</color>
+    <color name="warn">#F2C97D</color>
+    <color name="error">#FF8A80</color>
+</resources>

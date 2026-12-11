@@ -28,6 +28,7 @@
   "extract": {
     "title": "Capture from document",
     "hint": "A language model reads the document and proposes values. Nothing is applied until you have checked every field.",
+    "hintDocument": "A language model reads this document and suggests values. Nothing is stored until you have checked every field.",
     "document": "Document",
     "chooseDocument": "Choose document …",
     "noDocuments": "No processed documents",
@@ -111,6 +112,8 @@
     "provider_timeout": "The AI provider timed out.",
     "provider_invalid_json": "The model did not return valid JSON.",
     "provider_no_api_key": "No API key is stored for the AI provider.",
-    "provider_refusal": "The model declined the request."
+    "provider_refusal": "The model declined the request.",
+    "provider_answer_truncated": "The model's answer was too long and got cut off. Please read again.",
+    "provider_overloaded": "The AI provider is overloaded right now. Please read again later."
   }
 }

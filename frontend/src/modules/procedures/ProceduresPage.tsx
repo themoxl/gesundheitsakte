@@ -5,15 +5,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BodyFilter, useBodyFilter } from '@/core/body/BodyFilter'
 import { errorMessage } from '@/core/api'
+import { bodyKeys } from '@/core/body/api'
 import { formatDate } from '@/core/format'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
 import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
-import { useTheaContext } from '@/core/thea'
+import { useTheaContext, useTheaReader } from '@/core/thea'
 import { Badge, Button, Dialog, EmptyState, Icon, KeyValue, LoadingLine, PersonBadge, StatusChip, Table, useToast } from '@/core/ui'
 import { deleteProcedure, KINDS, listProcedures, procedureKeys, type Procedure, type ProcedureKind } from './api'
+import { HearingStart } from './hearing/HearingStart'
 import { ProcedureForm } from './ProcedureForm'
 import { ProcedureSources } from './ProcedureSources'
 import './procedures.css'
@@ -56,16 +60,23 @@ function ProcedureDetails({
           <p className="muted small">{t('noSummary')}</p>
         )}
       </div>
-      {canWrite && (
-        <div className="row">
-          <Button icon="pencil" onClick={onEdit}>
-            {t('common:actions.edit')}
-          </Button>
-          <Button variant="danger" icon="trash" onClick={onDelete}>
-            {t('common:actions.delete')}
-          </Button>
-        </div>
-      )}
+      <div className="row wrap">
+        {procedure.hearingAvailable && (
+          <Link className="btn" to={`/procedures/${procedure.id}/hearing`}>
+            <Icon name="activity" /> {t('hearing.open')}
+          </Link>
+        )}
+        {canWrite && (
+          <>
+            <Button icon="pencil" onClick={onEdit}>
+              {t('common:actions.edit')}
+            </Button>
+            <Button variant="danger" icon="trash" onClick={onDelete}>
+              {t('common:actions.delete')}
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -73,6 +84,7 @@ function ProcedureDetails({
 export default function ProceduresPage() {
   const { t } = useTranslation('procedures')
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const canWrite = person?.canWrite ?? false
   const { procedureId } = useParams()
@@ -80,21 +92,27 @@ export default function ProceduresPage() {
   const queryClient = useQueryClient()
   const toast = useToast()
   const [selectedId, setSelectedId] = useState<string | null>(procedureId ?? null)
-  const [mode, setMode] = useState<Mode>(searchParams.get('new') === '1' ? 'create' : 'view')
+  // `?new=1` opens the form, `?new=hearing` the hearing test (the body page offers it at the ear).
+  const [mode, setMode] = useState<Mode>(searchParams.get('new') === '1' || searchParams.get('new') === 'hearing' ? 'create' : 'view')
+  const [createHearing, setCreateHearing] = useState(searchParams.get('new') === 'hearing')
   const [tab, setTab] = useState('details')
   const [kindFilter, setKindFilter] = useState<ProcedureKind | 'all'>('all')
   const [query, setQuery] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const body = useBodyFilter('procedure', personId)
 
   useEffect(() => {
     if (procedureId) setSelectedId(procedureId)
   }, [procedureId])
   useEffect(() => {
-    if (searchParams.get('new') === '1') {
+    const wanted = searchParams.get('new')
+    if (wanted === '1' || wanted === 'hearing') {
+      openContext()
+      setCreateHearing(wanted === 'hearing')
       setMode('create')
       setTab('details')
     }
-  }, [searchParams])
+  }, [searchParams, openContext])
 
   const procedures = useQuery({
     queryKey: procedureKeys.list(personId ?? ''),
@@ -108,12 +126,13 @@ export default function ProceduresPage() {
     return all.filter(
       (p) =>
         (kindFilter === 'all' || p.kind === kindFilter) &&
+        body.matches(p.id) &&
         (!needle ||
           p.title.toLocaleLowerCase().includes(needle) ||
           (p.bodyRegion ?? '').toLocaleLowerCase().includes(needle) ||
           (p.findingsSummary ?? '').toLocaleLowerCase().includes(needle)),
     )
-  }, [all, kindFilter, query])
+  }, [all, kindFilter, query, body])
 
   useTheaContext({
     module: 'procedures',
@@ -123,6 +142,21 @@ export default function ProceduresPage() {
     selection: selected ? { type: 'procedure', id: selected.id, label: selected.title } : null,
     viewText: selected ? `${t('nav.title')} › ${selected.title}` : t('nav.title'),
   })
+  // Asked to read a hearing test's values, Thea opens its photo and values side by side and the reading starts there.
+  const navigate = useNavigate()
+  const readable = selected && selected.hearingAvailable && selected.reports.length > 0 && canWrite ? selected : null
+  useTheaReader(
+    { type: 'procedure', id: readable?.id ?? '' },
+    readable
+      ? {
+          label: t('hearing.photos.number', { n: 1 }),
+          start: async () => {
+            navigate(`/procedures/${readable.id}/hearing?lesen=1`)
+            return true
+          },
+        }
+      : null,
+  )
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteProcedure(id),
@@ -130,8 +164,12 @@ export default function ProceduresPage() {
       setConfirmDelete(false)
       setSelectedId(null)
       setMode('view')
-      await queryClient.invalidateQueries({ queryKey: procedureKeys.all })
-      await queryClient.invalidateQueries({ queryKey: ['thea'] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: procedureKeys.all }),
+        queryClient.invalidateQueries({ queryKey: bodyKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ['timeline'] }),
+        queryClient.invalidateQueries({ queryKey: ['thea'] }),
+      ])
       toast(t('common:state.deleted'))
     },
     onError: (error) => toast(errorMessage(error, t), { tone: 'error' }),
@@ -140,12 +178,15 @@ export default function ProceduresPage() {
   if (!person) return <EmptyState icon="users" title={t('noPerson')} />
 
   const startCreate = () => {
+    openContext()
     setSelectedId(null)
+    setCreateHearing(false)
     setMode('create')
     setTab('details')
   }
   const closeForm = () => {
     setMode('view')
+    setCreateHearing(false)
     if (searchParams.get('new')) {
       searchParams.delete('new')
       setSearchParams(searchParams, { replace: true })
@@ -154,7 +195,9 @@ export default function ProceduresPage() {
   const countKind = (k: ProcedureKind) => all.filter((p) => p.kind === k).length
 
   const details =
-    mode === 'create' || (mode === 'edit' && selected) ? (
+    mode === 'create' && createHearing ? (
+      <HearingStart key="new-hearing" personId={person.id} personName={person.displayName} personColor={person.color} onCancel={closeForm} />
+    ) : mode === 'create' || (mode === 'edit' && selected) ? (
       <ProcedureForm
         key={mode === 'edit' ? selected?.id : 'new'}
         personId={person.id}
@@ -178,7 +221,7 @@ export default function ProceduresPage() {
       <div className="stack">
         <p className="muted small">{t('noSelection')}</p>
         {canWrite && (
-          <Button icon="plus" onClick={startCreate}>
+          <Button icon="plus" onClick={() => startCreate()}>
             {t('empty.action')}
           </Button>
         )}
@@ -192,7 +235,7 @@ export default function ProceduresPage() {
         <>
           <PersonBadge name={person.displayName} color={person.color} />
           {canWrite && (
-            <Button variant="primary" icon="plus" onClick={startCreate}>
+            <Button variant="primary" icon="plus" onClick={() => startCreate()}>
               {t('new')}
             </Button>
           )}
@@ -210,7 +253,7 @@ export default function ProceduresPage() {
           text={t('empty.text')}
           action={
             canWrite ? (
-              <Button variant="primary" icon="plus" onClick={startCreate}>
+              <Button variant="primary" icon="plus" onClick={() => startCreate()}>
                 {t('empty.action')}
               </Button>
             ) : undefined
@@ -229,6 +272,7 @@ export default function ProceduresPage() {
                 </StatusChip>
               ))}
             </div>
+            <BodyFilter filter={body} />
             <label className="search">
               <Icon name="search" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('search')} aria-label={t('search')} />
@@ -240,10 +284,11 @@ export default function ProceduresPage() {
             rowKey={(p) => p.id}
             selectedKey={selectedId}
             onRowClick={(p) => {
+              openContext()
               setSelectedId(p.id)
               setMode('view')
             }}
-            empty={<EmptyState compact icon="filter" title={t('empty.filtered')} />}
+            empty={body.empty ?? <EmptyState compact icon="filter" title={t('empty.filtered')} />}
             columns={[
               { key: 'performedOn', header: t('fields.performedOn'), className: 'proc-date', render: (p) => formatDate(p.performedOn) },
               { key: 'title', header: t('fields.title'), render: (p) => <strong>{p.title}</strong> },
@@ -265,7 +310,8 @@ export default function ProceduresPage() {
         </>
       )}
       <ContextPanel
-        openOnPhone={selected !== null || mode !== 'view'}
+        initiallyOpen={false}
+        selectionKey={mode !== 'view' ? `${mode}:${createHearing ? 'hearing' : selected?.id ?? 'new'}` : selected?.id ?? null}
         active={tab}
         onActiveChange={setTab}
         tabs={[
@@ -281,7 +327,7 @@ export default function ProceduresPage() {
           {
             id: 'notes',
             content: selected ? (
-              <NotesPanel targetType="procedure" targetId={selected.id} canWrite={canWrite} />
+              <NotesPanel key={selected.id} targetType="procedure" targetId={selected.id} canWrite={canWrite} />
             ) : (
               <p className="muted small">{t('notes.selectFirst')}</p>
             ),

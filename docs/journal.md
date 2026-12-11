@@ -4,6 +4,9 @@ Das personengebundene Modul `/journal` speichert dokumentierte Zeitpunkte und ge
 
 ## Bedienung
 
+- **Vitalwerte:** Ereignisse sind als Markierungen bzw. Zeitflächen im Diagramm sichtbar; eine Liste öffnet den Eintrag. Einzelmessungen können weiterhin kommentiert werden. Im Markiermodus lassen sich zwei tatsächliche Messpunkte wählen oder genaue Anfangs-/Endzeiten eingeben.
+- **Gesundheitsverläufe:** eigene Ereignisspur, gemeinsame Tagesachse, Tagesdetails und Markierung eines oder mehrerer Kalendertage. Das Journal öffnet die gewählte Tageszeitspanne zur Prüfung und Bearbeitung.
+- **Herz & EKG:** Ereignisse am Untersuchungstag und Verknüpfung zum Journal. Die tatsächliche Uhrzeit eines EKGs wird nicht aus einem Datum abgeleitet.
 - **Journal:** Ereignis auswählen, Details betrachten, Zeiten und Kategorie bei manuellen Einträgen bearbeiten, Beschreibung und Tags ergänzen, Notizen und Dokumente verknüpfen. Eine Löschung verändert weder Vitalwerte noch die Originaldateien der Dokumentenakte.
 
 ## Import von Aktivitäten und Schlaf

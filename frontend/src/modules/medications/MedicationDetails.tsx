@@ -13,7 +13,7 @@ import {
   putSchedule,
   type MedicationDetail,
 } from './api'
-import { medicationError, reachDetail, ReachBadge, scheduleText, StatusBadge } from './parts'
+import { medicationError, reachDetail, ReachBadge, ScheduleDisplay, scheduleText, StatusBadge } from './parts'
 import { MedicationInventory } from './MedicationInventory'
 import { ScheduleEditor, scheduleFromRead, toScheduleInput, type ScheduleValue } from './ScheduleEditor'
 
@@ -72,9 +72,18 @@ export function MedicationDetails({
         <StatusBadge status={m.status} />
         {m.asNeeded && <Badge tone="neutral">{t('fields.asNeeded')}</Badge>}
       </div>
+      {m.schedule && (
+        <section aria-label={t('fields.schedule')}>
+          <div className="row wrap">
+            <h4>{t('fields.schedule')}</h4>
+            <span className="muted small">{t('fields.since')} {formatDate(m.schedule.validFrom)}</span>
+          </div>
+          <ScheduleDisplay schedule={m.schedule} />
+        </section>
+      )}
       <KeyValue
         items={[
-          [t('fields.schedule'), m.schedule ? `${scheduleText(m.schedule, t)} · ${t('fields.since')} ${formatDate(m.schedule.validFrom)}` : '–'],
+          ...(!m.schedule ? [[t('fields.schedule'), m.asNeeded ? t('reach.as_needed') : '-'] as [string, string]] : []),
           [t('fields.ingredients'), m.ingredients.map((i) => [i.name, i.strength].filter(Boolean).join(' ')).join(', ') || null],
           [t('fields.form'), m.form],
           [t('fields.pzn'), m.pzn ? <span className="mono">{m.pzn}</span> : null],

@@ -22,7 +22,6 @@ export const immunizationKeys = {
   list: (personId: string) => ['immunizations', 'list', personId] as const,
   overview: (personId: string) => ['immunizations', 'overview', personId] as const,
   catalog: ['immunizations', 'catalog'] as const,
-  providers: ['immunizations', 'providers'] as const,
   documents: (personId: string) => ['immunizations', 'documents', personId] as const,
 }
 
@@ -70,8 +69,6 @@ export const removeSource = (id: string, documentId: string) =>
       params: { path: { immunization_id: id, document_id: documentId } },
     }),
   )
-
-export const listProviders = () => unwrap(api.GET('/api/v1/providers'))
 
 export const listDocuments = (personId: string) =>
   unwrap(api.GET('/api/v1/documents', { params: { query: { person_id: personId, limit: 500 } } }))

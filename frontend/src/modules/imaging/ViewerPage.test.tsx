@@ -338,6 +338,14 @@ afterEach(() => {
 })
 
 describe('imaging viewer', () => {
+  it('supports separate study and series notes', async () => {
+    const api = install()
+    await openViewer()
+    fireEvent.click(tab('Notizen'))
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'imaging_study' && c.query.get('target_id') === 's1')).toBe(true))
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Notizen zu' }), { target: { value: 'series' } })
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'imaging_series' && c.query.get('target_id') === 't2')).toBe(true))
+  })
   it('shows the compact series list, scrolls slices with keys and slider, draws comment markers', async () => {
     const api = install()
     renderApp('/imaging/studies/s1')

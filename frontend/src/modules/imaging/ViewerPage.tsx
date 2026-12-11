@@ -15,9 +15,10 @@ import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { formatDate } from '@/core/format'
 import { AreaNavButton, ContextPanel, Page } from '@/core/layout/Portals'
+import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
-import { EmptyState, LoadingLine, useToast } from '@/core/ui'
+import { EmptyState, Field, LoadingLine, Select, useToast } from '@/core/ui'
 import {
   createMark,
   deleteMark,
@@ -58,7 +59,30 @@ const TOOLS: Array<{ id: Tool; icon: ToolIconName; key: string }> = [
   { id: 'window', icon: 'window', key: 'f' },
 ]
 
-const TAB_IDS = ['details', 'marks', 'comments', 'checklist', 'review', 'report', 'basket']
+const TAB_IDS = ['details', 'notes', 'marks', 'comments', 'checklist', 'review', 'report', 'basket']
+
+/** Ordinary notes stay separate from the viewer's image-linked comments and marks. */
+function StudyNotes({ studyId, series, canWrite }: { studyId: string; series: Series | null; canWrite: boolean }) {
+  const { t } = useTranslation('imaging')
+  const [scope, setScope] = useState<'study' | 'series'>('study')
+  const currentSeries = scope === 'series' ? series : null
+  const type = currentSeries ? 'imaging_series' : 'imaging_study'
+  const id = currentSeries?.id ?? studyId
+  return (
+    <div className="stack img-tab">
+      {series && (
+        <Field label={t('notes.scope')}>
+          <Select value={scope} onChange={(event) => setScope(event.target.value === 'series' ? 'series' : 'study')} options={[
+            { value: 'study', label: t('notes.study') },
+            { value: 'series', label: t('notes.series', { label: series.label }) },
+          ]} />
+        </Field>
+      )}
+      <p className="muted small">{t('notes.hint')}</p>
+      <NotesPanel key={`${type}:${id}`} targetType={type} targetId={id} canWrite={canWrite} />
+    </div>
+  )
+}
 
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -645,6 +669,7 @@ export default function ViewerPage() {
         onActiveChange={setTab}
         tabs={[
           { id: 'details', label: t('tabs.info'), content: <InfoTab study={data} series={series} index={viewer.index} /> },
+          { id: 'notes', content: <StudyNotes key={data.id} studyId={data.id} series={series} canWrite={canWrite && ownStudy} /> },
           {
             id: 'marks',
             label: (

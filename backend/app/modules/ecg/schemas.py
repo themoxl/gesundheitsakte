@@ -59,6 +59,19 @@ class EcgRead(EcgWrite):
     comment_count: int = 0
 
 
+class EcgTrendRead(ApiModel):
+    """Only the documented measurements and dates needed by the longitudinal overview."""
+
+    id: str
+    person_id: str
+    performed_on: date
+    kind: EcgKind
+    title: str
+    heart_rate_bpm: float | None
+    qtc_ms: float | None
+    qtc_method: str | None
+
+
 class EcgReportLink(ApiModel):
     document_id: str
 

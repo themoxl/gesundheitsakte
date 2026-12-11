@@ -34,6 +34,8 @@ describe('Zahn-Bonusheft', () => {
 
     fireEvent.click(screen.getByText('2023', { selector: '.chk-year-num' }))
     expect(await screen.findByRole('link', { name: /01\.03\.2023/ })).toHaveAttribute('href', '/checkups?entry=d1')
+    fireEvent.click(screen.getByRole('tab', { name: 'Notizen' }))
+    await waitFor(() => expect(api.calls.some((c) => c.path === '/api/v1/notes' && c.query.get('target_type') === 'checkup_entry' && c.query.get('target_id') === 'd1')).toBe(true))
 
     await waitFor(
       () =>

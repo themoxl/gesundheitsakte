@@ -7,10 +7,12 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ContextPanel, Page } from '@/core/layout/Portals'
+import { useLayout } from '@/core/layout/LayoutProvider'
+import { NotesPanel } from '@/core/notes'
 import { useActivePerson } from '@/core/persons/PersonProvider'
 import { useTheaContext } from '@/core/thea'
-import { Button, EmptyState, Icon, KeyValue, LoadingLine, PersonBadge } from '@/core/ui'
-import { checkupKeys, getBonus, listEntries, listRules, type Bonus, type BonusYear } from './api'
+import { Button, EmptyState, Field, Icon, KeyValue, LoadingLine, PersonBadge, Select } from '@/core/ui'
+import { checkupKeys, getBonus, listEntries, listRules, type Bonus, type BonusYear, type CheckupEntry, type CheckupRule } from './api'
 import { checkupError, entryLabel, formatPrecise, localized } from './shared'
 import './checkups.css'
 
@@ -85,10 +87,27 @@ function Summary({ bonus }: { bonus: Bonus }) {
   )
 }
 
+/** A bonus year is a calculated view: notes belong to an actual recorded checkup. */
+function BonusNotes({ entries, rules, lang, canWrite }: { entries: CheckupEntry[]; rules: Map<string, CheckupRule>; lang: string; canWrite: boolean }) {
+  const { t } = useTranslation('checkups')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const entry = entries.find((item) => item.id === selectedId) ?? entries[0]
+  if (!entry) return <p className="muted small">{t('notes.onlyEntries')}</p>
+  return (
+    <div className="stack">
+      <Field label={t('notes.bonusEntry')}>
+        <Select value={entry.id} onChange={(event) => setSelectedId(event.target.value)} options={entries.map((item) => ({ value: item.id, label: `${formatPrecise(item.doneOn, item.precision)} · ${entryLabel(item, rules, lang)}` }))} />
+      </Field>
+      <NotesPanel key={entry.id} targetType="checkup_entry" targetId={entry.id} canWrite={canWrite} />
+    </div>
+  )
+}
+
 export default function BonusPage() {
   const { t, i18n } = useTranslation('checkups')
   const lang = i18n.language
   const { person } = useActivePerson()
+  const { openContext } = useLayout()
   const personId = person?.id ?? null
   const navigate = useNavigate()
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
@@ -159,7 +178,7 @@ export default function BonusPage() {
             <h2 id="chk-years-title">{t('bonus.years')}</h2>
             <ol className="chk-years">
               {data.years.map((y) => (
-                <YearCell key={y.year} year={y} selected={selectedYear === y.year} onSelect={() => setSelectedYear(y.year)} />
+                <YearCell key={y.year} year={y} selected={selectedYear === y.year} onSelect={() => { setSelectedYear(y.year); openContext() }} />
               ))}
             </ol>
             <ul className="chk-legend small muted" aria-label={t('bonus.legend')}>
@@ -208,7 +227,8 @@ export default function BonusPage() {
         <p className="muted tiny">{t('recordOnly')}</p>
       </div>
       <ContextPanel
-        openOnPhone={selectedYear !== null}
+        initiallyOpen={false}
+        selectionKey={selectedYear}
         tabs={[
           {
             id: 'details',
@@ -264,6 +284,7 @@ export default function BonusPage() {
               </div>
             ),
           },
+          { id: 'notes', content: selectedYear === null ? <p className="muted small">{t('bonus.selectYear')}</p> : <BonusNotes key={`${person.id}:${selectedYear}`} entries={yearEntries} rules={ruleMap} lang={lang} canWrite={person.canWrite ?? false} /> },
         ]}
       />
     </Page>

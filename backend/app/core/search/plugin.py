@@ -50,17 +50,17 @@ def _startup(ctx: StartupContext) -> None:
                 text("SELECT EXISTS(SELECT 1 FROM document) OR EXISTS(SELECT 1 FROM note)")
             ).scalar()
             if has_content:
-                enqueue(session, REINDEX_JOB, {}, target=("system", REINDEX_JOB), dedupe=True, max_attempts=1)
+                enqueue(session, REINDEX_JOB, {}, target=("system", REINDEX_JOB), dedupe=True, max_attempts=3)
         session.commit()
 
 
 def _reindex_job(ctx: JobContext) -> dict | None:
-    return index.reindex_all(ctx.session)
+    return index.reindex_all(ctx.session, checkpoint=ctx.session.commit)
 
 
 def _reindex_cli(_args: argparse.Namespace, ctx: CliContext) -> int:
     with ctx.session() as session:
-        result = index.reindex_all(session)
+        result = index.reindex_all(session, checkpoint=session.commit)
         session.commit()
     print(f"Suchindex neu aufgebaut: {result['documents']} Dokumente, {result['notes']} Notizen")
     return 0

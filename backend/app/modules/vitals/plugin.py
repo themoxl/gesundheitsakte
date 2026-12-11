@@ -5,6 +5,7 @@ from __future__ import annotations
 from app.modules.vitals import models
 from app.modules.vitals.api import router
 from app.modules.vitals.apple_health import JOB_TYPE, run_import_job
+from app.modules.vitals.body import vitals_body_measurements
 from app.modules.vitals.ingest import ADAPTERS
 from app.modules.vitals.providers import (
     VitalsSearch,
@@ -23,6 +24,7 @@ plugin = Plugin(
     models=models,
     entity_types=[measurement_entity, import_entity],
     timeline_providers=[VitalsTimeline()],
+    body_measurement_providers=[vitals_body_measurements],
     thea_providers=[VitalsThea()],
     ingest_adapters=ADAPTERS,
     export_providers=[vitals_export],
